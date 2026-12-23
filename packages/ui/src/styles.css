@@ -1,0 +1,15 @@
+/*
+ * BARFF dizayn tizimi — 4 ilova va portal uchun yagona uslub kirish nuqtasi.
+ * Rang/soya/radius qiymatlarining yagona manbai — design/tokens.css.
+ * Bu fayl ularni Tailwind v4 utility'lariga aylantiradi: bg-surface, text-2, shadow-md,
+ * rounded-lg, text-st-way, bg-st-way-bg ...
+ */
+@import 'tailwindcss';
+@import './styles/fonts.css';
+@import '../../../design/tokens.css';
+@import './styles/theme.css';
+@import './styles/base.css';
+
+/* packages/ui va packages/core (umumiy sahifalar) klasslari ham skanerlanadi. */
+@source './';
+@source '../../core/src';

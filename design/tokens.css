@@ -1,0 +1,538 @@
+/* =========================================================================
+   BARFF DILER — Design tokens (yagona manba)
+   Yo'nalish: Dizayn v5 (docs/17, mijozning master dizayn hujjati 2026-12-14):
+   toza korporativ SaaS — asosiy ko'k #1877F2, oq tekis sirtlar, juda yengil soya, shisha YO'Q.
+   Tailwind v4 @theme shu o'zgaruvchilarga bog'lanadi (packages/ui/src/styles/theme.css).
+   O'zgaruvchi nomlari (masalan `--brf-*`, `--glass-*`, `--grad-*`) eski kod bilan moslik uchun
+   saqlangan — qiymatlari endi tekis (shaffoflik, blur, nur yo'q).
+   ========================================================================= */
+
+/* `[data-theme="light"]` — ilova qorong'i bo'lsa ham yorug' qoladigan bo'lak (xarita, R13). */
+:root,
+[data-theme="light"] {
+  /* ---------- Brend: BARFF ko'k (#1877F2 atrofida) ---------- */
+  --brf-50:  #F3F8FF;
+  --brf-100: #E8F1FF;   /* primary light (mijoz) */
+  --brf-200: #DCEBFF;   /* primary soft (mijoz) */
+  --brf-300: #A9CCFB;
+  --brf-400: #5C9EF6;
+  --brf-500: #1877F2;   /* asosiy ko'k (mijoz) */
+  --brf-600: #1166D5;   /* hover (mijoz) */
+  --brf-700: #0E58B8;
+  --brf-800: #0B4793;
+  --brf-900: #08356E;
+  --brf-950: #05234A;
+  --neon:  #5C9EF6;     /* eski nom: faol belgi urg'usi */
+  --lime:  #DCEBFF;     /* eski nom: och urg'u */
+
+  /* ---------- Urg'u ranglari (mijoz §2) ---------- */
+  --accent-orange: #F5A623;
+  --accent-blue:   #1877F2;
+  --accent-purple: #8B5CF6;
+  --accent-cyan:   #06B6D4;
+
+  /* ---------- Grafik ranglari (mijoz §2) ---------- */
+  --chart-1: #1877F2;   /* ishlab chiqarish / asosiy */
+  --chart-2: #22C55E;   /* savdo */
+  --chart-3: #8B5CF6;   /* mijozlar */
+  --chart-4: #F5A623;   /* tushum */
+  --chart-5: #EF4444;   /* xarajat */
+  --chart-6: #06B6D4;   /* qoldiq */
+
+  /* ---------- Ta'm urg'u ranglari (mahsulot kartasi) ---------- */
+  --juice-granat:     #E0263F;
+  --juice-apelsin:    #FF9D32;
+  --juice-olcha:      #A3193F;
+  --juice-shaftoli:   #FFAA70;
+  --juice-olma:       #7CCF3A;
+  --juice-multifrukt: #F5B301;
+  --juice-qulupnay:   #F0507A;
+
+  /* ---------- B78: Sozlamalar ikonka plitkalari (3D, ikki mavzuda bir xil) ---------- */
+  --tile-glyph:    #FFFFFF;
+  --tile-blue-1:   #4DA3FF;  --tile-blue-2:   #0B5ED7;
+  --tile-teal-1:   #2DD4BF;  --tile-teal-2:   #0B8F86;
+  --tile-green-1:  #4ADE80;  --tile-green-2:  #15803D;
+  --tile-amber-1:  #FFC43D;  --tile-amber-2:  #DB6E00;
+  --tile-red-1:    #FF6B6B;  --tile-red-2:    #C81E3A;
+  --tile-violet-1: #B39BFF;  --tile-violet-2: #6D28D9;
+  --tile-pink-1:   #FF7EB3;  --tile-pink-2:   #CF2167;
+  --tile-indigo-1: #8B95FF;  --tile-indigo-2: #3F37C9;
+  --tile-sky-1:    #5BD0FF;  --tile-sky-2:    #0A84C6;
+  --tile-slate-1:  #A3B1C6;  --tile-slate-2:  #4B5A70;
+
+  /* ---------- Neytral (yorug') — mijoz §2 ---------- */
+  --bg:          #F5F7FC;
+  --bg-elevated: #FFFFFF;
+  --surface:     #FFFFFF;
+  --surface-solid:#FFFFFF;
+  --surface-2:   #F8FAFE;
+  --surface-3:   #EEF1F6;
+  --border:      #E8EDF5;
+  --border-strong:#D5DDE9;
+  --input-border:#E3E9F2;
+  --divider:     #EEF1F6;
+  --text:        #172033;
+  --text-2:      #64748B;
+  /* Yordamchi matn: WCAG AA uchun #64748B (mijozning #94A3B8 — faqat placeholder/o'chiq, SAVOLLAR 154). */
+  --text-3:      #64748B;
+  --text-muted:  #94A3B8;
+  --text-inverse:#FFFFFF;
+  --overlay:     rgb(15 23 42 / 0.45);
+
+  --primary:        #1877F2;
+  --primary-hover:  #1166D5;
+  --primary-press:  #0E58B8;
+  --primary-soft:   #E8F1FF;
+  --primary-ring:   rgb(24 119 242 / 0.22);
+  --on-primary:     #FFFFFF;
+  --on-status:      #FFFFFF;
+
+  /* ---------- Eski "shisha" nomlari — endi tekis oq sirt (shisha yo'q, docs/17) ---------- */
+  --glass-1:      linear-gradient(var(--surface), var(--surface));
+  --glass-2:      linear-gradient(var(--surface), var(--surface));
+  --glass-3:      linear-gradient(var(--bg-elevated), var(--bg-elevated));
+  --glass-border: var(--border);
+  --glass-blur:   none;
+  --glass-blur-strong: none;
+  --glass-edge:   none;
+
+  /* ---------- Semantik (matn/ikonka — WCAG AA; *-fill — mijozning yorqin rangi) ---------- */
+  --success: #16834A;  --success-soft: #E8F8EF;  --success-fill: #22C55E;
+  --warning: #9A6416;  --warning-soft: #FFF5E5;  --warning-fill: #F5A623;
+  --danger:  #D93636;  --danger-soft:  #FEECEC;  --danger-fill:  #EF4444;
+  --info:    #1166D5;  --info-soft:    #E8F1FF;
+  --purple:  #7042D2;  --purple-soft:  #F1EBFF;  --purple-fill:  #8B5CF6;
+  --cyan:    #0E7490;  --cyan-soft:    #E5F8FC;  --cyan-fill:    #06B6D4;
+
+  /* ---------- Kuryer sariq kartasi (docs/16 R22, docs/17 §2.7) — matn to'q ---------- */
+  /* Xarita gibrid rejimi (R14): sputnik ustida sariq yo'llar va oq yozuv to'q kontur bilan. */
+  --map-hybrid-road:  #FFD54A;
+  --map-hybrid-label: #FFFFFF;
+  --map-hybrid-halo:  #1B2333;
+  --courier-card:    #F5A623;
+  --courier-card-fg: #172033;
+  /* Kuryer kartasidagi avatar halqasi (R22: ingichka oq chiziq) — ikkala temada oq. */
+  --avatar-ring:     #FFFFFF;
+  /* Matn havolasi (B31): odatda asosiy rang; binafsha urg'uda qorong'i fon uchun alohida. */
+  --link:            var(--primary);
+  /* B34: sarlavha foni; iPhone soat qatori ham shu rangda (html foni, theme-color). */
+  --header-bg:       var(--surface);
+  /* B33: ilova sarlavhasi ostidagi xira fon (kuryer: logo, Ish/Dam, qo'ng'iroqcha, rasm). */
+  --header-soft:     linear-gradient(180deg, var(--header-bg) 0%, #EEF4FF 60%, #F5F7FC 100%);
+  --header-chip:     rgb(255 255 255 / 0.72);
+  --plan-card:       var(--grad-primary);
+  --plan-card-glow:  none;
+  --plan-card-fg:    var(--text-inverse);
+  --plan-card-muted: var(--text-inverse);
+  --tile-violet: linear-gradient(var(--surface), var(--surface));
+  --tile-orange: linear-gradient(var(--surface), var(--surface));
+  --tile-green:  linear-gradient(var(--surface), var(--surface));
+  /* B49: O'zbekiston avtomobil raqami (haqiqiy raqam kabi — ikkala temada oq, qora yozuv). */
+  --plate-bg:        #FFFFFF;
+  --plate-fg:        #111111;
+  --plate-muted:     #C4C4C4;
+  --flag-uz-blue:    #0099B5;
+  --flag-uz-green:   #1EB53A;
+  --flag-uz-red:     #CE1126;
+  --flag-uz-text:    #1E3A8A;
+
+  /* ---------- Buyurtma holatlari (fon / matn / nuqta) ---------- */
+  --st-new:        #1166D5;  --st-new-bg:        #E8F1FF;
+  --st-confirmed:  #7042D2;  --st-confirmed-bg:  #F1EBFF;
+  --st-picking:    #9A6416;  --st-picking-bg:    #FFF5E5;
+  --st-issue:      #C2410C;  --st-issue-bg:      #FFF0E6;
+  --st-ready:      #6D28D9;  --st-ready-bg:      #F1EBFF;
+  --st-assigned:   #4F46E5;  --st-assigned-bg:   #EEF0FF;
+  --st-accepted:   #0E7490;  --st-accepted-bg:   #E5F8FC;
+  --st-way:        #0B4793;  --st-way-bg:        #DCEBFF;
+  --st-done:       #16834A;  --st-done-bg:       #E8F8EF;
+  --st-failed:     #D93636;  --st-failed-bg:     #FEECEC;
+  --st-rejected:   #B91C1C;  --st-rejected-bg:   #FEECEC;
+  --st-cancelled:  #64748B;  --st-cancelled-bg:  #EEF1F6;
+
+  /* ---------- To'lov holati (kuryer kartasi) ---------- */
+  --pay-paid:   #16834A;  --pay-paid-bg:   #E8F8EF;
+  --pay-cash:   #9A6416;  --pay-cash-bg:   #FFF5E5;
+  --pay-credit: #1166D5;  --pay-credit-bg: #E8F1FF;
+
+  /* ---------- Eski "gradient" nomlari — tekis ranglar (yaltiroq/nur yo'q) ---------- */
+  --sheen: none;
+  --grad-primary: linear-gradient(var(--primary), var(--primary));
+  --grad-brand:   linear-gradient(var(--primary), var(--primary));
+  --grad-green:   linear-gradient(#16834A, #16834A);
+  --grad-blue:    linear-gradient(#1877F2, #1877F2);
+  --grad-purple:  linear-gradient(#7C4DEB, #7C4DEB);
+  --grad-orange:  linear-gradient(#C27A12, #C27A12);
+  --grad-red:     linear-gradient(#D93636, #D93636);
+  --grad-teal:    linear-gradient(#0E7490, #0E7490);
+  --grad-fresh:   linear-gradient(#C27A12, #C27A12);
+  --grad-mesh:    none;
+  --grad-glass:   var(--glass-3);
+  --card-glass:   var(--glass-2);
+  --page-glow:    none;
+
+  /* ---------- Soyalar: juda yengil (mijoz: "subtle") ---------- */
+  --shadow-xs: 0 1px 2px rgb(23 32 51 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(23 32 51 / 0.04), 0 2px 8px rgb(23 32 51 / 0.04);
+  --shadow-md: 0 1px 3px rgb(23 32 51 / 0.05), 0 6px 18px rgb(23 32 51 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(23 32 51 / 0.06), 0 14px 32px rgb(23 32 51 / 0.09);
+  --shadow-xl: 0 4px 12px rgb(23 32 51 / 0.08), 0 24px 56px rgb(23 32 51 / 0.16);
+  --gloss: 0 0 0 transparent;
+  --shadow-primary: 0 1px 2px rgb(24 119 242 / 0.20), 0 4px 12px rgb(24 119 242 / 0.16);
+  --glow-green:  var(--shadow-sm);
+  --glow-blue:   var(--shadow-sm);
+  --glow-purple: var(--shadow-sm);
+  --glow-orange: var(--shadow-sm);
+  --glow-red:    var(--shadow-sm);
+  --glow-teal:   var(--shadow-sm);
+  --shadow-inset:   0 0 0 transparent;
+  --shadow-tabbar:  0 -1px 0 var(--border), 0 -6px 20px rgb(23 32 51 / 0.05);
+  --ring:           0 0 0 3px var(--primary-ring);
+
+  /* ---------- Radius (mijoz: input 10, tugma 11, karta 17, oyna 18) ---------- */
+  --r-xs: 8px;  --r-sm: 10px;  --r-md: 11px;  --r-lg: 17px;  --r-xl: 18px;  --r-2xl: 22px;  --r-3xl: 26px;  --r-full: 999px;
+
+  /* ---------- Bo'shliq (4px panjara) ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;  --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+
+  /* ---------- Tipografiya (Inter, mijoz §4) ---------- */
+  --font-display: "Inter", -apple-system, "SF Pro Display", system-ui, sans-serif;
+  --font-body:    "Inter", -apple-system, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  --fs-xs: 12px;   --lh-xs: 18px;   /* kichik, jadval sarlavhasi */
+  --fs-sm: 14px;   --lh-sm: 21px;   /* asosiy matn, tugma, menyu */
+  --fs-md: 16px;   --lh-md: 24px;   /* input (iOS ≥16) */
+  --fs-lg: 19px;   --lh-lg: 27px;   /* bo'lim sarlavhasi */
+  --fs-xl: 22px;   --lh-xl: 30px;
+  --fs-2xl: 26px;  --lh-2xl: 34px;  /* sahifa sarlavhasi */
+  --fs-3xl: 32px;  --lh-3xl: 40px;  /* display */
+  --fs-4xl: 40px;  --lh-4xl: 48px;
+
+  /* ---------- Harakat: 150–200 ms, nozik ---------- */
+  --ease-out:    cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --dur-fast: 120ms;  --dur: 160ms;  --dur-slow: 200ms;
+
+  /* ---------- Layout (mijoz §8) ---------- */
+  --sidebar-w: 250px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 72px;
+  --tabbar-h: 72px;
+  /* iPhone klaviaturasi balandligi (packages/core pwa/runtime.ts yangilaydi). */
+  --kb-height: 0px;
+  --content-max: 1440px;
+  /* Faqat telefon uchun ilova (Kuryer, R21): planshet/kompyuterda markazdagi ustun kengligi. */
+  --phone-max: 430px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  /* B34: iOS 26 — tizim pastda o'zi joy qoldirsa, ikki marta hisoblanmaydi (pwa/runtime.ts). */
+  --safe-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--vp-gap-bottom, 0px));
+
+  /* ---------- Yon panel (admin): oq, faol band — och ko'k fon + ko'k matn ---------- */
+  --sidebar-bg:        linear-gradient(#FFFFFF, #FFFFFF);
+  --sidebar-border:    #E8EDF5;
+  --sidebar-fg:        #172033;
+  --sidebar-muted:     #64748B;
+  --sidebar-hover:     #F5F7FC;
+  --sidebar-active-bg: linear-gradient(#E8F1FF, #E8F1FF);
+  --sidebar-active-fg: #1166D5;
+  --sidebar-active-shadow: 0 0 0 transparent;
+
+  /* Pastki menyu yozuvlari ostidagi kichik bo'shliq (B35: SMY belgisi olib tashlandi). */
+  --tabbar-pad-bottom: 6px;
+
+  color-scheme: light;
+}
+
+/* ============================ Qorong'i tema (mijoz §3) ============================ */
+/* Teskari emas: alohida sirtlar, yumshoq to'q soyalar, ko'k urg'u #4D9BFF. */
+:root[data-theme="dark"] {
+  --header-soft:   linear-gradient(180deg, var(--header-bg) 0%, #10203A 60%, #0B1120 100%);
+  --header-chip:   rgb(255 255 255 / 0.08);
+  --bg:          #0B1120;
+  --bg-elevated: #1D293B;
+  --surface:     #172235;
+  --surface-solid:#172235;
+  --surface-2:   #111827;
+  --surface-3:   #1D293B;
+  --border:      #273449;
+  --border-strong:#34445D;
+  --input-border:#2E3D55;
+  --divider:     #243247;
+  --text:        #F1F5F9;
+  --text-2:      #A3B1C6;
+  --text-3:      #A3B1C6;
+  --text-muted:  #718096;
+  --overlay:     rgb(0 0 0 / 0.6);
+
+  --primary:       #4D9BFF;
+  --primary-hover: #6AACFF;
+  --primary-press: #3A88EE;
+  --primary-soft:  #18365C;
+  --primary-ring:  rgb(77 155 255 / 0.32);
+  --on-primary:    #0B1120;
+  --on-status:     #0B1120;
+
+  --success: #34D399;  --success-soft: #12372E;  --success-fill: #34D399;
+  --warning: #FBBF24;  --warning-soft: #3A2D14;  --warning-fill: #FBBF24;
+  --danger:  #F87171;  --danger-soft:  #3B1E26;  --danger-fill:  #F87171;
+  --info:    #4D9BFF;  --info-soft:    #18365C;
+  --purple:  #A78BFA;  --purple-soft:  #2A2145;  --purple-fill:  #A78BFA;
+  --cyan:    #22D3EE;  --cyan-soft:    #123541;  --cyan-fill:    #22D3EE;
+
+  --courier-card:    #FBBF24;
+  --courier-card-fg: #0B1120;
+
+  --st-new: #4D9BFF;       --st-new-bg: #18365C;
+  --st-confirmed: #A78BFA; --st-confirmed-bg: #2A2145;
+  --st-picking: #FBBF24;   --st-picking-bg: #3A2D14;
+  --st-issue: #FB923C;     --st-issue-bg: #3A2416;
+  --st-ready: #C4B5FD;     --st-ready-bg: #2A2145;
+  --st-assigned: #A5B4FC;  --st-assigned-bg: #262B4D;
+  --st-accepted: #22D3EE;  --st-accepted-bg: #123541;
+  --st-way: #6AACFF;       --st-way-bg: #18365C;
+  --st-done: #34D399;      --st-done-bg: #12372E;
+  --st-failed: #F87171;    --st-failed-bg: #3B1E26;
+  --st-rejected: #FCA5A5;  --st-rejected-bg: #3B1E26;
+  --st-cancelled: #A3B1C6; --st-cancelled-bg: #243247;
+  --pay-paid: #34D399;   --pay-paid-bg: #12372E;
+  --pay-cash: #FBBF24;   --pay-cash-bg: #3A2D14;
+  --pay-credit: #4D9BFF; --pay-credit-bg: #18365C;
+
+  /* Oq matnli rangli plitkalar: qorong'ida to'qroq soya (oq matn kontrasti ≥ 4.5). */
+  --grad-primary: linear-gradient(#1F5FB5, #1F5FB5);
+  --grad-brand:   linear-gradient(#1F5FB5, #1F5FB5);
+  --grad-green:   linear-gradient(#15803D, #15803D);
+  --grad-blue:    linear-gradient(#1F5FB5, #1F5FB5);
+  --grad-purple:  linear-gradient(#6D47C9, #6D47C9);
+  --grad-orange:  linear-gradient(#A16207, #A16207);
+  --grad-red:     linear-gradient(#C03434, #C03434);
+  --grad-teal:    linear-gradient(#0E7490, #0E7490);
+  --grad-fresh:   linear-gradient(#A16207, #A16207);
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.30);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30), 0 2px 8px rgb(0 0 0 / 0.20);
+  --shadow-md: 0 1px 3px rgb(0 0 0 / 0.30), 0 8px 22px rgb(0 0 0 / 0.28);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.32), 0 16px 36px rgb(0 0 0 / 0.36);
+  --shadow-xl: 0 4px 12px rgb(0 0 0 / 0.36), 0 28px 64px rgb(0 0 0 / 0.5);
+  --shadow-primary: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(77 155 255 / 0.22);
+  --shadow-tabbar: 0 -1px 0 var(--border), 0 -8px 24px rgb(0 0 0 / 0.35);
+
+  --sidebar-bg:        linear-gradient(#111827, #111827);
+  --sidebar-border:    #243247;
+  --sidebar-fg:        #F1F5F9;
+  --sidebar-muted:     #A3B1C6;
+  --sidebar-hover:     #172235;
+  --sidebar-active-bg: linear-gradient(#18365C, #18365C);
+  --sidebar-active-fg: #8CC0FF;
+
+  color-scheme: dark;
+}
+
+/* ===================== B31: Kuryer ilovasi — binafsha urg'u =====================
+   Mijoz namunasi (2026-12-14, docs/design-refs/05): faqat kuryer ilovasi `<html data-accent="violet">`.
+   Asosiy rang, fon va "Bugungi maqsad" kartasi; qolgan tokenlar umumiy (v5). */
+:root[data-accent="violet"],
+:root[data-accent="violet"] [data-theme="light"] {
+  --primary:        #5B3FE0;
+  --primary-hover:  #4E33CF;
+  --primary-press:  #4129B5;
+  --primary-soft:   #EEEAFE;
+  --primary-ring:   rgb(91 63 224 / 0.24);
+  --on-primary:     #FFFFFF;
+  --link:           #5B3FE0;
+  --info:           #5B3FE0;
+  --info-soft:      #EEEAFE;
+  --bg:             #F5F4FB;
+  --surface-2:      #F7F6FD;
+  --surface-3:      #EEECF8;
+  --border:         #E7E4F4;
+  --shadow-primary: 0 1px 2px rgb(16 24 40 / 0.06), 0 6px 18px rgb(91 63 224 / 0.28);
+  --grad-primary:   linear-gradient(135deg, #6E52F2, #4B2FC9);
+  --goal-card:      linear-gradient(120deg, #4A2DC4 0%, #5B3FE0 55%, #7B5CF5 100%);
+  --header-bg:      #E6DEFF;
+  --header-soft:    linear-gradient(180deg, var(--header-bg) 0%, #ECE7FE 60%, #F5F4FB 100%);
+  --header-chip:    rgb(255 255 255 / 0.75);
+  --goal-card-glow: radial-gradient(120% 90% at 85% 0%, rgb(255 255 255 / 0.18), transparent 60%);
+  --goal-card-fg:   #FFFFFF;
+  --goal-card-muted:#DCD3FF;
+  --goal-track:     rgb(255 255 255 / 0.24);
+  --goal-bar:       #B7A6FF;
+  --trophy-light:   #FFE07A;
+  --trophy-mid:     #F5B731;
+  --trophy-dark:    #B7740B;
+  --map-route:      #5B3FE0;
+  /* B41: Agent "Bugungi reja" kartasi (namuna 06: yorug'da shaftoli, qorong'ida binafsha). */
+  --plan-card:       linear-gradient(115deg, #FFEBDD 0%, #FFDCC4 55%, #FFCBA6 100%);
+  --plan-card-glow:  radial-gradient(90% 120% at 100% 0%, rgb(255 255 255 / 0.55), transparent 60%);
+  --plan-card-fg:    #1C1530;
+  --plan-card-muted: #5E4F56;
+  /* B41: Agent ko'rsatkich plitkalari foni (och tus → oq). */
+  --tile-violet: linear-gradient(135deg, #EFEAFF 0%, #F8F6FF 100%);
+  --tile-orange: linear-gradient(135deg, #FFEEE3 0%, #FFF8F3 100%);
+  --tile-green:  linear-gradient(135deg, #E6F6EC 0%, #F5FBF7 100%);
+}
+:root[data-theme="dark"][data-accent="violet"] {
+  --bg:             #0F0D1F;
+  --bg-elevated:    #1C1934;
+  --surface:        #19162E;
+  --surface-solid:  #19162E;
+  --surface-2:      #141227;
+  --surface-3:      #221E3D;
+  --border:         #2A2648;
+  --border-strong:  #3A3463;
+  --input-border:   #352F5A;
+  --divider:        #262242;
+  --primary:        #6E52F2;
+  --primary-hover:  #7D63F5;
+  --primary-press:  #5F43E3;
+  --primary-soft:   #2A2252;
+  --primary-ring:   rgb(124 99 245 / 0.36);
+  --on-primary:     #FFFFFF;
+  /* Matn havolasi — qorong'i fonda AA (≥ 4.5). */
+  --link:           #A996FF;
+  --info:           #A996FF;
+  --info-soft:      #2A2252;
+  --shadow-primary: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 18px rgb(110 82 242 / 0.35);
+  --grad-primary:   linear-gradient(135deg, #6E52F2, #4B2FC9);
+  --goal-card:      linear-gradient(120deg, #2E1F7A 0%, #4127B0 55%, #5A3FD8 100%);
+  --header-bg:      #261E57;
+  --header-soft:    linear-gradient(180deg, var(--header-bg) 0%, #1E1842 60%, #0F0D1F 100%);
+  --header-chip:    rgb(255 255 255 / 0.08);
+  --goal-card-muted:#CFC4FF;
+  --goal-bar:       #9D86FF;
+  --map-route:      #8F78FF;
+  --sidebar-bg:     linear-gradient(#141227, #141227);
+  --shadow-tabbar:  0 -1px 0 var(--border), 0 -8px 24px rgb(0 0 0 / 0.4);
+  --plan-card:       linear-gradient(115deg, #2A1F5E 0%, #36277F 55%, #4B30AE 100%);
+  --plan-card-glow:  radial-gradient(90% 120% at 100% 0%, rgb(255 255 255 / 0.12), transparent 60%);
+  --plan-card-fg:    #FFFFFF;
+  --plan-card-muted: #CFC4FF;
+  --tile-violet: linear-gradient(135deg, #221C45 0%, #1A1634 100%);
+  --tile-orange: linear-gradient(135deg, #33201F 0%, #1E1830 100%);
+  --tile-green:  linear-gradient(135deg, #15302A 0%, #171A30 100%);
+}
+
+/* ===================== B108: SMY Control — Premium Corporate (oq + qizil, qora sidebar) =====================
+   Mijoz master dizayni (2026-12-23, "SMY CONTROL — MASTER DEVELOPMENT PROMPT"): faqat `apps/smy`
+   `<html data-accent="smy">`. Yorug'/qorong'i tanlovidan qat'i nazar bir xil ko'rinish.
+   Brend: fon #F4F6FA, karta #FFFFFF, sidebar #10121B, qizil #E91E36. Matn rangi AA uchun
+   to'qroq (yashil/to'q sariq/ko'k matnda — to'q variant, to'ldirishda — brend rangi).
+   Kontrast: #151923 / #FFFFFF ≈ 17:1, #5D6474 ≈ 6:1, #747C8C ≈ 4.5:1, qizil #D3142C ≈ 5.3:1. */
+:root[data-accent="smy"],
+:root[data-accent="smy"][data-theme] {
+  --bg:            #F4F6FA;
+  --bg-elevated:   #FFFFFF;
+  --surface:       #FFFFFF;
+  --surface-solid: #FFFFFF;
+  --surface-2:     #F7F8FB;
+  --surface-3:     #EFF1F6;
+  --border:        #E7EAF0;
+  --border-strong: #D9DDE6;
+  --input-border:  #D9DDE6;
+  --divider:       #EDF0F5;
+  --text:          #151923;
+  --text-2:        #5D6474;
+  --text-3:        #747C8C;
+  --text-muted:    #8A91A0;
+  --overlay:       rgb(16 18 27 / 0.55);
+  --primary:       #E91E36;
+  --primary-hover: #C9152C;
+  --primary-press: #B01226;
+  --primary-soft:  #FDEBEE;
+  --primary-ring:  rgb(233 30 54 / 0.32);
+  --on-primary:    #FFFFFF;
+  --on-status:     #FFFFFF;
+  --link:          #D3142C;
+  --info:          #1E6FD0;  --info-soft:    #EAF3FE;
+  --success: #0E8F5C;  --success-soft: #E7F8F1;  --success-fill: #16B978;
+  --warning: #B95E12;  --warning-soft: #FEF1E6;  --warning-fill: #F28A35;
+  --danger:  #D3142C;  --danger-soft:  #FDEBEE;  --danger-fill:  #E91E36;
+  --header-bg:     #F4F6FA;
+  --header-soft:   linear-gradient(180deg, #F4F6FA 0%, #F4F6FA 100%);
+  --header-chip:   #FFFFFF;
+  --grad-primary:  linear-gradient(135deg, #F2304A 0%, #C9152C 100%);
+  --shadow-primary: 0 6px 18px rgb(233 30 54 / 0.28);
+  --shadow-xs: 0 1px 2px rgb(16 18 27 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(16 18 27 / 0.04), 0 4px 14px rgb(16 18 27 / 0.05);
+  --shadow-md: 0 1px 3px rgb(16 18 27 / 0.05), 0 10px 28px rgb(16 18 27 / 0.07);
+  --shadow-lg: 0 4px 10px rgb(16 18 27 / 0.06), 0 22px 48px rgb(16 18 27 / 0.12);
+  --shadow-tabbar: 0 -1px 0 var(--border), 0 -6px 20px rgb(16 18 27 / 0.05);
+  --sidebar-bg:        linear-gradient(180deg, #10121B 0%, #10121B 100%);
+  --sidebar-border:    #10121B;
+  --sidebar-fg:        #FFFFFF;
+  --sidebar-muted:     #9AA1B2;
+  --sidebar-hover:     #181B26;
+  --sidebar-active-bg: linear-gradient(135deg, #F2304A 0%, #C9152C 100%);
+  --sidebar-active-fg: #FFFFFF;
+
+  /* SMY palitrasi (eski nomlar saqlangan — komponentlar shu nomlardan o'qiydi). */
+  --smy-neon:       #E91E36;   /* brend qizil (asosiy urg'u) */
+  --smy-neon-2:     #C9152C;
+  --smy-neon-soft:  #FDEBEE;
+  --smy-neon-line:  rgb(233 30 54 / 0.28);
+  --smy-glow:       none;
+  --smy-glow-soft:  none;
+  --smy-cyan:       #2786F5;   /* ma'lumot — ko'k */
+  --smy-cyan-soft:  #EAF3FE;
+  --smy-ok:         #16B978;   /* faol / xavfsiz — yashil */
+  --smy-ok-text:    #0E8F5C;
+  --smy-ok-soft:    #E7F8F1;
+  --smy-ok-line:    #BFEBD8;
+  --smy-violet:     #9653E8;   /* davlatlar, geografiya */
+  --smy-violet-soft:#F3EBFD;
+  --smy-orange:     #F28A35;   /* ogohlantirish */
+  --smy-orange-soft:#FEF1E6;
+  --smy-blue-text:  #1E6FD0;
+  --smy-ink:        #10121B;   /* sidebar, premium kartalar */
+  --smy-ink-2:      #181B26;
+  --smy-ink-fg:     #FFFFFF;
+  --smy-ink-muted:  #9AA1B2;
+  --smy-term:       #F7F8FB;
+  --smy-card:       #FFFFFF;
+  --smy-hero:       #FFFFFF;
+  --smy-grid:       transparent;
+  --smy-track:      #EEF0F5;
+  --smy-rack:       #FFFFFF;
+  --smy-rack-edge:  #D9DDE6;
+  --smy-led-off:    #E2E5EC;
+  --smy-face:       #E91E36;
+  --smy-mono:       var(--font-body);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}
+
+/* ===================== B60: yuklanish ekrani (splash) =====================
+   Har bir ilovaning o'z rangi; mavzudan (yorug'/qorong'i) qat'i nazar bir xil.
+   Manifest/APK fon rangi ham shu yerdan o'qiladi (packages/core/vite/splash-screen.ts). */
+:root {
+  --splash-fg:     #FFFFFF;
+  --splash-veil:   rgb(255 255 255 / 0.12);
+  --splash-line:   rgb(255 255 255 / 0.26);
+  --splash-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+
+  --splash-diler-from:  #6A4BFF;
+  --splash-diler-to:    #2A1690;
+  --splash-diler-glow:  #A894FF;
+
+  --splash-kuryer-from: #7B3FF2;
+  --splash-kuryer-to:   #34108A;
+  --splash-kuryer-glow: #F5A524;
+
+  --splash-admin-from:  #1877F2;
+  --splash-admin-to:    #0A2A6B;
+  --splash-admin-glow:  #5AA9FF;
+
+  --splash-ombor-from:  #0E9B86;
+  --splash-ombor-to:    #054D45;
+  --splash-ombor-glow:  #3DDCBE;
+
+  --splash-smy-from:    #1B1E2B;
+  --splash-smy-to:      #10121B;
+  --splash-smy-glow:    #E91E36;
+}

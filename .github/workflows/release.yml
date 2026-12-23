@@ -1,0 +1,129 @@
+# SSH'siz deploy (docs/HOSTING.md). GitHub serverga ulanmaydi — server o'zi tortadi:
+#   main'ga push → CI yashil → shu workflow → build → "deploy" branchi (faqat build fayllari)
+#   → cPanel Cron (har 5 daqiqa) scripts/server-pull.sh → migratsiya → almashtirish → health.
+#
+# "deploy" branchi har safar bitta yangi commit bilan almashtiriladi (force push, tarixsiz):
+#   web/            SMY Control ilovasi (= subdomen ildizi, masalan public_html/smy)
+#   api/            server.js, app.cjs, migrations/ ... (= ~/smy-control-server)
+#   server-pull.sh  serverdagi deploy skripti
+#   RELEASE         manba commit (1-qator), vaqt, xabar
+name: Release (deploy branch)
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Qo'lda / orqaga qaytarish: Actions → Release → Run workflow → ref (bo'sh = main).
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit yoki tag (bo'sh = main). Eski commit = orqaga qaytarish."
+        required: false
+        default: ''
+
+concurrency:
+  group: release-deploy-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build → deploy branchi
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BUILD_REF: ${{ github.event.workflow_run.head_sha || inputs.ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILD_REF }}
+
+      - name: Commit
+        id: src
+        run: |
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "BUILD_SHA=$sha" >> "$GITHUB_ENV"
+          echo "Manba: $sha — $(git log -1 --format=%s)"
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Release papkasini yig'ish
+        run: |
+          rel=deploy/release
+          rm -rf "$rel"
+          mkdir -p "$rel/web" "$rel/api"
+          cp -a apps/smy/dist/. "$rel/web/"
+          cp -a apps/server/dist/. "$rel/api/"
+          find "$rel" -name '*.map' -delete
+          for f in web/index.html web/.htaccess web/sw.js web/manifest.webmanifest api/server.js api/app.cjs api/migrations; do
+            [[ -e "$rel/$f" ]] || { echo "::error::$f yo'q"; exit 1; }
+          done
+          grep -q "+${BUILD_SHA:0:7}\"" "$rel/api/package.json" \
+            || { echo "::error::Server versiyasida commit yo'q"; exit 1; }
+          install -m 755 scripts/server-pull.sh "$rel/server-pull.sh"
+          {
+            echo "$BUILD_SHA"
+            date -u '+%Y-%m-%dT%H:%M:%SZ'
+            git log -1 --format=%s
+          } > "$rel/RELEASE"
+          cat > "$rel/README.md" <<'EOF'
+          # deploy — avtomatik build (tahrirlamang)
+
+          Bu branchni GitHub Actions (`.github/workflows/release.yml`) har deployda qayta yaratadi.
+          Serverda `server-pull.sh` (cPanel Cron) uni tortib oladi. Yo'riqnoma: `main` → `docs/HOSTING.md`.
+          EOF
+          echo "Release: $(du -sh "$rel" | cut -f1)"
+
+      - name: deploy branchiga push
+        working-directory: deploy/release
+        run: |
+          git init -q -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "deploy: ${BUILD_SHA:0:7} — $(sed -n 3p RELEASE)"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -q --force origin deploy
+          echo "### ✓ deploy branchi yangilandi" >> "$GITHUB_STEP_SUMMARY"
+          echo "Manba: \`${BUILD_SHA:0:7}\`. Server 5 daqiqa ichida o'zi oladi (cPanel Cron → server-pull.sh, log: ~/smy-deploy.log)." >> "$GITHUB_STEP_SUMMARY"
+
+      # Server tortib olgach, yangi versiya ochiq URL'da ko'rinadimi — kuzatish (ixtiyoriy, xato bermaydi).
+      - name: Serverda paydo bo'lishini kutish (≤ 12 daqiqa, ma'lumot uchun)
+        continue-on-error: true
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL || 'https://smy.itcode.uz' }}
+        run: |
+          expected="+${BUILD_SHA:0:7}\""
+          for attempt in $(seq 1 24); do
+            body="$(curl -fsS --max-time 15 "$DEPLOY_URL/api/v1/health" 2>/dev/null || true)"
+            if [[ "$body" == *'"status":"ok"'* && "$body" == *"$expected"* ]]; then
+              echo "✓ $body"
+              echo "✓ Serverda: $body" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "[$attempt/24] ${body:-javob yo‘q}"
+            sleep 30
+          done
+          echo "::warning::Yangi versiya 12 daqiqada ko'rinmadi. Serverda: ~/smy-deploy.log (File Manager) yoki Terminal: bash ~/smy-deploy/server-pull.sh --status"
+          exit 1

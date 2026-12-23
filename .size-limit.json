@@ -1,0 +1,8 @@
+[
+  {
+    "name": "smy — boshlang'ich JS",
+    "path": "apps/smy/dist/assets/index-*.js",
+    "limit": "180 kB",
+    "gzip": true
+  }
+]

@@ -1,0 +1,129 @@
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    /* iPhone: sahifa "rezina" kabi tortilmaydi (docs/08 §4). */
+    overscroll-behavior: none;
+    /* B24 (R8): ikki barmoq / ikki marta bosib kattalashtirish ilovada yo'q — faqat xaritada.
+       Surish (scroll) ishlaydi. iOS uchun qo'shimcha: pwa/runtime.ts `gesturestart`. */
+    touch-action: pan-x pan-y;
+    /* B34: iOS 26 soat qatorini sahifa fonidan bo'yaydi — sarlavha rangi bilan bir xil,
+       shunda tepada oq xira qatlam ko'rinmaydi. */
+    background-color: var(--header-bg);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--fs-md);
+    line-height: var(--lh-md);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+    /* B60: biror element 1–3px kengayib ketsa ham sahifa yonga surilmasin (iPhone). clip —
+       aylantiriladigan konteyner yaratmaydi, sticky sarlavhalar buzilmaydi. */
+    overflow-x: clip;
+    transition:
+      background-color var(--dur-slow) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Raqamlar (narx, soni) — bir tekis kenglikda. */
+  .tabular-nums,
+  [data-figure] {
+    font-feature-settings:
+      'tnum' 1,
+      'cv11' 1;
+  }
+
+  /* Lucide konturi: 1.8 (docs/17 — 1.8–2, round cap/join). */
+  svg.lucide {
+    stroke-width: 1.8;
+  }
+
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* Uzoq bosishda matn belgilanmaydi va iOS menyusi chiqmaydi — faqat UI elementlarda (docs/08 §4). */
+  button,
+  a,
+  [role='tab'],
+  [role='button'],
+  nav,
+  img,
+  svg {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* iOS Safari input'ga fokus bo'lganda zoom qilmasligi uchun ≥ 16px (docs/08). */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--primary-ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Chek qog'ozi (docs/14 §6): pastki qirrasi "tishli". */
+@utility receipt-paper {
+  --tooth: 8px;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+      calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}
+
+/* Xarita o'z imo-ishoralarini (surish, ikki barmoq) o'zi boshqaradi (R8). */
+.barff-map {
+  touch-action: none;
+}
+
+/*
+ * Yandex xarita mualliflik bloki — ixcham: kichik "Я" logotipi va "Shartlar" havolasi
+ * chap pastki burchakda (Yandex shartlari bo'yicha qolishi shart). "Yandex Kartalarda ochish" va uzun
+ * matn yashiriladi — xarita ustidagi joyni egallamasin.
+ */
+.barff-map [class*='map-copyrights']:not([class*='__']) {
+  transform: scale(0.7);
+  transform-origin: bottom left;
+  opacity: 0.8;
+}
+.barff-map [class*='copyrights__text'],
+.barff-map [class*='copyrights'] [class*='open'],
+.barff-map [class*='open-maps'] {
+  display: none !important;
+}

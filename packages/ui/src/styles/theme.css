@@ -1,0 +1,753 @@
+/* Qorong'i tema — <html data-theme="dark"> (ThemeProvider boshqaradi). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='light'], [data-theme='light'] *)));
+
+/* Tailwind'ning standart palitrasi o'chiriladi — faqat BARFF tokenlari ishlatiladi (CLAUDE.md §9). */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: var(--font-mono);
+  --ease-*: initial;
+  --animate-*: initial;
+}
+
+/*
+ * `inline` — utility to'g'ridan-to'g'ri var(--token) ni ishlatadi, shuning uchun
+ * data-theme="dark" almashganda hamma narsa avtomatik yangilanadi.
+ */
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-brf-50: var(--brf-50);
+  --color-brf-100: var(--brf-100);
+  --color-brf-200: var(--brf-200);
+  --color-brf-300: var(--brf-300);
+  --color-brf-400: var(--brf-400);
+  --color-brf-500: var(--brf-500);
+  --color-brf-600: var(--brf-600);
+  --color-brf-700: var(--brf-700);
+  --color-brf-800: var(--brf-800);
+  --color-brf-900: var(--brf-900);
+  --color-brf-950: var(--brf-950);
+  --color-neon: var(--neon);
+  --color-lime: var(--lime);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-input-border: var(--input-border);
+  --color-divider: var(--divider);
+  --color-fg-muted: var(--text-muted);
+  --color-success-fill: var(--success-fill);
+  --color-warning-fill: var(--warning-fill);
+  --color-danger-fill: var(--danger-fill);
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-purple-fill: var(--purple-fill);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-cyan-fill: var(--cyan-fill);
+  --color-courier-card: var(--courier-card);
+  --color-courier-card-fg: var(--courier-card-fg);
+  --color-avatar-ring: var(--avatar-ring);
+  --color-link: var(--link);
+  --color-goal-card-fg: var(--goal-card-fg);
+  --color-plan-card-fg: var(--plan-card-fg);
+  --color-plan-card-muted: var(--plan-card-muted);
+  --color-plate-bg: var(--plate-bg);
+  --color-plate-fg: var(--plate-fg);
+  --color-plate-muted: var(--plate-muted);
+  --color-flag-uz-text: var(--flag-uz-text);
+  --color-goal-card-muted: var(--goal-card-muted);
+  --color-goal-track: var(--goal-track);
+  --color-goal-bar: var(--goal-bar);
+  --color-header-chip: var(--header-chip);
+  --color-header: var(--header-bg);
+  --color-glass-border: var(--glass-border);
+  --color-surface-solid: var(--surface-solid);
+
+  --color-juice-granat: var(--juice-granat);
+  --color-juice-apelsin: var(--juice-apelsin);
+  --color-juice-olcha: var(--juice-olcha);
+  --color-juice-shaftoli: var(--juice-shaftoli);
+  --color-juice-olma: var(--juice-olma);
+  --color-juice-multifrukt: var(--juice-multifrukt);
+  --color-juice-qulupnay: var(--juice-qulupnay);
+
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active-fg: var(--sidebar-active-fg);
+  --shadow-sidebar-active: var(--sidebar-active-shadow);
+
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-overlay: var(--overlay);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-press: var(--primary-press);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ring: var(--primary-ring);
+  --color-on-primary: var(--on-primary);
+  --color-on-status: var(--on-status);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-fg-3: var(--text-3);
+  --color-fg-inverse: var(--text-inverse);
+
+  --color-st-new: var(--st-new);
+  --color-st-new-bg: var(--st-new-bg);
+  --color-st-confirmed: var(--st-confirmed);
+  --color-st-confirmed-bg: var(--st-confirmed-bg);
+  --color-st-picking: var(--st-picking);
+  --color-st-picking-bg: var(--st-picking-bg);
+  --color-st-issue: var(--st-issue);
+  --color-st-issue-bg: var(--st-issue-bg);
+  --color-st-ready: var(--st-ready);
+  --color-st-ready-bg: var(--st-ready-bg);
+  --color-st-assigned: var(--st-assigned);
+  --color-st-assigned-bg: var(--st-assigned-bg);
+  --color-st-accepted: var(--st-accepted);
+  --color-st-accepted-bg: var(--st-accepted-bg);
+  --color-st-way: var(--st-way);
+  --color-st-way-bg: var(--st-way-bg);
+  --color-st-done: var(--st-done);
+  --color-st-done-bg: var(--st-done-bg);
+  --color-st-failed: var(--st-failed);
+  --color-st-failed-bg: var(--st-failed-bg);
+  --color-st-rejected: var(--st-rejected);
+  --color-st-rejected-bg: var(--st-rejected-bg);
+  --color-st-cancelled: var(--st-cancelled);
+  --color-st-cancelled-bg: var(--st-cancelled-bg);
+  --color-pay-paid: var(--pay-paid);
+  --color-pay-paid-bg: var(--pay-paid-bg);
+  --color-pay-cash: var(--pay-cash);
+  --color-pay-cash-bg: var(--pay-cash-bg);
+  --color-pay-credit: var(--pay-credit);
+  --color-pay-credit-bg: var(--pay-credit-bg);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-primary: var(--shadow-primary);
+  --shadow-glow-green: var(--glow-green);
+  --shadow-glow-blue: var(--glow-blue);
+  --shadow-glow-purple: var(--glow-purple);
+  --shadow-glow-orange: var(--glow-orange);
+  --shadow-glow-red: var(--glow-red);
+  --shadow-glow-teal: var(--glow-teal);
+  --shadow-tabbar: var(--shadow-tabbar);
+  --shadow-inset: var(--shadow-inset);
+  --shadow-ring: var(--ring);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+  --radius-3xl: var(--r-3xl);
+  --radius-full: var(--r-full);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --text-xs: var(--fs-xs);
+  --text-xs--line-height: var(--lh-xs);
+  --text-sm: var(--fs-sm);
+  --text-sm--line-height: var(--lh-sm);
+  --text-md: var(--fs-md);
+  --text-md--line-height: var(--lh-md);
+  --text-lg: var(--fs-lg);
+  --text-lg--line-height: var(--lh-lg);
+  --text-xl: var(--fs-xl);
+  --text-xl--line-height: var(--lh-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-2xl--line-height: var(--lh-2xl);
+  --text-3xl: var(--fs-3xl);
+  --text-3xl--line-height: var(--lh-3xl);
+  --text-4xl: var(--fs-4xl);
+  --text-4xl--line-height: var(--lh-4xl);
+
+  --ease-out: var(--ease-out);
+  --ease-spring: var(--ease-spring);
+
+  --animate-shimmer: barff-shimmer 1.4s linear infinite;
+  --animate-pulse-dot: barff-pulse-dot 1.6s var(--ease-out) infinite;
+  --animate-glow: barff-glow 1.8s var(--ease-out) infinite;
+  --animate-spin: barff-spin 0.8s linear infinite;
+  --animate-fade-in: barff-fade-in var(--dur) var(--ease-out);
+  --animate-rise: barff-rise var(--dur) var(--ease-out);
+  --animate-fade-out: barff-fade-out var(--dur-fast) var(--ease-out);
+  --animate-zoom-in: barff-zoom-in var(--dur) var(--ease-out);
+  --animate-zoom-out: barff-zoom-out var(--dur-fast) var(--ease-out);
+  --animate-slide-up: barff-slide-up var(--dur-slow) var(--ease-out);
+  --animate-slide-down-out: barff-slide-down-out var(--dur) var(--ease-out);
+  --animate-drop-in: barff-drop-in var(--dur-slow) var(--ease-spring);
+  --animate-slide-left: barff-slide-left var(--dur-slow) var(--ease-out);
+  --animate-slide-right-out: barff-slide-right-out var(--dur) var(--ease-out);
+  --animate-pop-in: barff-pop-in var(--dur) var(--ease-out);
+  /* Savat paneli "sakrashi" (docs/13 §3) — miqdor o'zgarganda. */
+  --animate-bump: barff-bump var(--dur-slow) var(--ease-spring);
+  /* Sahifa o'tishi: faqat transform + opacity (docs/15 §C.4). */
+  --animate-page: barff-page var(--dur-slow) var(--ease-out);
+  /* B60: kirish oynasi — karta va uning qismlari navbat bilan, fon "suzadi", xato — silkinish. */
+  --animate-auth-in: barff-auth-in 0.7s var(--ease-spring) both;
+  --animate-auth-item: barff-auth-item 0.6s var(--ease-out) both;
+  --animate-float: barff-float 7s ease-in-out infinite alternate;
+  --animate-orb: barff-orb 14s ease-in-out infinite alternate;
+  --animate-shake: barff-shake 0.45s var(--ease-out);
+}
+
+/* B61 (tezlik): kirish kartasi shaffof holatdan boshlanmaydi — opacity:0 birinchi ko'rinishni
+   (FCP/LCP) animatsiya tugaguncha kechiktirardi. Karta faqat siljiydi, bandlar 0.4 dan ochiladi. */
+@keyframes barff-auth-in {
+  from {
+    transform: translateY(28px) scale(0.96);
+  }
+}
+@keyframes barff-auth-item {
+  from {
+    opacity: 0.4;
+    transform: translateY(12px);
+  }
+}
+@keyframes barff-float {
+  to {
+    transform: translateY(-14px);
+  }
+}
+@keyframes barff-orb {
+  to {
+    transform: translate(48px, 36px) scale(1.2);
+  }
+}
+@keyframes barff-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes barff-page {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes barff-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes barff-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes barff-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes barff-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes barff-zoom-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+@keyframes barff-zoom-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+@keyframes barff-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes barff-slide-down-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes barff-drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-120%);
+  }
+}
+@keyframes barff-slide-left {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes barff-slide-right-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes barff-bump {
+  40% {
+    transform: scale(1.035);
+  }
+}
+@keyframes barff-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes barff-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes barff-pulse-dot {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@keyframes barff-glow {
+  50% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+/* Matn ranglari uchun qisqa nomlar: text-1 / text-2 / text-3. */
+@utility text-1 {
+  color: var(--text);
+}
+@utility text-2 {
+  color: var(--text-2);
+}
+@utility text-3 {
+  color: var(--text-3);
+}
+
+/* Gradient va shisha fonlar (docs/05 §2). */
+@utility bg-grad-brand {
+  background-image: var(--grad-brand);
+}
+@utility bg-grad-primary {
+  background-image: var(--grad-primary);
+}
+@utility bg-grad-green {
+  background-image: var(--sheen), var(--grad-green);
+}
+@utility bg-grad-blue {
+  background-image: var(--sheen), var(--grad-blue);
+}
+@utility bg-grad-purple {
+  background-image: var(--sheen), var(--grad-purple);
+}
+@utility bg-grad-orange {
+  background-image: var(--sheen), var(--grad-orange);
+}
+@utility bg-grad-red {
+  background-image: var(--sheen), var(--grad-red);
+}
+@utility bg-grad-teal {
+  background-image: var(--sheen), var(--grad-teal);
+}
+/* Admin yon paneli (gradient) va uning faol bandi. */
+@utility bg-sidebar {
+  background-image: var(--sidebar-bg);
+}
+@utility bg-sidebar-active {
+  background-image: var(--sidebar-active-bg);
+}
+/* Rangli plitka ustidagi matn. */
+@utility text-on-tile {
+  color: var(--text-inverse);
+}
+@utility bg-grad-fresh {
+  background-image: var(--grad-fresh);
+}
+@utility bg-grad-mesh {
+  background-image: var(--grad-mesh);
+}
+/*
+ * Eski "shisha" utilitalari (v4) — dizayn v5 da shisha yo'q (docs/17): endi tekis sirt,
+ * blur va shaffoflik yo'q. Nomlar komponentlar bilan moslik uchun saqlangan.
+ */
+@utility glass-soft {
+  background-color: var(--surface);
+}
+@utility glass {
+  background-color: var(--bg-elevated);
+}
+
+/* Skeleton "porlashi". */
+@utility shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    var(--surface-3) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Sarlavha tipografiyasi: Inter 700 (docs/17 §1). */
+@utility font-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* iPhone safe-area (docs/08). */
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Karta foni — tekis oq sirt (v5). */
+@utility card-glass {
+  background-color: var(--surface);
+}
+@utility glass-rim {
+  border-color: var(--border);
+}
+/* Faol element: yumshoq ko'k halqa (nur emas). */
+@utility glow-neon {
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+@utility text-shadow-tile {
+  text-shadow: none;
+}
+/* Katta moliyaviy raqamlar: bir xil kenglikdagi raqamlar. */
+@utility figure {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+}
+/* v5: ikonkalar faqat kontur (outline) — eski utilitalar ta'sirsiz. */
+@utility icon-duo {
+  & svg {
+    fill: none;
+  }
+}
+@utility icon-glow {
+  & svg {
+    filter: none;
+  }
+}
+
+/* Ro'yxat elementlari ketma-ket paydo bo'ladi (birinchi 8 tasi, 35 ms oraliq). Harakatni
+   kamaytirish yoqilgan bo'lsa — animatsiyasiz (base.css reduced-motion). */
+@utility stagger {
+  & > * {
+    animation: barff-rise var(--dur-slow) var(--ease-out) both;
+  }
+  & > :nth-child(2) {
+    animation-delay: 35ms;
+  }
+  & > :nth-child(3) {
+    animation-delay: 70ms;
+  }
+  & > :nth-child(4) {
+    animation-delay: 105ms;
+  }
+  & > :nth-child(5) {
+    animation-delay: 140ms;
+  }
+  & > :nth-child(6) {
+    animation-delay: 175ms;
+  }
+  & > :nth-child(7) {
+    animation-delay: 210ms;
+  }
+  & > :nth-child(n + 8) {
+    animation-delay: 245ms;
+  }
+}
+
+/* B31: kuryer "Bugungi maqsad" kartasi foni (binafsha gradient + yorug' dog'). */
+@utility bg-header-soft {
+  background-image: var(--header-soft);
+}
+@utility bg-goal-card {
+  background-image: var(--goal-card-glow), var(--goal-card);
+}
+/* B41: Agent "Bugungi reja" kartasi va ko'rsatkich plitkalari. */
+@utility bg-plan-card {
+  background-image: var(--plan-card-glow), var(--plan-card);
+}
+@utility bg-tile-violet {
+  background-image: var(--tile-violet);
+}
+@utility bg-tile-orange {
+  background-image: var(--tile-orange);
+}
+@utility bg-tile-green {
+  background-image: var(--tile-green);
+}
+
+/*
+ * B55: telefon yotiq holatda ham ilova tik qoladi (core pwa/portrait.ts `lockPortrait`).
+ * `body` 90° ga aylantiriladi; ichidagi `fixed` elementlar (menyu, oynalar) ham u bilan birga.
+ * Tik holatdagi tepa — qurilmaning chap (left) yoki o'ng (right) tomoni.
+ */
+html[data-force-portrait] {
+  overflow: hidden;
+}
+/* Ekran aslida telefon — "faqat telefon uchun" eslatmasi kerak emas. */
+html[data-force-portrait] [data-phone-note] {
+  display: none !important;
+}
+html[data-force-portrait] body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vh;
+  height: 100vw;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-force-portrait='left'] {
+  --safe-top: env(safe-area-inset-left, 0px);
+  --safe-bottom: env(safe-area-inset-right, 0px);
+}
+html[data-force-portrait='left'] body {
+  transform-origin: top left;
+  transform: rotate(-90deg) translateX(-100%);
+}
+html[data-force-portrait='right'] {
+  --safe-top: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-left, 0px);
+}
+html[data-force-portrait='right'] body {
+  transform-origin: top left;
+  transform: rotate(90deg) translateY(-100%);
+}
+
+/* B86: "Omborga yuborish" surish tugmasi — yonib turgan, oqib turuvchi rangli fon. */
+@utility bg-grad-aurora {
+  background-image:
+    var(--sheen),
+    linear-gradient(
+      100deg,
+      var(--tile-blue-2),
+      var(--tile-violet-2),
+      var(--tile-pink-2),
+      var(--tile-indigo-2),
+      var(--tile-sky-2),
+      var(--tile-blue-2)
+    );
+  background-size: 300% 100%;
+}
+@utility bg-grad-aurora-fill {
+  background-image: linear-gradient(
+    90deg,
+    var(--tile-teal-1),
+    var(--tile-green-1),
+    var(--tile-amber-1),
+    var(--tile-pink-1),
+    var(--tile-sky-1),
+    var(--tile-teal-1)
+  );
+  background-size: 300% 100%;
+}
+@keyframes barff-aurora {
+  to {
+    background-position: -300% 0;
+  }
+}
+@keyframes barff-aurora-glow {
+  0%,
+  100% {
+    box-shadow: 0 8px 24px -8px var(--tile-violet-2);
+  }
+  50% {
+    box-shadow: 0 10px 32px -6px var(--tile-sky-2);
+  }
+}
+
+/* B86: "Yuborildi" — ekran o'rtasida fonsiz 3D ikonka (apps/diler/src/orders/sent-burst.ts). */
+.barff-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  perspective: 700px;
+}
+.barff-burst-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  animation: barff-burst-out 0.45s 1.45s ease-in forwards;
+}
+.barff-burst-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 36px;
+  color: var(--tile-glyph);
+  background-image: linear-gradient(
+    150deg,
+    var(--tile-sky-1),
+    var(--tile-blue-2) 55%,
+    var(--tile-violet-2)
+  );
+  box-shadow:
+    0 26px 40px -14px color-mix(in srgb, var(--tile-blue-2) 75%, transparent),
+    0 8px 14px -6px color-mix(in srgb, var(--tile-violet-2) 60%, transparent),
+    inset 0 3px 0 color-mix(in srgb, var(--tile-glyph) 55%, transparent),
+    inset 0 -6px 0 color-mix(in srgb, var(--tile-violet-2) 85%, transparent);
+  transform-style: preserve-3d;
+  animation: barff-burst-in 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.barff-burst-tile::after {
+  content: '';
+  position: absolute;
+  inset: 6px 10px auto;
+  height: 42%;
+  border-radius: 26px 26px 50% 50%;
+  background: linear-gradient(color-mix(in srgb, var(--tile-glyph) 45%, transparent), transparent);
+}
+.barff-burst-tile svg {
+  position: relative;
+  z-index: 1;
+  width: 66px;
+  height: 66px;
+  filter: drop-shadow(0 4px 4px color-mix(in srgb, var(--tile-violet-2) 70%, transparent));
+  animation: barff-burst-fly 0.9s 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.barff-burst-ring {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  width: 132px;
+  height: 132px;
+  margin: -66px 0 0 -66px;
+  border-radius: 50%;
+  border: 4px solid var(--tile-sky-1);
+  animation: barff-burst-ring 0.9s 0.25s ease-out both;
+}
+.barff-burst-dot {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  transform: rotate(var(--a)) translateY(0) scale(0);
+  animation: barff-burst-dot 0.85s 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes barff-burst-in {
+  0% {
+    opacity: 0;
+    transform: rotateY(-200deg) rotateX(35deg) scale(0.2);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(-12deg) rotateX(10deg) scale(1);
+  }
+}
+@keyframes barff-burst-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-26px, 26px) scale(0.4) rotate(-20deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0);
+  }
+}
+@keyframes barff-burst-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes barff-burst-dot {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(0);
+  }
+  40% {
+    transform: rotate(var(--a)) translateY(-70px) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-118px) scale(0.3);
+  }
+}
+@keyframes barff-burst-out {
+  to {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.85);
+  }
+}

@@ -1,0 +1,35 @@
+# bog'liqliklar
+node_modules/
+
+# build natijalari
+dist/
+deploy/
+dev-dist/
+coverage/
+test-results/
+playwright-report/
+playwright-report-full/
+lighthouse-report/
+.lighthouseci/
+.turbo/
+*.tsbuildinfo
+
+# maxfiy ma'lumotlar — faqat .env.example repoga tushadi
+.env
+.env.*
+!.env.example
+
+# tizim / muharrir
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+__pycache__/
+.uploads/
+
+# B59: Android (TWA) — yig'ish natijalari va ochiq kalit repoga tushmaydi (faqat .enc).
+android/node_modules/
+android/build/
+android/dist/
+android/keystore.p12

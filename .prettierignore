@@ -1,0 +1,11 @@
+node_modules
+dist
+deploy
+dev-dist
+coverage
+.turbo
+pnpm-lock.yaml
+*.md
+design/
+assets/
+apps/server/migrations/meta/

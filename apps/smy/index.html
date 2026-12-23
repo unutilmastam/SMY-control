@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uz" data-accent="smy">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- B102: Android'da telefon shrifti kattalashtirilgan bo'lsa Chrome sahifani ~300px kenglikda
+         ko'rsatadi (kartochkalar siqilib, matn kesiladi). Ekran 360px dan tor bo'lsa — ilova 390px
+         (iPhone) kenglikda chiziladi va ekranga sig'diriladi. Oddiy telefon/planshetga ta'sir yo'q. -->
+    <script>
+      (function () {
+        var m = document.querySelector('meta[name=viewport]');
+        if (!m) return;
+        function fit() {
+          var v = window.visualViewport;
+          var w = m.content.indexOf('width=390') === 0 && v ? v.width * v.scale : window.innerWidth;
+          m.content =
+            (w < 360 ? 'width=390' : 'width=device-width, initial-scale=1') +
+            ', viewport-fit=cover';
+        }
+        fit();
+        window.addEventListener('orientationchange', function () {
+          setTimeout(fit, 250);
+        });
+      })();
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SMY Control" />
+    <meta name="theme-color" content="#10121B" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10121B" media="(prefers-color-scheme: dark)" />
+    <!-- Portalda yo'q, manzili faqat ITcoDe'ga ma'lum (docs/00 §2) — qidiruvga chiqmasin -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="SMY TECHNOLOGY — obuna boshqaruvi" />
+    <title>SMY Control</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

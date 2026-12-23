@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: lint · typecheck · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: smy_test
+          MYSQL_USER: smy
+          MYSQL_PASSWORD: smy
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+        env:
+          TEST_DATABASE_URL: mysql://smy:smy@127.0.0.1:3306/smy_test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Bundle hajmi (boshlang'ich JS ≤ 180 KB gzip)
+        run: pnpm size
+
+      - name: Server bundle ishga tushishi (migratsiya + app.cjs, Passenger kabi unix socket)
+        run: |
+          node apps/server/dist/server.js migrate
+          cd apps/server/dist
+          sock="$RUNNER_TEMP/smy.sock"
+          PORT="$sock" node app.cjs > "$RUNNER_TEMP/smy.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 30); do [[ -S "$sock" ]] && break; sleep 0.5; done
+          body="$(curl -fsS --unix-socket "$sock" http://localhost/api/v1/health)" || { cat "$RUNNER_TEMP/smy.log"; exit 1; }
+          echo "$body"
+          [[ "$body" == *'"status":"ok"'* ]] || exit 1
+          kill "$pid"
+        env:
+          NODE_ENV: production
+          DATABASE_URL: mysql://smy:smy@127.0.0.1:3306/smy_test
+          APP_URL: https://smy.example.test
+          JWT_ACCESS_SECRET: ci-only-access-secret-0123456789abcdef
+          JWT_REFRESH_SECRET: ci-only-refresh-secret-0123456789abcdef
+          SETTINGS_ENCRYPTION_KEY: ci-only-settings-key-0123456789abcdef

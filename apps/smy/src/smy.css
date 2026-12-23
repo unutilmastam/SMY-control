@@ -1,0 +1,229 @@
+/*
+ * B108: SMY Control — Premium Corporate (oq kartalar, qora sidebar, qizil urg'u). Ranglar faqat
+ * design/tokens.css dagi `--smy-*` va umumiy tokenlardan. Animatsiyalar yengil (≤ 400 ms) va
+ * `prefers-reduced-motion` da to'xtaydi.
+ */
+
+.smy-card {
+  background: var(--smy-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Bosiladigan karta: ustiga kelganda yengil ko'tariladi. */
+.smy-lift {
+  transition:
+    transform var(--dur, 200ms) cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow var(--dur, 200ms) ease,
+    border-color var(--dur, 200ms) ease;
+}
+@media (hover: hover) {
+  .smy-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--smy-neon-line);
+  }
+}
+.smy-lift:active {
+  transform: scale(0.985);
+}
+
+/* Bo'limlar ketma-ket, yumshoq paydo bo'ladi. */
+.smy-rise {
+  animation: smy-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes smy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Grafik chizig'i chiziladi. */
+.smy-draw-line {
+  stroke-dasharray: 3000;
+  stroke-dashoffset: 3000;
+  animation: smy-draw-line 0.9s 0.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes smy-draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Holat nuqtasi: yashil "nafas". */
+.smy-pulse {
+  animation: smy-pulse 2.4s ease-out infinite;
+}
+@keyframes smy-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--smy-ok) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+/* Tekshiruv qatori paydo bo'lishi. */
+.smy-line {
+  animation: smy-line 0.28s ease-out both;
+}
+@keyframes smy-line {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+/* Resurs chizig'i to'lishi. */
+.smy-bar {
+  transform-origin: left center;
+  animation: smy-bar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes smy-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------------- Face ID skaneri ---------------- */
+.smy-scanner {
+  position: relative;
+  width: 15rem;
+  height: 15rem;
+}
+.smy-scan-box {
+  position: absolute;
+  inset: 2.25rem;
+  border-radius: 2.5rem;
+  background: var(--smy-ink-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.smy-scan-mesh {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--smy-neon-line) 1px, transparent 1.3px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(closest-side, black 40%, transparent 100%);
+  opacity: 0.55;
+  animation: smy-mesh 1.4s ease-in-out infinite;
+}
+@keyframes smy-mesh {
+  50% {
+    opacity: 0.2;
+  }
+}
+.smy-scanline {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: 50%;
+  height: 2px;
+  background: var(--smy-neon);
+  box-shadow: 0 0 12px var(--smy-neon);
+  animation: smy-scan 1.4s ease-in-out infinite alternate;
+}
+@keyframes smy-scan {
+  from {
+    transform: translateY(-4.5rem);
+  }
+  to {
+    transform: translateY(4.5rem);
+  }
+}
+.smy-spin {
+  transform-origin: 50% 50%;
+  animation: smy-spin 1.3s linear infinite;
+}
+.smy-spin-fast {
+  transform-origin: 50% 50%;
+  animation: smy-spin 0.6s linear infinite;
+}
+@keyframes smy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.smy-draw {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: smy-draw 0.45s 0.1s ease-out forwards;
+}
+@keyframes smy-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.smy-shake {
+  animation: smy-shake 0.45s ease-in-out;
+}
+@keyframes smy-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+/* "Ruxsat berildi" yozuvi: chaqnab chiqadi. */
+.smy-granted {
+  animation: smy-granted 0.6s ease-out both;
+}
+@keyframes smy-granted {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Butun ekran ilovaga "ochiladi". */
+.smy-exit {
+  animation: smy-exit 0.45s ease-in forwards;
+}
+@keyframes smy-exit {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smy-rise,
+  .smy-lift,
+  .smy-pulse,
+  .smy-line,
+  .smy-bar,
+  .smy-scan-mesh,
+  .smy-scanline,
+  .smy-spin,
+  .smy-spin-fast,
+  .smy-shake,
+  .smy-granted,
+  .smy-exit {
+    animation: none;
+  }
+  .smy-draw,
+  .smy-draw-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .smy-lift:hover {
+    transform: none;
+  }
+}
