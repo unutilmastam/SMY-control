@@ -5,6 +5,7 @@ import { setupControlsSchema } from './reset-key';
 import {
   MAX_GRACE_DAYS,
   SUBSCRIPTION_PAYMENT_METHODS,
+  subscriptionPaymentSchema,
   vendorHealthSchema,
   vendorUsageSchema,
 } from './subscription';
@@ -138,5 +139,7 @@ export const syncResponseSchema = z.object({
   config: projectConfigSchema,
   /** Loyiha ma'lumotlari SMY'ga ko'chirilganmi (true — `import` endi yuborilmaydi). */
   imported: z.boolean(),
+  /** Oxirgi obuna to'lovlari (loyiha admin ilovasida ko'rinadi), eng yangisi birinchi. */
+  payments: z.array(subscriptionPaymentSchema).max(50).default([]),
 });
 export type SyncResponse = z.infer<typeof syncResponseSchema>;

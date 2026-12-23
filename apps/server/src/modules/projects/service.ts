@@ -557,6 +557,7 @@ export class ProjectService {
       publicKey: this.keys.publicKey,
       config: this.config(current),
       imported: current.importedAt !== null,
+      payments: (await this.payments(current.slug)).slice(0, 50),
     };
   }
 

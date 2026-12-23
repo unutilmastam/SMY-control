@@ -285,6 +285,7 @@ describe.skipIf(!url)('SMY: kirish, loyihalar va connect/sync (MySQL)', () => {
     expect(body.config.resetKeyHash).toBe('a'.repeat(64));
     expect(body.config.resetKeyCreatedAt).toBe(data.resetKey.createdAt);
     expect(body.config.setupControls.mockPurge).toBe(false);
+    expect(body.payments.map((p) => p.id)).toEqual([data.payments[0]?.id]);
 
     // Qayta yuborilsa — e'tiborsiz (SMY'dagi o'zgarishlar ustidan yozilmaydi).
     res = await sync(
