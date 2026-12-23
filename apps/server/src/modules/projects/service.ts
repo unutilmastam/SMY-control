@@ -42,6 +42,7 @@ import {
   syncRequestSchema,
   type LicensePayload,
   type ProjectConfig,
+  type ProjectImport,
   type SyncRequest,
 } from '@smy/shared/connect';
 import { vendorSystemSchema } from '@smy/shared/vendor-system';
@@ -80,7 +81,8 @@ function tashkentNoon(ymd: string): Date {
 export const newConnectKey = () => randomBytes(32).toString('base64url');
 
 export interface Actor {
-  userId: number;
+  /** null — tizimning o'zi (masalan loyiha ulanganda ko'chirish). */
+  userId: number | null;
   ip: string;
 }
 
@@ -503,6 +505,7 @@ export class ProjectService {
       about: this.about(row),
       setupControls: p.success ? p.data : SETUP_CONTROLS_DEFAULTS,
       resetKeyHash: row.resetKeyHash,
+      resetKeyCreatedAt: row.resetKeyCreatedAt?.toISOString() ?? null,
     };
   }
 
@@ -547,12 +550,74 @@ export class ProjectService {
       })
       .where(and(eq(s.projects.id, row.id), lt(s.projects.lastNonce, nonce)));
     if (res.affectedRows !== 1) throw AppError.unauthorized('So‘rov takrorlandi');
+    const current = body.import && !row.importedAt ? await this.importData(row, body.import) : row;
     return {
       serverTime: now.toISOString(),
-      license: this.license(row),
+      license: this.license(current),
       publicKey: this.keys.publicKey,
-      config: this.config(row),
+      config: this.config(current),
+      imported: current.importedAt !== null,
     };
+  }
+
+  /**
+   * Birinchi ulanish: loyihadagi obuna holati, to'lovlar tarixi va sozlamalar SMY'ga ko'chiriladi
+   * (bir marta — `importedAt`). To'lovlar o'z identifikatori bilan: takror yuborilsa ham bir marta.
+   */
+  private async importData(row: ProjectRow, data: ProjectImport): Promise<ProjectRow> {
+    const now = this.now();
+    await this.db.transaction(async (tx) => {
+      const locked = await this.get(row.slug, tx, true);
+      if (locked.importedAt) return;
+      await tx
+        .update(s.projects)
+        .set({
+          installId: data.installId,
+          clientName: data.clientName,
+          plan: data.plan,
+          monthlyFee: data.monthlyFee,
+          paidUntil: new Date(data.paidUntil),
+          graceDays: data.graceDays,
+          manualLock: data.manualLock,
+          lockReason: data.lockReason,
+          navHidden: data.navHidden,
+          region: data.region,
+          about: data.about,
+          setupControls: data.setupControls,
+          resetKeyHash: data.resetKey?.hash ?? null,
+          resetKeyCreatedAt: data.resetKey ? new Date(data.resetKey.createdAt) : null,
+          configVersion: locked.configVersion + 1,
+          importedAt: now,
+        })
+        .where(eq(s.projects.id, locked.id));
+      if (data.payments.length > 0) {
+        await tx
+          .insert(s.projectPayments)
+          .ignore()
+          .values(
+            data.payments.map((p) => ({
+              publicId: p.id,
+              projectId: locked.id,
+              amount: p.amount,
+              months: p.months,
+              method: p.method,
+              paidAt: new Date(p.paidAt),
+              periodFrom: p.periodFrom,
+              periodTo: p.periodTo,
+              note: p.note,
+            })),
+          );
+      }
+      await this.audit(
+        tx,
+        { userId: null, ip: row.lastSyncIp ?? '' },
+        locked.id,
+        'project.import',
+        { paidUntil: locked.paidUntil },
+        { paidUntil: data.paidUntil, payments: data.payments.length },
+      );
+    });
+    return this.get(row.slug);
   }
 
   // ── Yordamchilar ─────────────────────────────────────────────────────────

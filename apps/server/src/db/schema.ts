@@ -186,6 +186,8 @@ export const projects = mysqlTable(
     lastNonce: bigint('last_nonce', { mode: 'number' }).notNull().default(0),
     appVersion: varchar('app_version', { length: 60 }),
     report: json('report').$type<unknown>(),
+    /** Loyihaning eski ma'lumotlari (obuna, to'lovlar, sozlamalar) ko'chirilgan vaqt. */
+    importedAt: utc('imported_at'),
     ...timestamps,
   },
   (t) => [index('projects_active_idx').on(t.isActive)],

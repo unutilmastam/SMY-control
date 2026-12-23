@@ -1,5 +1,13 @@
 # PROGRESS — SMY Control
 
+## S2 — Loyiha ma'lumotlarini ko'chirish (2026-12-24)
+
+- Ulanish protokoliga `import` qo'shildi: loyiha birinchi ulanganda obuna holati, to'lovlar
+  tarixi va sozlamalari SMY'ga bir marta ko'chiriladi (`projects.imported_at`).
+- Javobda `imported` va sozlamalarda `resetKeyCreatedAt`.
+- Loyiha tanlanmagan sahifalarda "Loyiha qo'shish" oynasi (kulrang bo'sh kartalar o'rniga).
+- Server hostingda: https://smy.itcode.uz (S1 deploy ishladi).
+
 ## S1 — Mustaqil ombor: ilova + o'z serveri (2026-12-23)
 
 Qilindi:

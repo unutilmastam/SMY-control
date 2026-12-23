@@ -44,6 +44,11 @@ Tana (`packages/shared/src/connect.ts` → `syncRequestSchema`), hamma qismi ixt
 }
 ```
 
+Birinchi ulanishda loyiha `import` qismini ham yuboradi (`projectImportSchema`): o'zidagi obuna
+holati (`installId`, `paidUntil`, `graceDays`, blok, tarif, oylik to'lov), to'lovlar tarixi va
+sozlamalar (hudud, "Ilova haqida", tozalash menyulari, USB kalit izi). SMY uni **faqat bir marta**
+qabul qiladi; javobda `imported: true` kelgach loyiha `import` ni yubormaydi.
+
 Qoidalar:
 
 - vaqt farqi ≤ 5 daqiqa (javob `CLOCK_SKEW` da SMY vaqti bor — soatni to'g'irlash uchun);
@@ -64,8 +69,10 @@ Qoidalar:
     "region": { ... },
     "about": { ... },
     "setupControls": { ... },
-    "resetKeyHash": null
-  }
+    "resetKeyHash": null,
+    "resetKeyCreatedAt": null
+  },
+  "imported": true
 }
 ```
 

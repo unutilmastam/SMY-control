@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `imported_at` datetime(3);

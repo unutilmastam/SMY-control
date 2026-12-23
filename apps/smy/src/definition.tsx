@@ -1,4 +1,5 @@
 import { SettingsPage, type AppDefinition, lazyPage } from '@smy/core';
+import type { ComponentType } from 'react';
 import {
   ChartNoAxesCombined,
   CreditCard,
@@ -14,17 +15,29 @@ import { LockGate } from './face/LockGate';
 import { useProjectContentKey } from './project';
 import { ProjectSwitcherSlot } from './projects/slot';
 
-// Marshrut bo'yicha kod bo'lish (docs/15 §C.1).
-const HomePage = lazyPage(() => import('./home/HomePage'), 'HomePage');
-const AppDetailPage = lazyPage(() => import('./home/AppDetailPage'), 'AppDetailPage');
-const ControlPage = lazyPage(() => import('./control/ControlPage'), 'ControlPage');
-const PaymentsPage = lazyPage(() => import('./payments/PaymentsPage'), 'PaymentsPage');
-const SubscriptionPage = lazyPage(
+// Marshrut bo'yicha kod bo'lish (docs/15 §C.1). Loyiha bo'yicha sahifalar — loyiha tanlanmaguncha
+// "Loyiha qo'shish" oynasi (projects/gate, sahifa bilan bir bo'lakda).
+const projectPage = <K extends string, M extends Record<K, ComponentType>>(
+  load: () => Promise<M>,
+  name: K,
+) =>
+  lazyPage(
+    () =>
+      Promise.all([import('./projects/gate'), load()]).then(([g, m]) => ({
+        Page: g.withProject(m[name]),
+      })),
+    'Page',
+  );
+const HomePage = projectPage(() => import('./home/HomePage'), 'HomePage');
+const AppDetailPage = projectPage(() => import('./home/AppDetailPage'), 'AppDetailPage');
+const ControlPage = projectPage(() => import('./control/ControlPage'), 'ControlPage');
+const PaymentsPage = projectPage(() => import('./payments/PaymentsPage'), 'PaymentsPage');
+const SubscriptionPage = projectPage(
   () => import('./subscription/SubscriptionPage'),
   'SubscriptionPage',
 );
 const ProjectsPage = lazyPage(() => import('./projects/ProjectsPage'), 'ProjectsPage');
-const UsagePage = lazyPage(() => import('./usage/UsagePage'), 'UsagePage');
+const UsagePage = projectPage(() => import('./usage/UsagePage'), 'UsagePage');
 // B98: o'z kirish oynasi (Face ID) — BARFF ilovalarinikidan farqli.
 const SmyLoginPage = lazyPage(() => import('./login/SmyLoginPage'), 'SmyLoginPage');
 

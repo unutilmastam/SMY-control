@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { appAboutSchema } from './about';
 import { regionSettingsSchema, vendorRegionSchema } from './region';
 import { setupControlsSchema } from './reset-key';
-import { vendorHealthSchema, vendorUsageSchema } from './subscription';
+import {
+  MAX_GRACE_DAYS,
+  SUBSCRIPTION_PAYMENT_METHODS,
+  vendorHealthSchema,
+  vendorUsageSchema,
+} from './subscription';
 import { vendorSystemSchema } from './vendor-system';
 
 /**
@@ -55,6 +60,47 @@ export type LicensePayload = z.infer<typeof licensePayloadSchema>;
 
 export const blockedAttemptSchema = vendorRegionSchema.shape.blocked.element;
 
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** Ko'chirish: loyihadagi eski obuna to'lovi (o'z identifikatori bilan — takror yozilmaydi). */
+export const importedPaymentSchema = z.object({
+  id: z.string().length(26),
+  amount: z.number().int().nonnegative(),
+  months: z.number().int().min(1).max(255),
+  method: z.enum(SUBSCRIPTION_PAYMENT_METHODS),
+  paidAt: z.iso.datetime({ offset: true }),
+  periodFrom: isoDate,
+  periodTo: isoDate,
+  note: z.string().max(500).nullable(),
+});
+
+/**
+ * Ko'chirish (bir marta): loyiha SMY'ga birinchi ulanganda o'zidagi obuna holati va
+ * sozlamalarini yuboradi. SMY uni faqat loyiha hali ko'chirilmagan bo'lsa qabul qiladi.
+ */
+export const projectImportSchema = z.object({
+  installId: z.string().length(26),
+  clientName: z.string().trim().min(1).max(160),
+  plan: z.string().trim().min(1).max(40),
+  monthlyFee: z.number().int().nonnegative(),
+  paidUntil: z.iso.datetime({ offset: true }),
+  graceDays: z.number().int().min(0).max(MAX_GRACE_DAYS),
+  manualLock: z.boolean(),
+  lockReason: z.string().max(255).nullable(),
+  navHidden: z.boolean(),
+  region: regionSettingsSchema,
+  about: appAboutSchema,
+  setupControls: setupControlsSchema,
+  resetKey: z
+    .object({
+      hash: z.string().regex(/^[0-9a-f]{64}$/),
+      createdAt: z.iso.datetime({ offset: true }),
+    })
+    .nullable(),
+  payments: z.array(importedPaymentSchema).max(500),
+});
+export type ProjectImport = z.infer<typeof projectImportSchema>;
+
 /** Loyiha hisoboti (har bir qismi ixtiyoriy — loyiha nimani bera olsa). */
 export const syncRequestSchema = z.object({
   appVersion: z.string().trim().min(1).max(60),
@@ -66,6 +112,8 @@ export const syncRequestSchema = z.object({
   region: z
     .object({ dataDate: z.string().max(40), blocked: z.array(blockedAttemptSchema).max(50) })
     .optional(),
+  /** Birinchi ulanishda eski ma'lumotlar (javobda `imported: true` kelguncha yuboriladi). */
+  import: projectImportSchema.optional(),
 });
 export type SyncRequest = z.infer<typeof syncRequestSchema>;
 
@@ -78,6 +126,7 @@ export const projectConfigSchema = z.object({
   setupControls: setupControlsSchema,
   /** USB "noldan boshlash" kaliti izi (SHA-256 hex); null — kalit yaratilmagan. */
   resetKeyHash: z.string().length(64).nullable(),
+  resetKeyCreatedAt: z.iso.datetime({ offset: true }).nullable(),
 });
 export type ProjectConfig = z.infer<typeof projectConfigSchema>;
 
@@ -87,5 +136,7 @@ export const syncResponseSchema = z.object({
   /** Ochiq kalit (base64url, 32 bayt) — loyiha `.env` dagisi bilan solishtirsa bo'ladi. */
   publicKey: z.string(),
   config: projectConfigSchema,
+  /** Loyiha ma'lumotlari SMY'ga ko'chirilganmi (true — `import` endi yuborilmaydi). */
+  imported: z.boolean(),
 });
 export type SyncResponse = z.infer<typeof syncResponseSchema>;

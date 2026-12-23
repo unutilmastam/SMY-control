@@ -1,4 +1,4 @@
-import { API_PREFIX } from '@smy/shared';
+import { API_PREFIX, EMPTY_APP_ABOUT, REGION_DEFAULTS } from '@smy/shared';
 import { CONNECT_HEADERS, syncResponseSchema } from '@smy/shared/connect';
 import type { FastifyInstance } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
@@ -227,6 +227,82 @@ describe.skipIf(!url)('SMY: kirish, loyihalar va connect/sync (MySQL)', () => {
     expect((await sync({ appVersion: 'x' }, { time: Date.now() + 4000 })).statusCode).toBe(401);
     connectKey = fresh;
     expect((await sync({ appVersion: 'x' }, { time: Date.now() + 5000 })).statusCode).toBe(200);
+  });
+
+  it('birinchi ulanishda eski ma’lumotlar bir marta ko‘chiriladi', async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: api('/vendor/projects'),
+      headers: auth(),
+      payload: {
+        slug: 'eski-loyiha',
+        name: 'Eski loyiha',
+        url: null,
+        clientName: 'Yangi',
+        plan: 'Standart',
+        monthlyFee: 0,
+        trialDays: 30,
+      },
+    });
+    const key = created.json<{ connectKey: string }>().connectKey;
+    const data = {
+      installId: '01JAAAAAAAAAAAAAAAAAAAAAAA',
+      clientName: 'BARFF',
+      plan: 'Premium',
+      monthlyFee: 750_000,
+      paidUntil: '2027-03-31T18:59:59.999Z',
+      graceDays: 5,
+      manualLock: false,
+      lockReason: null,
+      navHidden: true,
+      region: { ...REGION_DEFAULTS, domainLock: false },
+      about: { ...EMPTY_APP_ABOUT, telegram: 'smy_tech' },
+      setupControls: { mockPurge: false, fullReset: true },
+      resetKey: { hash: 'a'.repeat(64), createdAt: '2026-11-01T10:00:00.000Z' },
+      payments: [
+        {
+          id: '01JBBBBBBBBBBBBBBBBBBBBBBB',
+          amount: 1_500_000,
+          months: 2,
+          method: 'CASH' as const,
+          paidAt: '2026-11-01T07:00:00.000Z',
+          periodFrom: '2026-11-01',
+          periodTo: '2027-01-31',
+          note: null,
+        },
+      ],
+    };
+    const opts = { slug: 'eski-loyiha', key };
+    let res = await sync({ appVersion: 'x', import: data }, { ...opts, time: Date.now() + 6000 });
+    expect(res.statusCode).toBe(200);
+    let body = syncResponseSchema.parse(res.json());
+    expect(body.imported).toBe(true);
+    const lic = verifyLicenseToken(body.license, keys.publicKey);
+    expect(lic?.paidUntil).toBe(data.paidUntil);
+    expect(lic?.iid).toBe(data.installId);
+    expect(lic?.graceDays).toBe(5);
+    expect(body.config.navHidden).toBe(true);
+    expect(body.config.resetKeyHash).toBe('a'.repeat(64));
+    expect(body.config.resetKeyCreatedAt).toBe(data.resetKey.createdAt);
+    expect(body.config.setupControls.mockPurge).toBe(false);
+
+    // Qayta yuborilsa — e'tiborsiz (SMY'dagi o'zgarishlar ustidan yozilmaydi).
+    res = await sync(
+      { appVersion: 'x', import: { ...data, paidUntil: '2030-01-01T00:00:00.000Z' } },
+      { ...opts, time: Date.now() + 7000 },
+    );
+    body = syncResponseSchema.parse(res.json());
+    expect(verifyLicenseToken(body.license, keys.publicKey)?.paidUntil).toBe(data.paidUntil);
+
+    const pays = await app.inject({
+      method: 'GET',
+      url: api('/vendor/p/eski-loyiha/payments'),
+      headers: auth(),
+    });
+    const items = pays.json<{ items: { id: string; amount: number }[] }>().items;
+    expect(items).toEqual([
+      expect.objectContaining({ id: data.payments[0]?.id, amount: 1_500_000 }),
+    ]);
   });
 
   it('SMY o‘zi uchun qobiq yo‘llari ishlaydi', async () => {
