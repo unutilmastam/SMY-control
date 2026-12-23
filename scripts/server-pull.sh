@@ -64,8 +64,9 @@ main() {
   local FORCE=0 STATUS=0
   for arg in "$@"; do
     case "$arg" in
-      --force) FORCE=1 ;;
-      --status) STATUS=1 ;;
+      # Telefon klaviaturasi "--" ni uzun chiziqqa (— yoki –) aylantirishi mumkin.
+      --force | —force | –force | force) FORCE=1 ;;
+      --status | —status | –status | status) STATUS=1 ;;
       *)
         echo "Noma'lum parametr: $arg (--force | --status)" >&2
         return 2
@@ -146,7 +147,11 @@ main() {
   if ((!FORCE)); then
     [[ "$remote" == "$current" ]] && return 0
     # Shu commit avval xato bergan — har 5 daqiqada takrorlamaymiz (yangi commit yoki --force kutiladi).
-    [[ "$remote" == "$failed" ]] && return 0
+    # Lekin .env xatodan keyin tuzatilgan bo'lsa — qayta urinamiz.
+    if [[ "$remote" == "$failed" ]]; then
+      [[ -f "$APP_DIR/.env" && "$APP_DIR/.env" -nt "$FAILED_FILE" ]] || return 0
+      log "↻ .env o'zgargan — qayta urinish"
+    fi
   fi
 
   local prev="${current:0:7}"
@@ -286,6 +291,9 @@ main() {
   if ! mig_out="$(cd "$REPO_DIR/api" && SMY_ENV_FILE="$APP_DIR/.env" "$NODE_BIN" server.js migrate 2>&1)"; then
     log "$mig_out"
     fail "migratsiya xato — ishlab turgan versiyaga tegilmadi"
+    if [[ "$mig_out" == *"Muhit o'zgaruvchilari"* ]]; then
+      log "→ .env to'liq emas. Tuzatish: bash smy-deploy/setup-env.sh (docs/HOSTING.md)"
+    fi
     mark_failed
     return 1
   fi

@@ -45,9 +45,10 @@ cPanel → **Setup Node.js App** → **Create Application**:
 
 `SETTINGS_ENCRYPTION_KEY` ni keyin o'zgartirmang — aks holda loyihalarni qayta ulash kerak.
 
-Deploy skripti `~/smy-control-server/.env` faylini ham talab qiladi: File Manager da shu
-papkada `.env` yarating va yuqoridagi qatorlarni `NOMI=qiymat` ko'rinishida yozing
-(namuna: `apps/server/.env.example`).
+Amalda sozlamalar `~/smy-control-server/.env` faylida turadi (yuqoridagi jadvalni cPanel ga
+yozish shart emas). Faylni 4-qadamdan keyin `bash smy-deploy/setup-env.sh` yaratadi: maxfiy
+kalitlarni o'zi qo'yadi, siz faqat `DATABASE_URL`, `SMY_OWNER_LOGIN`, `SMY_OWNER_PASSWORD`
+qatorlarini File Manager da to'ldirasiz.
 
 ## 4. Deploy branchini olish
 
@@ -67,7 +68,8 @@ cPanel → **Cron Jobs** → Common Settings: *Once per five minutes*:
 bash $HOME/smy-deploy/server-pull.sh >/dev/null 2>&1
 ```
 
-Birinchi marta qo'lda: Terminal → `bash ~/smy-deploy/server-pull.sh --force`.
+Birinchi marta qo'lda: Terminal → `bash smy-deploy/server-pull.sh force`
+(telefonda `--` uzun chiziqqa aylansa ham ishlaydi). `.env` tuzatilsa, Cron o'zi qayta uradi.
 Holat: `bash ~/smy-deploy/server-pull.sh --status`. Log: `~/smy-deploy.log`.
 
 ## 6. Tekshirish

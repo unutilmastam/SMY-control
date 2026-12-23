@@ -82,6 +82,7 @@ jobs:
           grep -q "+${BUILD_SHA:0:7}\"" "$rel/api/package.json" \
             || { echo "::error::Server versiyasida commit yo'q"; exit 1; }
           install -m 755 scripts/server-pull.sh "$rel/server-pull.sh"
+          install -m 755 scripts/setup-env.sh "$rel/setup-env.sh"
           {
             echo "$BUILD_SHA"
             date -u '+%Y-%m-%dT%H:%M:%SZ'
