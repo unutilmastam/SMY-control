@@ -18,3 +18,26 @@ describe('monitor', () => {
     expect(probeError(t)).toContain('15 s');
   });
 });
+
+describe('httpProbe (haqiqiy tarmoq)', () => {
+  it('ishlamaydigan manzil — sababi bilan', async () => {
+    const { httpProbe } = await import('./monitor');
+    const r = await httpProbe('http://127.0.0.1:9/api/v1/health');
+    expect(r.ok).toBe(false);
+    expect(r.error).toContain('ECONNREFUSED');
+  });
+
+  it('yo‘naltirish — qayerga ekani yoziladi', async () => {
+    const { createServer } = await import('node:http');
+    const srv = createServer((_req, res) => {
+      res.writeHead(301, { location: 'https://boshqa.example.com/' }).end();
+    });
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+    const addr = srv.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 0;
+    const { httpProbe } = await import('./monitor');
+    const r = await httpProbe(`http://127.0.0.1:${String(port)}/api/v1/health`);
+    srv.close();
+    expect(r).toMatchObject({ ok: false, error: 'HTTP 301 → https://boshqa.example.com/' });
+  });
+});

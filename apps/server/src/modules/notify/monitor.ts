@@ -1,4 +1,6 @@
 import { eq } from 'drizzle-orm';
+import http from 'node:http';
+import https from 'node:https';
 import { z } from 'zod';
 import type { Db } from '../../db/client';
 import * as s from '../../db/schema';
@@ -37,27 +39,51 @@ export type MonitorState = z.infer<typeof stateSchema>;
 
 export type Probe = (url: string) => Promise<{ ok: boolean; ms: number; error: string | null }>;
 
-export const httpProbe: Probe = async (url) => {
-  const t0 = Date.now();
-  try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(15_000),
-      headers: { 'user-agent': 'SMY-Control-Monitor/1' },
+/**
+ * Node `http(s)` bilan to'g'ridan-to'g'ri so'rov (global `fetch` emas): `fetch` yo'naltirishga
+ * ergashadi va ba'zi portlarni "bad port" deb to'sadi — hostingda bu asl sababni yashiradi.
+ * Yo'naltirish (3xx) — loyiha javob berdi, lekin manzil boshqa joyga ko'rsatadi: sababi yoziladi.
+ */
+export const httpProbe: Probe = (url) =>
+  new Promise((resolve) => {
+    const t0 = Date.now();
+    let target: URL;
+    try {
+      target = new URL(url);
+    } catch {
+      resolve({ ok: false, ms: 0, error: 'Manzil noto‘g‘ri' });
+      return;
+    }
+    const lib = target.protocol === 'http:' ? http : https;
+    const req = lib.get(
+      target,
+      { headers: { 'user-agent': 'SMY-Control-Monitor/1' }, timeout: 15_000 },
+      (res) => {
+        res.resume();
+        const ms = Date.now() - t0;
+        const code = res.statusCode ?? 0;
+        if (code >= 200 && code < 300) resolve({ ok: true, ms, error: null });
+        else if (code >= 300 && code < 400) {
+          const loc = res.headers.location ?? '';
+          resolve({ ok: false, ms, error: `HTTP ${String(code)} → ${loc}`.slice(0, 120) });
+        } else resolve({ ok: false, ms, error: `HTTP ${String(code)}` });
+      },
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error('Javob kutish vaqti tugadi (15 s)'));
     });
-    const ms = Date.now() - t0;
-    return res.ok
-      ? { ok: true, ms, error: null }
-      : { ok: false, ms, error: `HTTP ${String(res.status)}` };
-  } catch (e) {
-    return { ok: false, ms: Date.now() - t0, error: probeError(e) };
-  }
-};
+    req.on('error', (e) => {
+      resolve({ ok: false, ms: Date.now() - t0, error: probeError(e) });
+    });
+  });
 
 /** `fetch failed` o'rniga asl sabab (DNS, ulanish rad etildi, sertifikat, vaqt tugadi). */
 export function probeError(e: unknown): string {
   if (!(e instanceof Error)) return 'xato';
   if (e.name === 'TimeoutError' || e.name === 'AbortError')
     return 'Javob kutish vaqti tugadi (15 s)';
+  const own = (e as Error & { code?: unknown }).code;
+  if (typeof own === 'string') return `${own}: ${e.message}`.slice(0, 120);
   const cause: unknown = e.cause;
   if (cause instanceof Error) {
     const code = (cause as Error & { code?: unknown }).code;
