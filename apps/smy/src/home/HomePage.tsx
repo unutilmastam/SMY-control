@@ -72,7 +72,7 @@ function Greeting() {
   const { user } = useAuth();
   const name = user?.fullName ?? 'SMY';
   return (
-    <header className="smy-rise flex items-center justify-between gap-3 pt-1">
+    <header className="smy-rise flex items-center justify-between gap-3 pt-[max(calc(var(--safe-top)-12px),4px)] md:pt-1">
       <div className="flex min-w-0 items-center gap-3">
         <SmyLogo className="size-11 shrink-0 md:hidden" />
         <div className="flex min-w-0 flex-col">
