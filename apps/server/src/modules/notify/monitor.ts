@@ -49,10 +49,25 @@ export const httpProbe: Probe = async (url) => {
       ? { ok: true, ms, error: null }
       : { ok: false, ms, error: `HTTP ${String(res.status)}` };
   } catch (e) {
-    const msg = e instanceof Error ? e.message : 'xato';
-    return { ok: false, ms: Date.now() - t0, error: msg.slice(0, 120) };
+    return { ok: false, ms: Date.now() - t0, error: probeError(e) };
   }
 };
+
+/** `fetch failed` o'rniga asl sabab (DNS, ulanish rad etildi, sertifikat, vaqt tugadi). */
+export function probeError(e: unknown): string {
+  if (!(e instanceof Error)) return 'xato';
+  if (e.name === 'TimeoutError' || e.name === 'AbortError')
+    return 'Javob kutish vaqti tugadi (15 s)';
+  const cause: unknown = e.cause;
+  if (cause instanceof Error) {
+    const code = (cause as Error & { code?: unknown }).code;
+    return `${typeof code === 'string' ? `${code}: ` : ''}${cause.message}`.slice(0, 120);
+  }
+  return e.message.slice(0, 120);
+}
+
+/** Loyiha o'zi SMY bilan shu vaqt ichida bog'langan bo'lsa — u ishlayapti. */
+const SYNC_FRESH_MS = 15 * 60_000;
 
 const emptyProject = (): ProjectMonitorState => ({
   up: null,
@@ -138,14 +153,15 @@ export class ProjectMonitor {
     let ok: boolean;
     let ms: number | null = null;
     let error: string | null;
+    const synced = p.lastSyncAt !== null && now.getTime() - p.lastSyncAt.getTime() < SYNC_FRESH_MS;
     if (p.url) {
       const r = await this.probe(healthUrl(p.url));
-      ok = r.ok;
+      // Hosting tashqi so'rovni to'sib qo'ysa ham, loyiha o'zi yaqinda bog'langan bo'lsa — ishlayapti.
+      ok = r.ok || synced;
       ms = r.ok ? r.ms : null;
-      error = r.error;
+      error = r.ok || synced ? null : r.error;
     } else {
-      // Manzil yo'q — oxirgi bog'lanish 30 daqiqadan yangi bo'lsa "ishlayapti".
-      ok = p.lastSyncAt !== null && now.getTime() - p.lastSyncAt.getTime() < 30 * 60_000;
+      ok = synced;
       error = ok ? null : 'Bog‘lanish yo‘q';
     }
     cur.checkedAt = now.toISOString();
