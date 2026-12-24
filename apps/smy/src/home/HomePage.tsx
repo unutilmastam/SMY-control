@@ -38,7 +38,16 @@ import { SmyLogo } from '../brand/SmyLogo';
 import { FaceIdPrompt } from '../face/FaceIdCards';
 import { MonitorCard } from '../monitor/MonitorCard';
 import { MANAGED_APPS, appUsers, appsRunning, formatBytes } from './apps';
-import { AppIcon, Card, CardHead, IconTile, LoadError, Meter, StatusPill, type Tone } from './parts';
+import {
+  AppIcon,
+  Card,
+  CardHead,
+  IconTile,
+  LoadError,
+  Meter,
+  StatusPill,
+  type Tone,
+} from './parts';
 import { RevenueChart } from './RevenueChart';
 import { REVENUE_PERIODS, revenueBuckets, type RevenuePeriod } from './revenue';
 import '../smy.css';
@@ -538,11 +547,7 @@ function Resources() {
   if (sys.isPending) body = <Skeleton className="h-64 rounded-xl" />;
   else if (sys.isError) {
     body = (
-      <LoadError
-        error={sys.error}
-        onRetry={() => void sys.refetch()}
-        retrying={sys.isFetching}
-      />
+      <LoadError error={sys.error} onRetry={() => void sys.refetch()} retrying={sys.isFetching} />
     );
   } else {
     const s = sys.data;

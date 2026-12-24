@@ -59,7 +59,9 @@ describe.skipIf(!url)('S3: profil, pochta, push, bildirishnoma, monitoring (MySQ
       },
       probe: () =>
         Promise.resolve(
-          probeOk ? { ok: true, ms: 120, error: null } : { ok: false, ms: 15000, error: 'HTTP 502' },
+          probeOk
+            ? { ok: true, ms: 120, error: null }
+            : { ok: false, ms: 15000, error: 'HTTP 502' },
         ),
     });
     const res = await login('boshlangich-parol');
@@ -82,7 +84,10 @@ describe.skipIf(!url)('S3: profil, pochta, push, bildirishnoma, monitoring (MySQ
   it('kirish — bildirishnoma va faoliyat jurnaliga yoziladi (qurilma nomi bilan)', async () => {
     const list = await app.inject({ method: 'GET', url: api('/notifications'), headers: auth() });
     expect(list.statusCode).toBe(200);
-    const body = list.json<{ unread: number; items: { type: string; body: string; link: string }[] }>();
+    const body = list.json<{
+      unread: number;
+      items: { type: string; body: string; link: string }[];
+    }>();
     expect(body.unread).toBeGreaterThan(0);
     expect(body.items[0]?.type).toBe('LOGIN');
     expect(body.items[0]?.body).toContain('iPhone · Safari');
@@ -237,7 +242,11 @@ describe.skipIf(!url)('S3: profil, pochta, push, bildirishnoma, monitoring (MySQ
     let mon = (await app.inject({ method: 'GET', url: api('/monitor'), headers: auth() })).json<{
       items: { slug: string; up: boolean | null; ms: number | null; uptime: number | null }[];
     }>();
-    expect(mon.items.find((i) => i.slug === 'dokon')).toMatchObject({ up: true, ms: 120, uptime: 100 });
+    expect(mon.items.find((i) => i.slug === 'dokon')).toMatchObject({
+      up: true,
+      ms: 120,
+      uptime: 100,
+    });
 
     probeOk = false;
     sent.length = 0;
@@ -267,7 +276,11 @@ describe.skipIf(!url)('S3: profil, pochta, push, bildirishnoma, monitoring (MySQ
     await app.inject({ method: 'POST', url: api('/monitor/run'), headers: auth() });
     now = new Date(now.getTime() + 5 * 60_000);
     await app.inject({ method: 'POST', url: api('/monitor/run'), headers: auth() });
-    const list = await app.inject({ method: 'GET', url: api('/notifications?limit=100'), headers: auth() });
+    const list = await app.inject({
+      method: 'GET',
+      url: api('/notifications?limit=100'),
+      headers: auth(),
+    });
     const expiring = list
       .json<{ items: { type: string }[] }>()
       .items.filter((i) => i.type === 'LICENSE_EXPIRING');

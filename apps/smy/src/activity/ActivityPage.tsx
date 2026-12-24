@@ -173,10 +173,7 @@ export function ActivityPage() {
                         {[r.project, r.user, detail, r.ip].filter(Boolean).join(' · ')}
                       </span>
                     </span>
-                    <time
-                      dateTime={r.createdAt}
-                      className="shrink-0 text-xs text-3 tabular-nums"
-                    >
+                    <time dateTime={r.createdAt} className="shrink-0 text-xs text-3 tabular-nums">
                       {timeFmt.format(new Date(r.createdAt))}
                     </time>
                   </li>

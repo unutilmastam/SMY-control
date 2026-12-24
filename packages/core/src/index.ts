@@ -94,6 +94,5 @@ export {
 } from './notifications/sound';
 export { InstallPage } from './router/lazyCorePages';
 
-
 export { AuthImage } from './files/AuthImage';
 export { useAuthImage } from './files/useAuthImage';

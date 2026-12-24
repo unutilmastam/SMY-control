@@ -33,7 +33,15 @@ function Sparkline({ history }: { history: readonly (number | null)[] }) {
   );
 }
 
-function Row({ name, m, onOpen }: { name: string; m: MonitorProject | undefined; onOpen: () => void }) {
+function Row({
+  name,
+  m,
+  onOpen,
+}: {
+  name: string;
+  m: MonitorProject | undefined;
+  onOpen: () => void;
+}) {
   const { t } = useTranslation();
   const state = m?.up === true ? 'up' : m?.up === false ? 'down' : 'unknown';
   return (

@@ -137,7 +137,6 @@ export function buildRouteTree(def: AppDefinition) {
     component: NotificationsPage,
   });
 
-
   const navRoutes: AnyRoute[] = allNavItems(def)
     .filter((it) => it.to !== '/settings')
     .map((item) =>
@@ -173,12 +172,7 @@ export function buildRouteTree(def: AppDefinition) {
     forgotPasswordRoute,
     resetPasswordRoute,
     installRoute,
-    appRoute.addChildren([
-      settingsRoute,
-      notificationsRoute,
-      ...navRoutes,
-      ...extraRoutes,
-    ]),
+    appRoute.addChildren([settingsRoute, notificationsRoute, ...navRoutes, ...extraRoutes]),
   ]);
 }
 

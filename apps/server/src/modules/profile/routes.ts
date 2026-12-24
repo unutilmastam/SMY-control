@@ -15,7 +15,11 @@ const AVATAR_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const;
 
 /** Fayl boshidagi belgilar bo'yicha haqiqiy turi (sarlavhaga ishonilmaydi). */
 export function sniffImage(buf: Buffer): (typeof AVATAR_TYPES)[number] | null {
-  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+  if (
+    buf.length > 12 &&
+    buf.toString('ascii', 0, 4) === 'RIFF' &&
+    buf.toString('ascii', 8, 12) === 'WEBP'
+  ) {
     return 'image/webp';
   }
   if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
@@ -24,7 +28,6 @@ export function sniffImage(buf: Buffer): (typeof AVATAR_TYPES)[number] | null {
 }
 
 const okSchema = z.object({ ok: z.literal(true) });
-
 
 function db(req: FastifyRequest) {
   const database = req.server.database;

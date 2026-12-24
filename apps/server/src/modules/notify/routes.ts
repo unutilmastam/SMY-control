@@ -24,7 +24,6 @@ export interface NotifyRoutesOptions {
 
 const okSchema = z.object({ ok: z.literal(true) });
 
-
 function db(req: FastifyRequest) {
   const database = req.server.database;
   if (!database) throw AppError.serviceUnavailable();
@@ -165,7 +164,9 @@ export const notifyRoutes: FastifyPluginCallbackZod<NotifyRoutesOptions> = (app,
         link: '/notifications',
       };
       const userId = req.auth?.userId ?? 0;
-      await db(req).insert(s.notifications).values({ userId, ...input });
+      await db(req)
+        .insert(s.notifications)
+        .values({ userId, ...input });
       return { devices: await n.sendPush(userId, input) };
     },
   );

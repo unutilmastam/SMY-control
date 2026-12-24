@@ -122,7 +122,11 @@ export class Notifier {
     const base = this.opts.appUrl.replace(/\/+$/, '');
     await mail.deliver({
       to: u.email,
-      ...alertMail({ title: input.title, body: input.body ?? null, link: base + (input.link ?? '/') }),
+      ...alertMail({
+        title: input.title,
+        body: input.body ?? null,
+        link: base + (input.link ?? '/'),
+      }),
     });
   }
 

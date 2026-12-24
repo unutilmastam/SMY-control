@@ -52,7 +52,13 @@ export function Effects() {
       if (!parsed.success) return;
       const { unread, items } = parsed.data;
       const top = items[0];
-      if (prevUnread !== null && prevTop !== null && top && top.id > prevTop && unread > prevUnread) {
+      if (
+        prevUnread !== null &&
+        prevTop !== null &&
+        top &&
+        top.id > prevTop &&
+        unread > prevUnread
+      ) {
         if (top.type === 'PROJECT_OFFLINE' || top.type === 'LICENSE_EXPIRED') {
           sfxAlert();
           toast.error(top.title);

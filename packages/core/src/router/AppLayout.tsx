@@ -214,8 +214,7 @@ export function AppLayout() {
         </Suspense>
       ) : null}
       {def.layoutExtra ? <def.layoutExtra /> : null}
-      <Suspense fallback={null}>
-      </Suspense>
+      <Suspense fallback={null}></Suspense>
       {showInstallBanner ? (
         <Suspense fallback={null}>
           <InstallBanner />
