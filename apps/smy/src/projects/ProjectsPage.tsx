@@ -3,6 +3,7 @@ import {
   createProjectSchema,
   formatMoney,
   type CreateProjectInput,
+  isPublicSiteUrl,
   type ProjectConnect,
   type ProjectSummary,
 } from '@smy/shared';
@@ -21,7 +22,7 @@ import {
   toast,
 } from '@smy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, ExternalLink, FolderPlus, KeyRound, Link2, Plus } from 'lucide-react';
+import { Check, Copy, ExternalLink, FolderPlus, KeyRound, Link2, Pencil, Plus } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -30,6 +31,7 @@ import {
   projectConnectQuery,
   projectsQuery,
   rotateConnectKey,
+  updateProject,
 } from '../api';
 import { Card, CardHead, StatusPill } from '../home/parts';
 import { setCurrentProject, useCurrentProject } from '../project';
@@ -49,6 +51,7 @@ export function ProjectsPage() {
   const session = useSession();
   const projects = useQuery(projectsQuery(session));
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<ProjectSummary | null>(null);
   const [connecting, setConnecting] = useState<{
     slug: string;
     fresh: ProjectConnect | null;
@@ -101,6 +104,9 @@ export function ProjectsPage() {
                   onConnect={() => {
                     setConnecting({ slug: p.slug, fresh: null });
                   }}
+                  onEdit={() => {
+                    setEditing(p);
+                  }}
                 />
               </li>
             ))}
@@ -115,6 +121,15 @@ export function ProjectsPage() {
           setConnecting({ slug: info.slug, fresh: info });
         }}
       />
+      {editing ? (
+        <EditProjectSheet
+          key={editing.id}
+          project={editing}
+          onClose={() => {
+            setEditing(null);
+          }}
+        />
+      ) : null}
       {connecting ? (
         <ConnectSheet
           slug={connecting.slug}
@@ -131,9 +146,11 @@ export function ProjectsPage() {
 function ProjectCard({
   project: p,
   onConnect,
+  onEdit,
 }: {
   project: ProjectSummary;
   onConnect: () => void;
+  onEdit: () => void;
 }) {
   const { t } = useTranslation();
   const current = useCurrentProject();
@@ -186,6 +203,14 @@ function ProjectCard({
         >
           {t('smy.projects.connect')}
         </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          iconLeft={<Pencil aria-hidden className="size-4" />}
+          onClick={onEdit}
+        >
+          {t('smy.projects.edit')}
+        </Button>
         {p.url ? (
           <a
             href={p.url}
@@ -199,6 +224,97 @@ function ProjectCard({
         ) : null}
       </div>
     </Card>
+  );
+}
+
+/** S3: loyiha nomi, manzili va mijozini o'zgartirish (manzil xato bo'lsa monitoring ishlamaydi). */
+function EditProjectSheet({ project, onClose }: { project: ProjectSummary; onClose: () => void }) {
+  const { t } = useTranslation();
+  const session = useSession();
+  const qc = useQueryClient();
+  const [name, setName] = useState(project.name);
+  const [url, setUrl] = useState(project.url ?? '');
+  const [clientName, setClientName] = useState(project.clientName);
+  const [touched, setTouched] = useState(false);
+  const cleanUrl = url.trim();
+  const urlOk =
+    cleanUrl === '' ||
+    (cleanUrl.startsWith('https://') && cleanUrl.length <= 255 && isPublicSiteUrl(cleanUrl));
+  const nameOk = name.trim().length >= 2;
+  const clientOk = clientName.trim().length >= 2;
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      updateProject(session, project.slug, {
+        name: name.trim(),
+        url: cleanUrl === '' ? null : cleanUrl.replace(/\/+$/, ''),
+        clientName: clientName.trim(),
+      }),
+    onSuccess: () => {
+      toast.success(t('smy.projects.saved'));
+      void qc.invalidateQueries({ queryKey: PROJECTS_KEY });
+      void qc.invalidateQueries({ queryKey: ['monitor'] });
+      onClose();
+    },
+    onError: (e) => {
+      toast.error(e.message);
+    },
+  });
+
+  const submit = (e: SyntheticEvent) => {
+    e.preventDefault();
+    setTouched(true);
+    if (urlOk && nameOk && clientOk) mutation.mutate();
+  };
+
+  return (
+    <Sheet
+      open
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+      title={t('smy.projects.editTitle')}
+    >
+      <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        <Input
+          label={t('smy.projects.name')}
+          value={name}
+          maxLength={120}
+          error={touched && !nameOk ? t('smy.projects.name') : undefined}
+          onChange={(e) => {
+            setName(e.target.value);
+          }}
+          required
+        />
+        <Input
+          type="url"
+          inputMode="url"
+          label={t('smy.projects.url')}
+          value={url}
+          placeholder="https://"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          error={touched && !urlOk ? t('smy.projects.urlBad') : undefined}
+          onChange={(e) => {
+            setUrl(e.target.value);
+          }}
+        />
+        <Input
+          label={t('smy.projects.client')}
+          value={clientName}
+          maxLength={160}
+          error={touched && !clientOk ? t('smy.projects.client') : undefined}
+          onChange={(e) => {
+            setClientName(e.target.value);
+          }}
+          required
+        />
+        <Button type="submit" size="lg" fullWidth loading={mutation.isPending}>
+          {t('smy.s3.mail.save')}
+        </Button>
+      </form>
+    </Sheet>
   );
 }
 

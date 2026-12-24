@@ -126,6 +126,16 @@ export class ProjectMonitor {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
+  /** Manzil o'zgarganda: eski tarix (masalan xato manzil bilan) o'chiriladi. */
+  async forget(slug: string): Promise<void> {
+    const st = await this.state();
+    if (!(slug in st.projects)) return;
+    const projects = { ...st.projects };
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- kalit loyiha slug'i
+    delete projects[slug];
+    await this.save({ ...st, projects });
+  }
+
   async state(): Promise<MonitorState> {
     const [row] = await this.db
       .select({ value: s.settings.value })

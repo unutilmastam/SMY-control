@@ -306,6 +306,10 @@ export const uzPages = {
       trial: 'Sinov muddati (kun)',
       create: 'Yaratish',
       connect: 'Ulash',
+      edit: 'Tahrirlash',
+      editTitle: 'Loyihani tahrirlash',
+      saved: 'Loyiha saqlandi',
+      urlBad: "Manzil noto'g'ri. Masalan: https://dokon.uz",
       connectTitle: 'Loyihani ulash',
       connectText:
         "Quyidagi qiymatlarni loyiha serveridagi .env fayliga yozing. Ulash kaliti faqat bir marta ko'rsatiladi — hech kimga bermang.",

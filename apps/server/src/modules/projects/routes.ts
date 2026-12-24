@@ -109,7 +109,15 @@ export const projectRoutes: FastifyPluginCallbackZod<ProjectRoutesOptions> = (ap
         response: { 200: projectSummarySchema },
       },
     },
-    async (req) => svc().update(req.params.project, req.body, actor(req)),
+    async (req) => {
+      const out = await svc().update(req.params.project, req.body, actor(req));
+      // S3: manzil o'zgardi — monitoring yangidan boshlanadi va darhol tekshiriladi.
+      if (req.body.url !== undefined && app.monitor) {
+        await app.monitor.forget(req.params.project);
+        await app.monitor.maybeRun(true);
+      }
+      return out;
+    },
   );
 
   app.get(

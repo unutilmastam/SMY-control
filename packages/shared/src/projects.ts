@@ -29,6 +29,17 @@ export type ProjectSummary = z.infer<typeof projectSummarySchema>;
 
 export const projectListSchema = z.object({ items: z.array(projectSummarySchema) });
 
+/**
+ * Domen oxiri (uz, com, ...) faqat harflardan — "diler.barff.uz01" kabi xatolarni ushlaydi.
+ * `localhost` sinov uchun ruxsat.
+ */
+export function isPublicSiteUrl(v: string): boolean {
+  const host = /^https?:\/\/(?:[^@/]*@)?([^/:?#]+)/i.exec(v)?.[1]?.toLowerCase() ?? '';
+  if (host === 'localhost') return true;
+  const tld = host.split('.').pop() ?? '';
+  return host.includes('.') && /^(?:[a-z]{2,}|xn--[a-z0-9-]+)$/.test(tld);
+}
+
 export const createProjectSchema = z.object({
   slug: z
     .string()
@@ -36,7 +47,12 @@ export const createProjectSchema = z.object({
     .toLowerCase()
     .regex(PROJECT_SLUG, 'lotin kichik harf, raqam va "-" (3–40 belgi)'),
   name: z.string().trim().min(2).max(120),
-  url: z.url().max(255).startsWith('https://').nullable(),
+  url: z
+    .url()
+    .max(255)
+    .startsWith('https://')
+    .refine(isPublicSiteUrl, { error: 'manzil noto‘g‘ri (masalan https://dokon.uz)' })
+    .nullable(),
   clientName: z.string().trim().min(2).max(160),
   plan: z.string().trim().min(1).max(40),
   monthlyFee: z.number().int().nonnegative().max(1_000_000_000_000),
