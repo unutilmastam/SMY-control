@@ -1,6 +1,9 @@
 import type { ManagedApp } from './apps';
-import { cn } from '@smy/ui';
-import { ClipboardList, LayoutDashboard, Truck, Warehouse } from 'lucide-react';
+import { isApiError } from '@smy/core';
+import { EmptyState, ErrorState, buttonClass, cn } from '@smy/ui';
+import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+import { ClipboardList, LayoutDashboard, PlugZap, Truck, Warehouse } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 const ICONS: Record<ManagedApp, ReactNode> = {
@@ -137,4 +140,35 @@ export function Meter({
       />
     </div>
   );
+}
+
+/**
+ * S3: yuklash xatosi. Loyiha hali ulanmagan (409) bo'lsa — "xato" emas, ulash taklifi;
+ * aks holda — qayta urinish tugmasi bilan xato holati.
+ */
+export function LoadError({
+  error,
+  onRetry,
+  retrying,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  retrying: boolean;
+}) {
+  const { t } = useTranslation();
+  if (isApiError(error) && error.status === 409) {
+    return (
+      <EmptyState
+        icon={<PlugZap aria-hidden />}
+        title={t('smy.projects.never')}
+        description={t('smy.projects.notConnected')}
+        action={
+          <Link to="/projects" className={buttonClass('secondary')}>
+            {t('smy.projects.connect')}
+          </Link>
+        }
+      />
+    );
+  }
+  return <ErrorState title={t('smy.ui.loadError')} onRetry={onRetry} retrying={retrying} />;
 }

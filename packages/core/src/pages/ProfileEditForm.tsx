@@ -8,7 +8,7 @@ import { errorMessage } from '../api/messages';
 import { useAuth } from '../auth/context';
 
 /** O'z rasmini o'zi qo'yadiganlar (server bilan bir xil, auth/routes SELF_AVATAR_ROLES). */
-export const SELF_PROFILE_ROLES = ['ADMIN', 'MANAGER', 'OWNER', 'ACCOUNTANT'] as const;
+export const SELF_PROFILE_ROLES = ['ADMIN', 'MANAGER', 'OWNER', 'ACCOUNTANT', 'VENDOR'] as const;
 
 interface ProfileBody {
   fullName?: string;
@@ -23,7 +23,7 @@ interface ProfileBody {
 export function ProfileEditForm({ user, onDone }: { user: AuthUser; onDone: () => void }) {
   const { t } = useTranslation();
   const { session } = useAuth();
-  const isAdmin = user.role === 'ADMIN';
+  const isAdmin = user.role === 'ADMIN' || user.role === 'VENDOR';
   const input = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState(user.fullName);
   const [phone, setPhone] = useState(user.phone ? formatUzPhone(user.phone) : '');

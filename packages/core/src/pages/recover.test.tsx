@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { BarffApp, createBarffApp } from '../BarffApp';
+import { SmyApp, createSmyApp } from '../SmyApp';
 import type { AppDefinition } from '../router/definition';
 import { anonymousRoutes, apiError, json, mockApi } from '../test/fake-api';
 
@@ -16,7 +16,7 @@ const def = (id: AppDefinition['id']): AppDefinition => ({
 
 function start(path: string, id: AppDefinition['id'] = 'admin') {
   window.history.replaceState(null, '', path);
-  render(<BarffApp ctx={createBarffApp(def(id), '/')} />);
+  render(<SmyApp ctx={createSmyApp(def(id), '/')} />);
 }
 
 const TOKEN = 'a'.repeat(43);

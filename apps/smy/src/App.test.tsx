@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { BarffApp, createBarffApp } from '@smy/core';
+import { SmyApp, createSmyApp } from '@smy/core';
 import {
   anonymousRoutes,
   fakeUser,
@@ -41,7 +41,7 @@ function stubFaceIdDevice() {
 function start(path = '/') {
   setCurrentProject('barff');
   window.history.replaceState(null, '', path);
-  render(<BarffApp ctx={createBarffApp(definition, '/')} />);
+  render(<SmyApp ctx={createSmyApp(definition, '/')} />);
 }
 
 function sub(over: Partial<VendorSubscription> = {}): VendorSubscription {
@@ -300,7 +300,7 @@ describe('SMY Control', () => {
     expect(screen.getByText('Uzaytirildi')).toBeTruthy();
     await user.click(screen.getByRole('link', { name: /Agent/ }));
     expect(await screen.findByText('BARFF Agent')).toBeTruthy();
-    expect(screen.getByText('/diler/')).toBeTruthy();
+    expect(screen.getByText('https://diler.barff.uz/diler/')).toBeTruthy();
   });
 
   it('B108: bosh sahifa — salom, 4 ko‘rsatkich, daromad grafigi (haqiqiy to‘lovlar), davr tanlovi', async () => {

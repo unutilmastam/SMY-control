@@ -55,6 +55,7 @@ export { Dialog, type DialogProps } from './components/Dialog';
 export { IconButton, type IconButtonProps } from './components/IconButton';
 export { Input, type InputProps } from './components/Input';
 export { Logo, type LogoProps } from './components/Logo';
+export { SmyMark } from './components/SmyMark';
 export {
   AnimatedNumber,
   Money,
@@ -164,5 +165,4 @@ export {
   type ShellNavItem,
 } from './layout/AppShell';
 export { AuthLayout, type AuthLayoutProps } from './layout/AuthLayout';
-export { PRODUCT_IMAGES } from './layout/products';
 export { UI_STRINGS_UZ, UiStringsProvider, useUiStrings, type UiStrings } from './lib/ui-strings';

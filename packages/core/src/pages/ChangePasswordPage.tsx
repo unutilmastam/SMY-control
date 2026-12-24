@@ -14,7 +14,6 @@ export function ChangePasswordPage() {
   return (
     <AuthLayout
       appName={app.name}
-      appIcon={def.icon}
       tagline={def.tagline}
       title={t('password.forcedTitle')}
       subtitle={t('password.forcedText')}

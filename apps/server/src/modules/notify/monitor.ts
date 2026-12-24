@@ -1,0 +1,212 @@
+import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import type { Db } from '../../db/client';
+import * as s from '../../db/schema';
+import type { Notifier } from './service';
+
+/**
+ * S3: loyihalar monitoringi. Har ~5 daqiqada:
+ *  - loyiha manzilidagi `/api/v1/health` tekshiriladi (javob vaqti, ishlayaptimi) — bu loyihani
+ *    "uyg'otadi" ham (u SMY bilan bog'lanadi);
+ *  - ketma-ket 3 marta javob bo'lmasa — "oflayn" bildirishnomasi, qaytsa — "onlayn";
+ *  - obuna muddati 7, 3, 1 kun qolganda va tugaganda — eslatma (har biri bir marta).
+ * Holat `settings.monitor.state` da (jarayon qayta ishga tushsa ham yo'qolmaydi).
+ */
+export const MONITOR_KEY = 'monitor.state';
+export const MONITOR_INTERVAL_MS = 4.5 * 60_000;
+const HISTORY = 288; // 5 daqiqalik qadamda ~24 soat
+const FAILS_FOR_OFFLINE = 3;
+const EXPIRY_LEVELS = [7, 3, 1] as const;
+
+const projectStateSchema = z.object({
+  up: z.boolean().nullable(),
+  fails: z.number().int(),
+  checkedAt: z.string().nullable(),
+  ms: z.number().nullable(),
+  /** [unix sekund, ms yoki null(xato)] */
+  history: z.array(z.tuple([z.number(), z.number().nullable()])),
+  expiryMark: z.string().nullable(),
+  error: z.string().nullable().default(null),
+});
+export type ProjectMonitorState = z.infer<typeof projectStateSchema>;
+const stateSchema = z.object({
+  lastRunAt: z.string().nullable(),
+  projects: z.record(z.string(), projectStateSchema),
+});
+export type MonitorState = z.infer<typeof stateSchema>;
+
+export type Probe = (url: string) => Promise<{ ok: boolean; ms: number; error: string | null }>;
+
+export const httpProbe: Probe = async (url) => {
+  const t0 = Date.now();
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(15_000),
+      headers: { 'user-agent': 'SMY-Control-Monitor/1' },
+    });
+    const ms = Date.now() - t0;
+    return res.ok
+      ? { ok: true, ms, error: null }
+      : { ok: false, ms, error: `HTTP ${String(res.status)}` };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'xato';
+    return { ok: false, ms: Date.now() - t0, error: msg.slice(0, 120) };
+  }
+};
+
+const emptyProject = (): ProjectMonitorState => ({
+  up: null,
+  fails: 0,
+  checkedAt: null,
+  ms: null,
+  history: [],
+  expiryMark: null,
+  error: null,
+});
+
+export function healthUrl(base: string): string {
+  return `${base.replace(/\/+$/, '')}/api/v1/health`;
+}
+
+/** Oxirgi 24 soatdagi ishlash foizi (null — ma'lumot yo'q). */
+export function uptimePercent(st: ProjectMonitorState): number | null {
+  if (st.history.length === 0) return null;
+  const ok = st.history.filter(([, ms]) => ms !== null).length;
+  return Math.round((ok / st.history.length) * 1000) / 10;
+}
+
+export class ProjectMonitor {
+  private running: Promise<void> | null = null;
+
+  constructor(
+    private readonly db: Db,
+    private readonly notifier: Notifier | null,
+    private readonly probe: Probe = httpProbe,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
+
+  async state(): Promise<MonitorState> {
+    const [row] = await this.db
+      .select({ value: s.settings.value })
+      .from(s.settings)
+      .where(eq(s.settings.key, MONITOR_KEY))
+      .limit(1);
+    const parsed = stateSchema.safeParse(row?.value);
+    return parsed.success ? parsed.data : { lastRunAt: null, projects: {} };
+  }
+
+  private async save(value: MonitorState) {
+    await this.db
+      .insert(s.settings)
+      .values({ key: MONITOR_KEY, value })
+      .onDuplicateKeyUpdate({ set: { value } });
+  }
+
+  /** Vaqti kelgan bo'lsa (yoki `force`) — tekshiradi. Bir vaqtda bitta. */
+  maybeRun(force = false): Promise<void> {
+    this.running ??= this.runIfDue(force).finally(() => {
+      this.running = null;
+    });
+    return this.running;
+  }
+
+  private async runIfDue(force: boolean) {
+    const st = await this.state();
+    const now = this.now();
+    if (!force && st.lastRunAt && now.getTime() - Date.parse(st.lastRunAt) < MONITOR_INTERVAL_MS) {
+      return;
+    }
+    st.lastRunAt = now.toISOString();
+    // Avval belgilab qo'yamiz — parallel jarayon ikkinchi marta ishlamasin.
+    await this.save(st);
+    const rows = await this.db.select().from(s.projects).where(eq(s.projects.isActive, true));
+    const next: MonitorState = { lastRunAt: st.lastRunAt, projects: {} };
+    for (const p of rows) {
+      const prev = st.projects[p.slug] ?? emptyProject();
+      next.projects[p.slug] = await this.checkProject(p, prev, now);
+    }
+    await this.save(next);
+  }
+
+  private async checkProject(
+    p: typeof s.projects.$inferSelect,
+    prev: ProjectMonitorState,
+    now: Date,
+  ): Promise<ProjectMonitorState> {
+    const cur: ProjectMonitorState = { ...prev, history: [...prev.history] };
+    const link = `/?p=${encodeURIComponent(p.slug)}`;
+    let ok: boolean;
+    let ms: number | null = null;
+    let error: string | null;
+    if (p.url) {
+      const r = await this.probe(healthUrl(p.url));
+      ok = r.ok;
+      ms = r.ok ? r.ms : null;
+      error = r.error;
+    } else {
+      // Manzil yo'q — oxirgi bog'lanish 30 daqiqadan yangi bo'lsa "ishlayapti".
+      ok = p.lastSyncAt !== null && now.getTime() - p.lastSyncAt.getTime() < 30 * 60_000;
+      error = ok ? null : 'Bog‘lanish yo‘q';
+    }
+    cur.checkedAt = now.toISOString();
+    cur.ms = ms;
+    cur.error = error;
+    cur.history.push([Math.floor(now.getTime() / 1000), ok ? (ms ?? 0) : null]);
+    if (cur.history.length > HISTORY) cur.history.splice(0, cur.history.length - HISTORY);
+    cur.fails = ok ? 0 : cur.fails + 1;
+
+    if (ok && cur.up === false) {
+      await this.notifier?.toOwners({
+        type: 'PROJECT_ONLINE',
+        title: `${p.name} yana ishlayapti`,
+        body: ms !== null ? `Javob vaqti: ${String(ms)} ms` : null,
+        link,
+        email: true,
+      });
+    }
+    if (ok) cur.up = true;
+    if (!ok && cur.fails >= FAILS_FOR_OFFLINE && cur.up !== false) {
+      cur.up = false;
+      await this.notifier?.toOwners({
+        type: 'PROJECT_OFFLINE',
+        title: `${p.name} ishlamayapti`,
+        body: `${error ?? 'Javob yo‘q'}. Tekshiring: ${p.url ?? p.slug}`,
+        link,
+        email: true,
+      });
+    }
+
+    // Obuna muddati.
+    const dayMs = 86_400_000;
+    const daysLeft = Math.ceil((p.paidUntil.getTime() - now.getTime()) / dayMs);
+    const paidKey = p.paidUntil.toISOString().slice(0, 10);
+    let level: string | null = null;
+    if (daysLeft <= 0) level = 'expired';
+    else {
+      const hit = EXPIRY_LEVELS.filter((l) => daysLeft <= l).pop();
+      if (hit !== undefined) level = String(hit);
+    }
+    const mark = level ? `${paidKey}:${level}` : null;
+    if (mark && mark !== cur.expiryMark) {
+      await this.notifier?.toOwners(
+        level === 'expired'
+          ? {
+              type: 'LICENSE_EXPIRED',
+              title: `${p.name}: obuna muddati tugadi`,
+              body: `${p.clientName} — to'lov kutilmoqda. Muddat: ${paidKey}`,
+              link: `/subscription?p=${encodeURIComponent(p.slug)}`,
+              email: true,
+            }
+          : {
+              type: 'LICENSE_EXPIRING',
+              title: `${p.name}: obunaga ${String(daysLeft)} kun qoldi`,
+              body: `${p.clientName} — muddat ${paidKey} gacha`,
+              link: `/subscription?p=${encodeURIComponent(p.slug)}`,
+              email: daysLeft <= 3,
+            },
+      );
+    }
+    cur.expiryMark = mark ?? null;
+    return cur;
+  }
+}

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { LogoSlot, SidebarBrandSlot, SidebarPremiumSlot } from './brand/slots';
 import { FaceIdSettings } from './face/FaceIdSettingsLazy';
-import { LockGate } from './face/LockGate';
+import { LayoutExtras } from './effects/LayoutExtras';
 import { useProjectContentKey } from './project';
 import { ProjectSwitcherSlot } from './projects/slot';
 
@@ -38,6 +38,7 @@ const SubscriptionPage = projectPage(
 );
 const ProjectsPage = lazyPage(() => import('./projects/ProjectsPage'), 'ProjectsPage');
 const UsagePage = projectPage(() => import('./usage/UsagePage'), 'UsagePage');
+const ActivityPage = lazyPage(() => import('./activity/ActivityPage'), 'ActivityPage');
 // B98: o'z kirish oynasi (Face ID) — BARFF ilovalarinikidan farqli.
 const SmyLoginPage = lazyPage(() => import('./login/SmyLoginPage'), 'SmyLoginPage');
 
@@ -52,14 +53,15 @@ export const definition: AppDefinition = {
   icon: <LogoSlot className="size-7" />,
   sidebarBrand: SidebarBrandSlot,
   sidebarNote: SidebarPremiumSlot,
-  tagline: 'SMY TECHNOLOGY — Smart Management System.',
+  tagline: 'Barcha loyihalaringiz — bitta boshqaruv markazida.',
   loginPage: SmyLoginPage,
   settingsExtra: FaceIdSettings,
-  // B99: Face ID qulfi — ilova ochilganda (va uzoq fonda turib qaytganda) avtomatik.
-  layoutExtra: LockGate,
+  // B99: Face ID qulfi; S3: ovoz va effektlar.
+  layoutExtra: LayoutExtras,
   headerStart: ProjectSwitcherSlot,
   useContentKey: useProjectContentKey,
-  themeButton: false,
+  // S3: sarlavhada kun/tun almashtirgich.
+  themeButton: true,
   tabBar: 'plain',
   tabs: ['home', 'subscription', 'control', 'usage', 'settings'],
   groups: [
@@ -117,5 +119,8 @@ export const definition: AppDefinition = {
       ],
     },
   ],
-  routes: [{ path: '/apps/$id', component: AppDetailPage, navKey: 'home' }],
+  routes: [
+    { path: '/apps/$id', component: AppDetailPage, navKey: 'home' },
+    { path: '/activity', component: ActivityPage, navKey: 'settings' },
+  ],
 };

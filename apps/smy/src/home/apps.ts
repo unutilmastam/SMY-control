@@ -1,6 +1,6 @@
 import { APPS, type AppId, type Role, type SubscriptionState } from '@smy/shared';
 
-/** SMY nazoratidagi BARFF ilovalari (SMY o'zi kirmaydi). */
+/** Loyihadagi boshqariladigan ilovalar (SMY o'zi kirmaydi). */
 export const MANAGED_APPS = [
   'admin',
   'diler',

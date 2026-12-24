@@ -4,8 +4,6 @@ import {
   chatThreadListSchema,
   licenseStatusSchema,
   meTelegramSchema,
-  notificationListSchema,
-  pushConfigSchema,
 } from '@smy/shared';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 import { requireAuth } from '../../plugins/auth';
@@ -42,19 +40,9 @@ export const selfRoutes: FastifyPluginCallbackZod = (app, _opts, done) => {
   );
 
   app.get(
-    '/notifications',
-    { preHandler: auth, schema: { response: { 200: notificationListSchema } } },
-    () => Promise.resolve({ items: [], unread: 0 }),
-  );
-  app.get(
     '/chat/threads',
     { preHandler: auth, schema: { response: { 200: chatThreadListSchema } } },
     () => Promise.resolve({ items: [], unread: 0 }),
-  );
-  app.get(
-    '/push/config',
-    { preHandler: auth, schema: { response: { 200: pushConfigSchema } } },
-    () => Promise.resolve({ publicKey: null }),
   );
   app.get(
     '/me/telegram',

@@ -155,3 +155,47 @@ export function sfxDenied(): void {
   tone(150, 0.2, 0.24, { type: 'sawtooth', gain: 0.06, to: 90 });
   vibrate([60, 50, 60]);
 }
+
+/* ------------------------------------------------------------------ S3: interfeys ovozlari */
+
+/** Tugma bosilganda — juda yumshoq "tik". */
+export function sfxTap(): void {
+  tone(1500, 0, 0.018, { type: 'sine', gain: 0.018 });
+}
+
+/** Almashtirgich (yoqish/o'chirish). */
+export function sfxToggle(on: boolean): void {
+  tone(on ? 880 : 660, 0, 0.05, { type: 'triangle', gain: 0.035, to: on ? 1320 : 440 });
+  vibrate(8);
+}
+
+/** Muvaffaqiyat: ikki ko'tariluvchi tovush. */
+export function sfxSuccess(): void {
+  tone(784, 0, 0.09, { type: 'triangle', gain: 0.045 });
+  tone(1175, 0.08, 0.16, { type: 'triangle', gain: 0.05 });
+  vibrate(12);
+}
+
+/** Xato: past qisqa ikki tovush. */
+export function sfxError(): void {
+  tone(260, 0, 0.12, { type: 'sawtooth', gain: 0.035, to: 200 });
+  tone(200, 0.13, 0.16, { type: 'sawtooth', gain: 0.035, to: 150 });
+  vibrate([30, 40, 30]);
+}
+
+/** Yangi bildirishnoma: qo'ng'iroqcha. */
+export function sfxNotify(): void {
+  tone(1319, 0, 0.14, { type: 'sine', gain: 0.06 });
+  tone(1760, 0.12, 0.26, { type: 'sine', gain: 0.05 });
+  tone(2637, 0.12, 0.2, { type: 'sine', gain: 0.015 });
+  vibrate([20, 60, 20]);
+}
+
+/** Muhim ogohlantirish (loyiha ishlamayapti). */
+export function sfxAlert(): void {
+  [0, 0.22, 0.44].forEach((at) => {
+    tone(988, at, 0.12, { type: 'square', gain: 0.035 });
+    tone(740, at + 0.1, 0.1, { type: 'square', gain: 0.03 });
+  });
+  vibrate([80, 60, 80, 60, 80]);
+}

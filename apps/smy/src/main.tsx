@@ -1,12 +1,12 @@
 import '@smy/ui/styles.css';
-import { BarffApp, checkForUpdatesHourly, createBarffApp, showUpdateReady } from '@smy/core';
+import { SmyApp, checkForUpdatesHourly, createSmyApp, showUpdateReady } from '@smy/core';
 import { initTheme } from '@smy/ui';
 import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
 import { definition } from './definition';
 
 initTheme();
-const ctx = createBarffApp(definition, import.meta.env.BASE_URL);
+const ctx = createSmyApp(definition, import.meta.env.BASE_URL);
 
 // Service worker (docs/08 §5): yangi versiya — "Yangilash" toast, avtomatik qayta yuklash yo'q.
 // `load` dan keyin, alohida chunk — workbox-window boshlang'ich JS'ga kirmaydi (docs/15 §C).
@@ -37,7 +37,7 @@ const appRoot = createRoot(root);
 startTransition(() => {
   appRoot.render(
     <StrictMode>
-      <BarffApp ctx={ctx} />
+      <SmyApp ctx={ctx} />
     </StrictMode>,
   );
 });

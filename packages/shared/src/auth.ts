@@ -106,6 +106,8 @@ export const userPrefsSchema = z.object({
   ledgerMode: z.boolean().optional(),
   /** B75: agent bonus funksiyasini yoqqan (admin ruxsat bergan bo'lsa). */
   bonusMode: z.boolean().optional(),
+  /** S3 (SMY): muhim hodisalar nusxasi pochtaga. */
+  emailAlerts: z.boolean().optional(),
 });
 export type UserPrefs = z.infer<typeof userPrefsSchema>;
 

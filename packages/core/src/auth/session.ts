@@ -239,13 +239,6 @@ export class AuthSession {
       res = await send();
       if (res.status === 401 && (await this.refresh())) res = await send();
     } catch (e) {
-      // B63: internet yo'q — qurilmadagi arxivdan (brauzer xotirasi yoki tanlangan papka).
-      if (this.user && !signal?.aborted) {
-        const saved = await import('../archive/store')
-          .then((m) => m.archiveGet(path))
-          .catch(() => null);
-        if (saved) return saved;
-      }
       throw ApiRequestError.network(e);
     }
     if (!res.ok) throw await ApiRequestError.fromResponse(res);

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   AppWindow,
-  ArrowRight,
   ChartNoAxesCombined,
   ChevronRight,
   CircleAlert,
@@ -37,8 +36,9 @@ import {
 } from '../api';
 import { SmyLogo } from '../brand/SmyLogo';
 import { FaceIdPrompt } from '../face/FaceIdCards';
+import { MonitorCard } from '../monitor/MonitorCard';
 import { MANAGED_APPS, appUsers, appsRunning, formatBytes } from './apps';
-import { AppIcon, Card, CardHead, IconTile, Meter, StatusPill, type Tone } from './parts';
+import { AppIcon, Card, CardHead, IconTile, LoadError, Meter, StatusPill, type Tone } from './parts';
 import { RevenueChart } from './RevenueChart';
 import { REVENUE_PERIODS, revenueBuckets, type RevenuePeriod } from './revenue';
 import '../smy.css';
@@ -148,8 +148,8 @@ function Stats() {
   }
   if (pulse.isError) {
     return (
-      <ErrorState
-        title={t('smy.ui.loadError')}
+      <LoadError
+        error={pulse.error}
         onRetry={() => void pulse.refetch()}
         retrying={pulse.isFetching}
       />
@@ -394,36 +394,17 @@ function Activity() {
   );
 }
 
-/** Qora "premium" banner: xavfsizlik shiori va boshqaruvga havola. */
-function Hero() {
-  const { t } = useTranslation();
-  return (
-    <section className="smy-rise relative flex flex-col items-start gap-4 overflow-hidden rounded-2xl bg-(--smy-ink) p-5 text-(--smy-ink-fg) shadow-md sm:flex-row sm:items-center sm:p-6">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-(--smy-neon) opacity-30 blur-3xl"
-      />
-      <SmyLogo className="relative size-14 shrink-0" />
-      <p className="relative min-w-0 flex-1 text-lg leading-snug font-bold sm:text-xl">
-        {t('smy.ui.pro.heroText')}
-      </p>
-      <Link
-        to="/control"
-        className="relative inline-flex min-h-11 items-center gap-2 rounded-xl bg-(--smy-neon) px-4 text-sm font-semibold text-(--smy-ink-fg) transition-colors hover:bg-(--smy-neon-2) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--smy-ink-fg)"
-      >
-        {t('smy.ui.pro.heroBtn')}
-        <ArrowRight aria-hidden className="size-4" />
-      </Link>
-    </section>
-  );
-}
-
 function AppsList() {
   const { t } = useTranslation();
   const session = useSession();
   const sub = useQuery(vendorSubscriptionQuery(session));
   const usage = useQuery(vendorUsageQuery(session));
   const on = sub.data ? appsRunning(sub.data.state) : true;
+  // Ilovalar ro'yxati — faqat loyiha shu rollar bo'yicha statistika yuborsa (har loyiha har xil).
+  const known = usage.data
+    ? MANAGED_APPS.some((id) => appUsers(id, usage.data.usersByRole) > 0)
+    : false;
+  if (!known) return null;
   return (
     <Card className="smy-rise flex flex-col gap-2" labelledBy="smy-apps" flush>
       <div className="px-5 pt-5">
@@ -557,8 +538,8 @@ function Resources() {
   if (sys.isPending) body = <Skeleton className="h-64 rounded-xl" />;
   else if (sys.isError) {
     body = (
-      <ErrorState
-        title={t('smy.ui.loadError')}
+      <LoadError
+        error={sys.error}
         onRetry={() => void sys.refetch()}
         retrying={sys.isFetching}
       />
@@ -714,7 +695,7 @@ export function HomePage() {
         <Revenue />
         <Activity />
       </div>
-      <Hero />
+      <MonitorCard />
       <div className="grid gap-5 lg:grid-cols-2 md:gap-6">
         <AppsList />
         <div className="flex flex-col gap-5 md:gap-6">

@@ -9,14 +9,13 @@ import {
   PageBody,
   PageHeader,
   Sheet,
-  Skeleton,
   ThemeToggle,
   UserAvatar,
   toast,
 } from '@smy/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { ChevronRight, ChevronsUpDown, Pencil } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/context';
 import { useAppDefinition } from '../router/definition';
@@ -25,14 +24,7 @@ import { isStandalone } from '../pwa/env';
 import { checkForUpdateNow, hasPendingUpdate, reopenUpdateDialog } from '../pwa/update-check';
 import { APP_VERSION } from '../version';
 import { NotificationSettings } from '../notifications/NotificationSettings';
-import { ColleaguesSection } from '../staff/StaffDirectory';
 import { AboutSection } from './AboutSection';
-import { canArchiveDocs, docsAutoEnabled } from '../archive/prefs';
-
-// B63: hujjatlar arxivi oynasi — faqat ochilganda yuklanadi.
-const DocArchivePanel = lazy(() =>
-  import('../archive/DocArchivePanel').then((m) => ({ default: m.DocArchivePanel })),
-);
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { ProfileEditForm, SELF_PROFILE_ROLES } from './ProfileEditForm';
 
@@ -47,17 +39,10 @@ export function SettingsPage() {
   const [pwOpen, setPwOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [archiveOpen, setArchiveOpen] = useState(false);
-  const [archiveOn, setArchiveOn] = useState(docsAutoEnabled);
   const [checking, setChecking] = useState(false);
   const [updateReady, setUpdateReady] = useState(hasPendingUpdate);
   const def = useAppDefinition();
   const SettingsExtra = def.settingsExtra;
-  // B77: ilovada "Nakladnoylar" sahifasi bo'lsa — Sozlamalarda ham kirish qatori.
-  const hasInvoices = [
-    ...def.groups.flatMap((g) => g.items.map((i) => i.to)),
-    ...(def.routes ?? []).map((r) => r.path),
-  ].includes('/invoices');
   const canEditProfile =
     user !== null && (SELF_PROFILE_ROLES as readonly string[]).includes(user.role);
   const locale: Locale = isLocale(i18n.language) ? i18n.language : 'uz';
@@ -180,8 +165,6 @@ export function SettingsPage() {
 
         <NotificationSettings />
 
-        <ColleaguesSection />
-
         <ListGroup>
           <ListButtonRow
             icon={<Icon.SetUpdate className={checking ? 'motion-safe:animate-spin' : undefined} />}
@@ -224,36 +207,6 @@ export function SettingsPage() {
           </ListGroup>
         )}
 
-        {hasInvoices ? (
-          <ListGroup>
-            <ListButtonRow
-              icon={<Icon.SetInvoice />}
-              iconTone="indigo"
-              title={t('invoices.title')}
-              subtitle={t('invoices.rowHint')}
-              trailing={<ChevronRight aria-hidden className="size-4.5" />}
-              onClick={() => {
-                void navigate({ to: '/invoices' });
-              }}
-            />
-          </ListGroup>
-        ) : null}
-
-        {canArchiveDocs(user?.role) ? (
-          <ListGroup>
-            <ListButtonRow
-              icon={<Icon.SetArchive />}
-              iconTone="teal"
-              title={t('archive.title')}
-              subtitle={archiveOn ? t('archive.rowOn') : t('archive.rowOff')}
-              trailing={<ChevronRight aria-hidden className="size-4.5" />}
-              onClick={() => {
-                setArchiveOpen(true);
-              }}
-            />
-          </ListGroup>
-        ) : null}
-
         {SettingsExtra ? <SettingsExtra /> : null}
 
         <ListGroup title={t('settings.security')}>
@@ -288,14 +241,6 @@ export function SettingsPage() {
             />
           </Sheet>
         ) : null}
-
-        <Sheet open={archiveOpen} onOpenChange={setArchiveOpen} title={t('archive.title')}>
-          {archiveOpen ? (
-            <Suspense fallback={<Skeleton className="h-40 w-full" />}>
-              <DocArchivePanel onAutoChange={setArchiveOn} />
-            </Suspense>
-          ) : null}
-        </Sheet>
 
         <Sheet open={pwOpen} onOpenChange={setPwOpen} title={t('password.title')}>
           <ChangePasswordForm

@@ -145,7 +145,11 @@ main() {
   current="$(cat "$CURRENT_FILE" 2>/dev/null || true)"
   failed="$(cat "$FAILED_FILE" 2>/dev/null || true)"
   if ((!FORCE)); then
-    [[ "$remote" == "$current" ]] && return 0
+    if [[ "$remote" == "$current" ]]; then
+      # S3: yurak urishi — SMY jarayoni uyg'onadi va loyihalar monitoringini bajaradi.
+      curl -s -o /dev/null --max-time 25 "$HEALTH_URL" || true
+      return 0
+    fi
     # Shu commit avval xato bergan — har 5 daqiqada takrorlamaymiz (yangi commit yoki --force kutiladi).
     # Lekin .env xatodan keyin tuzatilgan bo'lsa — qayta urinamiz.
     if [[ "$remote" == "$failed" ]]; then

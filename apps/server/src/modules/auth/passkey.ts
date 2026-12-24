@@ -23,6 +23,7 @@ import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import * as s from '../../db/schema';
 import { AppError } from '../../lib/errors';
+import { recordLogin } from './login-log';
 import { clientIp } from '../../lib/runtime';
 import { ulid } from '../../lib/ulid';
 import { requireRole } from '../../plugins/auth';
@@ -340,6 +341,7 @@ export const passkeyRoutes: FastifyPluginCallbackZod<PasskeyRoutesOptions> = (ap
         path: '/api',
         maxAge: REFRESH_TOKEN_TTL_SEC,
       });
+      await recordLogin(req, row.userId, 'Face ID');
       return {
         accessToken: await app.tokens.signAccess({ sub: authUser.id, role: authUser.role }),
         expiresIn: app.tokens.accessTtl,

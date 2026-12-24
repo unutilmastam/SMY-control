@@ -1,4 +1,5 @@
 import { errorMessage, http, useSession } from '@smy/core';
+import { Link } from '@tanstack/react-router';
 import {
   authTokenResponseSchema,
   parseLoginIdentifier,
@@ -144,7 +145,7 @@ export function SmyLoginPage() {
           <span className="text-lg font-extrabold tracking-[0.02em]">SMY CONTROL</span>
         </div>
         <div className="relative flex flex-col gap-5">
-          <h2 className="text-4xl leading-tight font-bold">{t('smy.ui.pro.heroText')}</h2>
+          <h2 className="text-4xl leading-tight font-bold">{t('smy.s3.login.hero')}</h2>
           <p className="text-base text-(--smy-ink-muted)">{t('smy.ui.pro.slogan')}</p>
         </div>
         <div className="relative">
@@ -224,16 +225,24 @@ export function SmyLoginPage() {
               >
                 {t('smy.ui.submit')}
               </Button>
-              <button
-                type="button"
-                className="mx-auto inline-flex min-h-11 items-center px-2 text-sm font-semibold text-(--link) underline-offset-2 hover:underline"
-                onClick={() => {
-                  setMode((m) => (m === 'phone' ? 'login' : 'phone'));
-                  setErrors({});
-                }}
-              >
-                {mode === 'phone' ? t('auth.modeLogin') : t('auth.modePhone')}
-              </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-(--link) underline-offset-2 hover:underline"
+                  onClick={() => {
+                    setMode((m) => (m === 'phone' ? 'login' : 'phone'));
+                    setErrors({});
+                  }}
+                >
+                  {mode === 'phone' ? t('smy.s3.login.byLogin') : t('smy.s3.login.byPhone')}
+                </button>
+                <Link
+                  to="/forgot-password"
+                  className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-(--link) underline-offset-2 hover:underline"
+                >
+                  {t('smy.s3.login.forgot')}
+                </Link>
+              </div>
             </form>
           </section>
 

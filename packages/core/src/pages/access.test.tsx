@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BarffApp, createBarffApp } from '../BarffApp';
+import { SmyApp, createSmyApp } from '../SmyApp';
 import type { AppDefinition } from '../router/definition';
 import {
   anonymousRoutes,
@@ -30,7 +30,7 @@ const def: AppDefinition = {
 
 function start() {
   window.history.replaceState(null, '', '/login');
-  render(<BarffApp ctx={createBarffApp(def, '/')} />);
+  render(<SmyApp ctx={createSmyApp(def, '/')} />);
 }
 
 const status = (over: Record<string, unknown> = {}) =>

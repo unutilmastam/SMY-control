@@ -17,20 +17,16 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useNavigate } from '@tanstack/react-router';
 import {
   AlarmClock,
-  Ban,
   Bell,
   BellOff,
+  BellRing,
   CheckCheck,
   CircleCheck,
-  ClipboardList,
-  HandCoins,
-  MapPin,
-  Package,
-  PackageCheck,
-  PackageX,
-  Truck,
-  TriangleAlert,
-  UserCheck,
+  CreditCard,
+  LogIn,
+  ServerCrash,
+  ShieldAlert,
+  Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,24 +40,14 @@ import {
 } from './api';
 
 const KIND: Record<string, { icon: ReactNode; tone: AccentTone }> = {
-  ORDER_NEW: { icon: <ClipboardList />, tone: 'new' },
-  ORDER_CONFIRMED: { icon: <CircleCheck />, tone: 'confirmed' },
-  ORDER_REJECTED: { icon: <Ban />, tone: 'rejected' },
-  WAREHOUSE_TASK: { icon: <Package />, tone: 'picking' },
-  PICK_ISSUE: { icon: <TriangleAlert />, tone: 'issue' },
-  ORDER_READY: { icon: <PackageCheck />, tone: 'ready' },
-  COURIER_ASSIGNED: { icon: <UserCheck />, tone: 'assigned' },
-  ON_THE_WAY: { icon: <Truck />, tone: 'way' },
-  COURIER_APPROACHING: { icon: <MapPin />, tone: 'way' },
-  COURIER_ARRIVED: { icon: <MapPin />, tone: 'done' },
-  DELIVERED: { icon: <CircleCheck />, tone: 'done' },
-  FAILED: { icon: <TriangleAlert />, tone: 'failed' },
-  ORDER_STALE: { icon: <AlarmClock />, tone: 'warning' },
-  ACCEPT_LATE: { icon: <AlarmClock />, tone: 'warning' },
-  LOW_STOCK: { icon: <TriangleAlert />, tone: 'danger' },
-  SHORTAGE_REPORT: { icon: <PackageX />, tone: 'warning' },
-  PAYMENT_RECEIVED: { icon: <HandCoins />, tone: 'done' },
-  DEBT_COLLECTED: { icon: <HandCoins />, tone: 'warning' },
+  PROJECT_OFFLINE: { icon: <ServerCrash />, tone: 'failed' },
+  PROJECT_ONLINE: { icon: <CircleCheck />, tone: 'done' },
+  LICENSE_EXPIRING: { icon: <AlarmClock />, tone: 'warning' },
+  LICENSE_EXPIRED: { icon: <CreditCard />, tone: 'danger' },
+  PAYMENT: { icon: <Wallet />, tone: 'done' },
+  LOGIN: { icon: <LogIn />, tone: 'primary' },
+  SECURITY: { icon: <ShieldAlert />, tone: 'danger' },
+  TEST: { icon: <BellRing />, tone: 'primary' },
 };
 const DEFAULT_KIND = { icon: <Bell />, tone: 'primary' as AccentTone };
 
@@ -161,8 +147,11 @@ export function NotificationsPage() {
         .catch(() => undefined)
         .then(() => qc.invalidateQueries({ queryKey: NOTIFICATIONS_KEY }));
     }
-    const href = notificationHref(app.id, n.orderId);
-    if (href) void navigate({ to: href });
+    const href = n.link ?? notificationHref(app.id, n.orderId);
+    if (!href) return;
+    // `/?p=barff` — yo'l va so'rov parametrlari alohida (router `search`).
+    const [path = '/', qs = ''] = href.split('?');
+    void navigate({ to: path, search: Object.fromEntries(new URLSearchParams(qs)) });
   };
 
   let body: ReactNode;

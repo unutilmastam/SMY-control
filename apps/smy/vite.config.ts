@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { pushServiceWorker } from '../../packages/core/vite/push-sw.ts';
-import { barffPwaOptions, bootShell, iosSplashLinks } from '../../packages/core/vite/pwa.ts';
+import { smyPwaOptions, bootShell, iosSplashLinks } from '../../packages/core/vite/pwa.ts';
 import { zodSlim } from '../../packages/core/vite/zod-slim.ts';
 
 // SMY o'z domenida (masalan smy.itcode.uz) ildizda ishlaydi.
@@ -24,7 +24,7 @@ export default defineConfig({
     tailwindcss(),
     pushServiceWorker(),
     VitePWA(
-      barffPwaOptions({
+      smyPwaOptions({
         base: BASE,
         id: 'smy',
         name: 'SMY Control',

@@ -18,6 +18,7 @@ import {
   index,
   int,
   json,
+  mediumtext,
   mysqlEnum,
   mysqlTable,
   text,
@@ -227,4 +228,70 @@ export const projectEvents = mysqlTable(
     ...timestamps,
   },
   (t) => [index('project_events_project_idx').on(t.projectId, t.id)],
+);
+
+/* ------------------------------------------------------------------ S3: profil, pochta, push */
+
+/** Parolni pochta orqali tiklash havolalari (token — faqat SHA-256 xeshi saqlanadi). */
+export const passwordResets = mysqlTable(
+  'password_resets',
+  {
+    id: id(),
+    userId: fk('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: char('token_hash', { length: 64 }).notNull().unique(),
+    ip: varchar('ip', { length: 45 }),
+    expiresAt: utc('expires_at').notNull(),
+    usedAt: utc('used_at'),
+    ...timestamps,
+  },
+  (t) => [index('password_resets_user_idx').on(t.userId)],
+);
+
+/** Admin rasmi — bazada (shared hostingda fayl tizimiga bog'lanmaslik uchun). */
+export const avatars = mysqlTable('avatars', {
+  userId: fk('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  mime: varchar('mime', { length: 20 }).notNull(),
+  data: mediumtext('data').notNull(),
+  ...timestamps,
+});
+
+/** Web-push obunalari (har bir qurilma/brauzer). */
+export const pushSubscriptions = mysqlTable(
+  'push_subscriptions',
+  {
+    id: id(),
+    userId: fk('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    endpoint: varchar('endpoint', { length: 500 }).notNull().unique(),
+    p256dh: varchar('p256dh', { length: 120 }).notNull(),
+    auth: varchar('auth', { length: 60 }).notNull(),
+    userAgent: varchar('user_agent', { length: 255 }),
+    lastUsedAt: utc('last_used_at'),
+    ...timestamps,
+  },
+  (t) => [index('push_subscriptions_user_idx').on(t.userId)],
+);
+
+/** Ilova ichidagi bildirishnomalar (loyiha oflayn, muddat, to'lov...). */
+export const notifications = mysqlTable(
+  'notifications',
+  {
+    id: id(),
+    userId: fk('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: varchar('type', { length: 40 }).notNull(),
+    title: varchar('title', { length: 160 }).notNull(),
+    body: varchar('body', { length: 500 }),
+    /** Bosilganda ochiladigan ichki yo'l: `/projects/<publicId>`. */
+    link: varchar('link', { length: 160 }),
+    readAt: utc('read_at'),
+    ...timestamps,
+  },
+  (t) => [index('notifications_user_read_idx').on(t.userId, t.readAt, t.createdAt)],
 );

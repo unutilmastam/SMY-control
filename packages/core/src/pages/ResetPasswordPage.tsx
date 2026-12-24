@@ -53,7 +53,6 @@ export function ResetPasswordPage() {
   return (
     <AuthLayout
       appName={app.name}
-      appIcon={def.icon}
       tagline={def.tagline}
       title={t('recover.newTitle')}
       subtitle={state === 'form' ? t('recover.newText') : undefined}

@@ -22,6 +22,7 @@ import { clientIp } from '../../lib/runtime';
 import { DbThrottle } from '../../lib/db-throttle';
 import { ACCOUNT_LOGIN_THROTTLE, LOGIN_THROTTLE, type RateGuard } from '../../lib/throttle';
 import { requireAuth } from '../../plugins/auth';
+import { recordLogin } from './login-log';
 import {
   hashPassword,
   issueRefreshToken,
@@ -168,6 +169,7 @@ export const authRoutes: FastifyPluginCallbackZod<AuthRoutesOptions> = (app, opt
       const authUser = await loadAuthUser(d, user.id);
       if (!authUser) throw AppError.unauthorized();
       setRefreshCookie(reply, refresh);
+      await recordLogin(req, user.id, 'parol');
       return {
         accessToken: await app.tokens.signAccess({ sub: authUser.id, role: authUser.role }),
         expiresIn: app.tokens.accessTtl,

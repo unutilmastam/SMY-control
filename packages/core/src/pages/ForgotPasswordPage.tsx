@@ -46,7 +46,6 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout
       appName={app.name}
-      appIcon={def.icon}
       tagline={def.tagline}
       title={t('recover.forgotTitle')}
       subtitle={sentTo ? undefined : t('recover.forgotText')}

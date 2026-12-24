@@ -106,39 +106,10 @@ function TelegramRow() {
     },
   });
 
-  if (me.isPending) {
-    return (
-      <ListRow
-        icon={<Icon.SetTelegram />}
-        iconTone="sky"
-        title="Telegram"
-        subtitle={t('common.loading')}
-      />
-    );
-  }
-  if (me.isError) {
-    return (
-      <ListButtonRow
-        icon={<Icon.SetTelegram />}
-        iconTone="sky"
-        title="Telegram"
-        subtitle={t('notify.tgLoadError')}
-        trailing={<span className="text-sm text-primary">{t('common.retry')}</span>}
-        onClick={() => void me.refetch()}
-      />
-    );
-  }
+  // S3: SMY'da Telegram bot yo'q — ulanmagan bo'lsa qator ko'rinmaydi.
+  if (me.isPending || me.isError) return null;
   const data = me.data;
-  if (!data.available) {
-    return (
-      <ListRow
-        icon={<Icon.SetTelegram />}
-        iconTone="sky"
-        title="Telegram"
-        subtitle={t('notify.tgNotAvailable')}
-      />
-    );
-  }
+  if (!data.available) return null;
   if (data.connected) {
     return (
       <>

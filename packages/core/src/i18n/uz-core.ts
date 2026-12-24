@@ -30,7 +30,7 @@ export const uzCore = {
     OWNER: 'Direktor',
     AGENT: 'Agent',
     ACCOUNTANT: 'Buxgalter',
-    VENDOR: 'SMY',
+    VENDOR: 'Administrator',
   },
   auth: {
     title: 'Kirish',

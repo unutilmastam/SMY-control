@@ -53,7 +53,7 @@ export const mailSettingsUpdateSchema = z.object({
   user: emailSchema,
   /** Bo'sh qoldirilsa — eskisi saqlanadi. */
   password: z.string().min(1).max(256).optional(),
-  fromName: z.string().trim().min(1).max(80).default('BARFF'),
+  fromName: z.string().trim().min(1).max(80).default('SMY Control'),
 });
 export type MailSettingsUpdate = z.input<typeof mailSettingsUpdateSchema>;
 

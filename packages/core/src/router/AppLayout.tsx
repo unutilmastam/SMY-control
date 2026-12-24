@@ -27,11 +27,6 @@ const InstallBanner = lazy(() =>
     default: m.InstallBanner,
   })),
 );
-// B54: ichki chat — sarlavha belgisi va tepadan tushadigan xabar (alohida chunk).
-const chatHeader = () =>
-  Promise.all([import('../chat/ChatHeader'), pageMessagesReady()]).then(([m]) => m);
-const ChatButton = lazy(() => chatHeader().then((m) => ({ default: m.ChatButton })));
-const ChatWatcher = lazy(() => chatHeader().then((m) => ({ default: m.ChatWatcher })));
 const HeaderThemeButton = lazy(() =>
   Promise.all([import('./HeaderThemeButton'), pageMessagesReady()]).then(([m]) => ({
     default: m.HeaderThemeButton,
@@ -107,7 +102,6 @@ export function AppLayout() {
       {HeaderStart ? <HeaderStart /> : null}
       {/* B54: chat → (mavzu) → qo'ng'iroqcha → rasm. */}
       <Suspense fallback={null}>
-        <ChatButton />
         {def.themeButton === false ? null : <HeaderThemeButton />}
         <NotificationBell />
       </Suspense>
@@ -221,7 +215,6 @@ export function AppLayout() {
       ) : null}
       {def.layoutExtra ? <def.layoutExtra /> : null}
       <Suspense fallback={null}>
-        <ChatWatcher />
       </Suspense>
       {showInstallBanner ? (
         <Suspense fallback={null}>

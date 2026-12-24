@@ -1,24 +1,30 @@
-import logoOnDark from '../../../../assets/brand/barff-logo-white.webp';
-import logoOnLight from '../../../../assets/brand/barff-logo-dark.webp';
 import { cn } from '../lib/cn';
-import { useTheme } from '../theme/ThemeProvider';
+import { SmyMark } from './SmyMark';
 
 export interface LogoProps {
-  /** auto — temaga qarab; onDark — doim oq logo (yashil/to'q fon ustida). */
+  /** auto — temaga qarab; onDark — doim oq yozuv (to'q fon ustida). */
   variant?: 'auto' | 'onDark' | 'onLight';
   className?: string;
 }
 
-/** BARFF logotipi. Vektor (SVG) versiya kelguncha PNG (docs/SAVOLLAR.md #8). */
+/** SMY Control logotipi: olti burchakli "S" belgisi + nomi (SVG, rang tokenlardan). */
 export function Logo({ variant = 'auto', className }: LogoProps) {
-  const { resolved } = useTheme();
-  const onDark = variant === 'onDark' || (variant === 'auto' && resolved === 'dark');
   return (
-    <img
-      src={onDark ? logoOnDark : logoOnLight}
-      alt="BARFF"
-      draggable={false}
-      className={cn('h-8 w-auto select-none', className)}
-    />
+    <span
+      role="img"
+      aria-label="SMY Control"
+      className={cn('inline-flex h-8 items-center gap-2 select-none', className)}
+    >
+      <SmyMark className="h-full w-auto shrink-0" />
+      <span
+        aria-hidden
+        className={cn(
+          'font-heading text-[0.55em] leading-none font-extrabold tracking-tight',
+          variant === 'onDark' ? 'text-fg-inverse' : 'text-1',
+        )}
+      >
+        SMY <span className="text-primary">Control</span>
+      </span>
+    </span>
   );
 }

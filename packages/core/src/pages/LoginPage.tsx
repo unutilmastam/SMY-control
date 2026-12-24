@@ -48,7 +48,6 @@ export function LoginPage() {
   return (
     <AuthLayout
       appName={app.name}
-      appIcon={def.icon}
       tagline={def.tagline}
       title={t('auth.title')}
       subtitle={t('auth.subtitle')}

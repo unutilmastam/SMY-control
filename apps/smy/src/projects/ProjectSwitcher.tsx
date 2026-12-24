@@ -1,5 +1,6 @@
 import { useSession } from '@smy/core';
 import { useQuery } from '@tanstack/react-query';
+import { useRouterState } from '@tanstack/react-router';
 import { ChevronsUpDown } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,11 +18,19 @@ export function ProjectSwitcher() {
   const projects = useQuery(projectsQuery(session));
   const items = projects.data?.items ?? [];
 
+  // S3: bildirishnoma havolasi `/?p=barff` — shu loyiha tanlanadi.
+  const wanted = useRouterState({
+    select: (s) => new URLSearchParams(s.location.searchStr).get('p'),
+  });
   useEffect(() => {
     if (!projects.data) return;
     const list = projects.data.items;
+    if (wanted && wanted !== current && list.some((p) => p.slug === wanted)) {
+      setCurrentProject(wanted);
+      return;
+    }
     if (!list.some((p) => p.slug === current)) setCurrentProject(list[0]?.slug ?? null);
-  }, [projects.data, current]);
+  }, [projects.data, current, wanted]);
 
   if (items.length === 0) return null;
   return (

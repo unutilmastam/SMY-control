@@ -2,7 +2,7 @@ import type { LicenseStatus } from '@smy/shared';
 import { z } from 'zod';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { BarffApp, createBarffApp } from '../BarffApp';
+import { SmyApp, createSmyApp } from '../SmyApp';
 import type { AppDefinition } from '../router/definition';
 import { apiError, fakeUser, json, mockApi, signedInRoutes } from '../test/fake-api';
 
@@ -37,8 +37,8 @@ function status(over: Partial<LicenseStatus> = {}): LicenseStatus {
 
 function start(path = '/') {
   window.history.replaceState(null, '', path);
-  const ctx = createBarffApp(def, '/');
-  render(<BarffApp ctx={ctx} />);
+  const ctx = createSmyApp(def, '/');
+  render(<SmyApp ctx={ctx} />);
   return ctx;
 }
 

@@ -1,10 +1,10 @@
-/* BARFF — push bildirishnomalar (B16, docs/12 §5). Workbox SW ichiga importScripts bilan ulanadi. */
+/* SMY Control — push bildirishnomalar. Workbox SW ichiga importScripts bilan ulanadi. */
 self.addEventListener('push', (event) => {
   let data;
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: event.data ? event.data.text() : 'BARFF' };
+    data = { title: event.data ? event.data.text() : 'SMY Control' };
   }
   const scope = self.registration.scope;
   const url = typeof data.url === 'string' ? data.url : scope;
@@ -18,7 +18,7 @@ self.addEventListener('push', (event) => {
     requireInteraction: Boolean(data.loud),
     vibrate: data.loud ? [300, 120, 300, 120, 300] : [120],
   };
-  event.waitUntil(self.registration.showNotification(data.title || 'BARFF', options));
+  event.waitUntil(self.registration.showNotification(data.title || 'SMY Control', options));
 });
 
 self.addEventListener('notificationclick', (event) => {

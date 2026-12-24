@@ -22,6 +22,15 @@ import { healthRoutes } from './modules/health/routes';
 import { projectRoutes } from './modules/projects/routes';
 import { ProjectService } from './modules/projects/service';
 import { selfRoutes } from './modules/self/routes';
+import { passwordResetRoutes } from './modules/auth/password-reset';
+import { mailRoutes } from './modules/mail/routes';
+import { MailService, type MailSend } from './modules/mail/service';
+import { ProjectMonitor, type Probe } from './modules/notify/monitor';
+import { notifyRoutes } from './modules/notify/routes';
+import { Notifier } from './modules/notify/service';
+import { loadOrCreateVapid } from './modules/notify/vapid-store';
+import { profileRoutes } from './modules/profile/routes';
+import { WebPushSender, type PushFetch } from './lib/web-push';
 import { authPlugin } from './plugins/auth';
 import { errorHandlerPlugin } from './plugins/error-handler';
 import { securityPlugin } from './plugins/security';
@@ -35,6 +44,10 @@ export interface BuildAppOptions {
   /** Testlar: imzo kaliti (bazadan o'qimasdan) va soxta vaqt. */
   signingKeys?: SigningKeys;
   now?: () => Date;
+  /** Testlar: soxta pochta, push va monitor tekshiruvi. */
+  mailSend?: MailSend;
+  pushFetch?: PushFetch;
+  probe?: Probe;
 }
 
 /** pino: maxfiy sarlavhalar logga tushmaydi. */
@@ -94,6 +107,20 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       : null;
   const secureCookie = env.NODE_ENV === 'production';
 
+  // S3: pochta, push (VAPID kalitlari bazada avtomatik yaratiladi), bildirishnomalar, monitor.
+  const mail = database ? new MailService(database.db, box, options.mailSend) : null;
+  const vapid = database ? await loadOrCreateVapid(database.db, box) : null;
+  const subject = `mailto:noreply@${new URL(env.APP_URL).hostname}`;
+  const push = vapid ? new WebPushSender({ ...vapid, subject }, options.pushFetch) : null;
+  const notifier = database
+    ? new Notifier({ db: database.db, push, mail, appUrl: env.APP_URL })
+    : null;
+  const monitor = database
+    ? new ProjectMonitor(database.db, notifier, options.probe, options.now)
+    : null;
+  app.decorate('notifier', notifier);
+  app.decorate('monitor', monitor);
+
   await app.register(
     async (api) => {
       await api.register(healthRoutes);
@@ -107,6 +134,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         appUrl: env.APP_URL,
       });
       await api.register(selfRoutes);
+      await api.register(passwordResetRoutes, { mail, appUrl: env.APP_URL });
+      await api.register(mailRoutes, { mail });
+      await api.register(notifyRoutes, { notifier, monitor });
+      await api.register(profileRoutes);
       await api.register(projectRoutes, { projects, appUrl: env.APP_URL });
       await api.register(connectRoutes, {
         projects,

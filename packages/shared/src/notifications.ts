@@ -155,6 +155,8 @@ export const notificationItemSchema = z.object({
   title: z.string(),
   body: z.string().nullable(),
   orderId: z.string().nullable(),
+  /** S3 (SMY): bosilganda ochiladigan ichki yo'l. */
+  link: z.string().nullable().default(null),
   readAt: z.string().nullable(),
   createdAt: z.string(),
 });

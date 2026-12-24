@@ -1,7 +1,7 @@
 import type { NotificationItem } from '@smy/shared';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { BarffApp, createBarffApp } from '../BarffApp';
+import { SmyApp, createSmyApp } from '../SmyApp';
 import type { AppDefinition } from '../router/definition';
 import { fakeUser, json, mockApi, signedInRoutes } from '../test/fake-api';
 import { notificationHref } from './api';
@@ -28,6 +28,7 @@ function item(over: Partial<NotificationItem> = {}): NotificationItem {
     title: 'Buyurtma #1001 tasdiqlandi',
     body: 'Ombor yig‘ishni boshlaydi',
     orderId: 'ORD1001',
+    link: null,
     readAt: null,
     createdAt: new Date().toISOString(),
     ...over,
@@ -36,7 +37,7 @@ function item(over: Partial<NotificationItem> = {}): NotificationItem {
 
 function start(path: string) {
   window.history.replaceState(null, '', path);
-  render(<BarffApp ctx={createBarffApp(def, '/')} />);
+  render(<SmyApp ctx={createSmyApp(def, '/')} />);
 }
 
 describe('notificationHref', () => {
@@ -58,8 +59,8 @@ describe('B28: yangi bildirishnoma — tepadan xabar', () => {
       'GET /notifications?limit=1': () => json({ items: [latest], unread: 1 }),
     });
     window.history.replaceState(null, '', '/');
-    const ctx = createBarffApp(def, '/');
-    render(<BarffApp ctx={ctx} />);
+    const ctx = createSmyApp(def, '/');
+    render(<SmyApp ctx={ctx} />);
     await screen.findByRole('link', { name: /1 ta o'qilmagan/ });
     latest = item({ id: 2, title: 'Yangi buyurtma #1002', body: 'Mehrob market' });
     await ctx.queryClient.invalidateQueries({ queryKey: ['notifications', 'badge'] });
@@ -139,7 +140,7 @@ describe('Bildirishnomalar (B16)', () => {
     expect(open.getAttribute('href')).toBe('https://t.me/barff_bot?start=L123');
   });
 
-  it('Sozlamalar: bot ulanmagan bo‘lsa — izoh', async () => {
+  it('S3: Sozlamalar — bot ulanmagan bo‘lsa Telegram qatori ko‘rinmaydi, push qatori bor', async () => {
     mockApi({
       ...signedInRoutes(fakeUser('AGENT')),
       'GET /notifications?limit=1': () => json({ items: [], unread: 0 }),
@@ -147,6 +148,7 @@ describe('Bildirishnomalar (B16)', () => {
         json({ available: false, botUsername: null, connected: false, username: null }),
     });
     start('/settings');
-    expect(await screen.findByText('Admin hali Telegram botni ulamagan')).toBeTruthy();
+    expect(await screen.findByText('Push-bildirishnomalar')).toBeTruthy();
+    expect(screen.queryByText('Telegram')).toBeNull();
   });
 });

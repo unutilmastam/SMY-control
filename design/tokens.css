@@ -417,7 +417,7 @@
 
 /* ===================== B108: SMY Control — Premium Corporate (oq + qizil, qora sidebar) =====================
    Mijoz master dizayni (2026-12-23, "SMY CONTROL — MASTER DEVELOPMENT PROMPT"): faqat `apps/smy`
-   `<html data-accent="smy">`. Yorug'/qorong'i tanlovidan qat'i nazar bir xil ko'rinish.
+   `<html data-accent="smy">`. S3 dan boshlab tungi rejimi ham bor (pastdagi blok).
    Brend: fon #F4F6FA, karta #FFFFFF, sidebar #10121B, qizil #E91E36. Matn rangi AA uchun
    to'qroq (yashil/to'q sariq/ko'k matnda — to'q variant, to'ldirishda — brend rangi).
    Kontrast: #151923 / #FFFFFF ≈ 17:1, #5D6474 ≈ 6:1, #747C8C ≈ 4.5:1, qizil #D3142C ≈ 5.3:1. */
@@ -501,6 +501,73 @@
   --smy-face:       #E91E36;
   --smy-mono:       var(--font-body);
   color-scheme: light;
+}
+
+/* S3: SMY Control — tungi rejim (Sozlamalar → Mavzu → oy). Brend o'sha: qizil urg'u, qora sidebar;
+   fon va kartalar to'q ko'k-kulrang. Kontrast: #ECEFF5 / #151925 ≈ 15:1, #A3AABB ≈ 7.6:1,
+   #8A92A5 ≈ 5.4:1, qizil havola #FF5A6E ≈ 5.6:1. */
+:root[data-accent="smy"][data-theme="dark"] {
+  --bg:            #0D0F16;
+  --bg-elevated:   #151925;
+  --surface:       #151925;
+  --surface-solid: #151925;
+  --surface-2:     #1B2030;
+  --surface-3:     #222838;
+  --border:        #262C3D;
+  --border-strong: #323A4F;
+  --input-border:  #3A4359;
+  --divider:       #20263A;
+  --text:          #ECEFF5;
+  --text-2:        #A3AABB;
+  --text-3:        #8A92A5;
+  --text-muted:    #7A8296;
+  --overlay:       rgb(0 0 0 / 0.65);
+  --primary:       #F0334A;
+  --primary-hover: #FF4A60;
+  --primary-press: #D3142C;
+  --primary-soft:  #3A1520;
+  --primary-ring:  rgb(240 51 74 / 0.45);
+  --link:          #FF5A6E;
+  --info:          #6AA8F7;  --info-soft:    #15253D;
+  --success: #3DD598;  --success-soft: #11291F;  --success-fill: #16B978;
+  --warning: #F5A25B;  --warning-soft: #33220F;  --warning-fill: #F28A35;
+  --danger:  #FF5A6E;  --danger-soft:  #3A1520;  --danger-fill:  #E91E36;
+  --header-bg:     #0D0F16;
+  --header-soft:   linear-gradient(180deg, #0D0F16 0%, #0D0F16 100%);
+  --header-chip:   #1B2030;
+  --shadow-primary: 0 6px 18px rgb(240 51 74 / 0.35);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
+  --shadow-md: 0 1px 3px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 4px 10px rgb(0 0 0 / 0.4), 0 22px 48px rgb(0 0 0 / 0.5);
+  --shadow-tabbar: 0 -1px 0 var(--border), 0 -6px 20px rgb(0 0 0 / 0.35);
+  --sidebar-bg:        linear-gradient(180deg, #08090E 0%, #08090E 100%);
+  --sidebar-border:    #1B2030;
+  --sidebar-hover:     #151925;
+
+  --smy-neon:       #F0334A;
+  --smy-neon-2:     #D3142C;
+  --smy-neon-soft:  #3A1520;
+  --smy-neon-line:  rgb(240 51 74 / 0.4);
+  --smy-cyan:       #4D9BF8;
+  --smy-cyan-soft:  #15253D;
+  --smy-ok-text:    #3DD598;
+  --smy-ok-soft:    #11291F;
+  --smy-ok-line:    #1D4A37;
+  --smy-violet:     #B386F2;
+  --smy-violet-soft:#261A3D;
+  --smy-orange-soft:#33220F;
+  --smy-blue-text:  #6AA8F7;
+  --smy-ink:        #08090E;
+  --smy-ink-2:      #151925;
+  --smy-term:       #1B2030;
+  --smy-card:       #151925;
+  --smy-hero:       #151925;
+  --smy-track:      #262C3D;
+  --smy-rack:       #151925;
+  --smy-rack-edge:  #323A4F;
+  --smy-led-off:    #2A3144;
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

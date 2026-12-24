@@ -12,7 +12,7 @@ import {
 const TOKENS_CSS = readFileSync(new URL('../../../design/tokens.css', import.meta.url), 'utf8');
 import { PUSH_SW_FILE } from './push-sw.ts';
 
-export interface BarffPwaInput {
+export interface SmyPwaInput {
   /** Ilova papkasi: `/diler/`. */
   base: string;
   /** `packages/shared` APPS id. */
@@ -30,7 +30,7 @@ export interface BarffPwaInput {
  * - ilova qobig'i precache (CacheFirst), mahsulot rasmlari — CacheFirst, katalog API —
  *   NetworkFirst (3 s) + keshdan zaxira; boshqa API keshlanmaydi (shaxsiy ma'lumot).
  */
-export function barffPwaOptions(p: BarffPwaInput) {
+export function smyPwaOptions(p: SmyPwaInput) {
   return {
     registerType: 'prompt' as const,
     // Ro'yxatdan o'tkazish — ilovaning main.tsx (virtual:pwa-register, toast bilan).
@@ -124,7 +124,7 @@ export function barffPwaOptions(p: BarffPwaInput) {
  * iOS splash ekranlari (docs/08 §3): `<link rel="apple-touch-startup-image">` har bir qurilma,
  * yo'nalish va tema uchun. Rasmlar: `node --experimental-strip-types scripts/gen-splash.mjs`.
  */
-export function iosSplashLinks(p: Pick<BarffPwaInput, 'base' | 'id'>): Plugin {
+export function iosSplashLinks(p: Pick<SmyPwaInput, 'base' | 'id'>): Plugin {
   const tags: HtmlTagDescriptor[] = splashEntries(p.id).map((e) => ({
     tag: 'link',
     attrs: {
@@ -146,7 +146,7 @@ export function iosSplashLinks(p: Pick<BarffPwaInput, 'base' | 'id'>): Plugin {
  * `hideSplash()` uni silliq yashiradi. Inline skript tema'ni CSS'dan oldin qo'yadi
  * (qorong'i rejimda oq chaqnash yo'q) — packages/ui theme.ts bilan bir xil kalit va qoida.
  */
-export function bootShell(p: Pick<BarffPwaInput, 'base' | 'name' | 'id'>): Plugin {
+export function bootShell(p: Pick<SmyPwaInput, 'base' | 'name' | 'id'>): Plugin {
   const themeScript =
     "try{var m=localStorage.getItem('barff-theme');var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}";
   return {

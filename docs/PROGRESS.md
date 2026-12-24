@@ -1,5 +1,41 @@
 # PROGRESS — SMY Control
 
+## S3 — O'z boshqaruv tizimi: BARFF izlari yo'q, profil, pochta, push, monitoring, tungi rejim (2026-12-24)
+
+Qilindi:
+
+- **BARFF izlari olib tashlandi:** kirish/tiklash sahifalari SMY brendida (logotip, matn,
+  rasmlar), BARFF mahsulot rasmlari va logotiplari o'chirildi, ishlatilmaydigan BARFF modullari
+  (buyurtma, ombor, chat, qarz, arxiv, oflayn navbat va h.k.) `packages/core` dan olib
+  tashlandi. "Ilovalaringiz xavfsiz va nazorat ostida" banneri olib tashlandi. Kod nomlari:
+  `SmyApp`, `createSmyApp`, `smyPwaOptions`. Push SW sarlavhasi — "SMY Control".
+- **Profil:** ism, telefon, pochta (`PATCH /auth/me`), rasm yuklash (`POST/DELETE
+  /auth/me/avatar`, ≤ 1.5 MB, PNG/JPEG/WebP tekshiriladi, `GET /avatar/:id`).
+- **Pochta orqali parolni tiklash:** `/auth/password/forgot` + `/auth/password/reset`
+  (token SHA-256, 30 daqiqa, bir martalik). SMTP sozlamasi Sozlamalar → Elektron pochta
+  (Gmail/Yandex/Mail.ru/cPanel tayyor qiymatlari, sinov xati); parol shifrlangan holda saqlanadi.
+- **Push ishlaydi:** VAPID kalitlari birinchi ishga tushishda avtomatik yaratiladi
+  (shifrlangan, `settings`) — "server hali sozlanmagan" xatosi yo'q. Obuna, o'chirish, sinov
+  (`/push/test`).
+- **Bildirishnomalar:** haqiqiy jadval; turlar — loyiha ishlamay qoldi / qayta ishladi,
+  obuna tugayapti (7/3/1 kun) / tugadi, to'lov, kirish (qurilma bilan), xavfsizlik. Muhimlari
+  pochtaga ham (sozlamada yoqiladi). Bosilganda tegishli loyihaga o'tadi.
+- **Loyihalar monitoringi:** har ~5 daqiqada loyiha `/api/v1/health` tekshiriladi; javob
+  vaqti, 24 soatlik ishlash foizi, grafik; 3 marta javob bo'lmasa — ogohlantirish.
+  Bosh sahifada karta + "Hozir tekshirish". Cron yurak urishi (`server-pull.sh`).
+- **Faoliyat jurnali** (saralash, kun bo'yicha, CSV), **faol qurilmalar** va "hammasidan chiqish".
+- **Tungi rejim:** SMY uchun alohida to'q palitra (`design/tokens.css`), Sozlamalar → Mavzu.
+- **Ovoz va effektlar:** tugma, muvaffaqiyat, xato, yangi xabar, ogohlantirish ovozlari +
+  bildirishnoma toasti; Sozlamalardagi "Ovoz effektlari" bilan o'chiriladi.
+- Loyiha hali ulanmagan bo'lsa — "xato" o'rniga "Ulash" taklifi.
+- Testlar: server integratsiya testi (profil, rasm, tiklash, push, monitoring, eslatma,
+  qurilmalar) — 7 ta yangi.
+
+Qoldi / foydalanuvchi qiladi:
+
+- Hostingda pochta (SMTP) sozlash va profilga pochta yozish — keyin tiklash ishlaydi.
+- Telefonda push'ni yoqish (Sozlamalar → Push-bildirishnomalar).
+
 ## S2 — Loyiha ma'lumotlarini ko'chirish (2026-12-24)
 
 - Ulanish protokoliga `import` qo'shildi: loyiha birinchi ulanganda obuna holati, to'lovlar

@@ -10,29 +10,6 @@ export { openPdf } from './api/pdf';
 export { CoreProvider, useAppInfo, useAuth, useSession } from './auth/context';
 export { AuthSession, type AuthState, type AuthStatus } from './auth/session';
 
-// Oflayn kesh (docs/13 §9)
-export { offlineCached, readOfflineCache, useOfflinePrefill } from './offline/cachedQuery';
-export { cacheClear, cacheGet, cacheSet, type CacheEntry } from './offline/idb';
-export {
-  flushOutbox,
-  outboxAdd,
-  outboxList,
-  outboxRemove,
-  outboxRetry,
-  subscribeOutbox,
-  type FlushResult,
-  type NewOutboxEntry,
-  type OutboxEntry,
-  type OutboxKind,
-} from './offline/outbox';
-export {
-  REALTIME_ACTIVE_MS,
-  realtimeQueryOptions,
-  useOnline,
-  useOutbox,
-  useOutboxSync,
-} from './offline/realtime';
-
 // Obuna (docs/09)
 export {
   LICENSE_POLL_MS,
@@ -71,7 +48,7 @@ export {
 } from './i18n';
 
 // Router va ilova
-export { BarffApp, createBarffApp, type BarffAppContext } from './BarffApp';
+export { SmyApp, createSmyApp, type SmyAppContext } from './SmyApp';
 export { activeNavKey, AppLayout } from './router/AppLayout';
 export { lazyPage, PageFallback, preloadPagesWhenIdle } from './router/lazyPage';
 export {
@@ -116,20 +93,7 @@ export {
   unlockAudio,
 } from './notifications/sound';
 export { InstallPage } from './router/lazyCorePages';
-// B57: qarzlar bo'limi.
-export { DebtPage, DebtsPage, InvoicesPage } from './router/lazyCorePages';
-export { DEBTS_KEY, debtListQuery } from './debts/api';
 
-// Katalog formatlash
-export { pickName, pickUzRuName, useCatalogFormat, volumeParts } from './catalog';
 
-// Qoldiq (B12): Ombor ilovasi va Admin → Ombor.
-export { STOCK_KEY } from './stock/api';
-export { StockScreen } from './stock/StockScreen';
-export { DeliveryProofCard } from './orders/DeliveryProofCard';
-export { BonusTag, itemKey } from './orders/BonusTag';
 export { AuthImage } from './files/AuthImage';
 export { useAuthImage } from './files/useAuthImage';
-export { OrderDocuments, orderReceiptsKey } from './orders/OrderDocuments';
-export { LazyLiveTracking } from './orders/LazyLiveTracking';
-export { ColleaguesSection, groupByRole, staffDirectoryQuery } from './staff/StaffDirectory';

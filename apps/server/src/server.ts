@@ -80,6 +80,14 @@ async function main() {
         }
       }
       startLifecycle();
+      // S3: loyihalar monitoringi — ishga tushgach tez, keyin har daqiqada (ichida ~5 daqiqa oralig'i).
+      const tick = () => {
+        void app.monitor?.maybeRun().catch((err: unknown) => {
+          app.log.warn({ err }, 'monitor xato');
+        });
+      };
+      setTimeout(tick, 3000);
+      setInterval(tick, 60_000);
       // Passenger (lsnode) so'rovlar orasida jarayonni "bo'sh" deb chiqarib yubormasin.
       setInterval(() => undefined, 60_000);
       const shutdown = (signal: string) => {

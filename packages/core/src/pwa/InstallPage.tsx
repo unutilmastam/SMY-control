@@ -46,7 +46,6 @@ export function InstallPage() {
   return (
     <AuthLayout
       appName={app.name}
-      appIcon={def.icon}
       tagline={def.tagline}
       title={t('pwa.pageTitle')}
       subtitle={t('pwa.pageSubtitle', { name: app.name })}
