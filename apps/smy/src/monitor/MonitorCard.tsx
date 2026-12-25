@@ -23,7 +23,7 @@ function Sparkline({ history }: { history: readonly (number | null)[] }) {
         <span
           key={i}
           className={cn(
-            'w-1.5 min-w-[3px] flex-1 rounded-sm',
+            'w-1.5 min-w-[3px] flex-1 rounded-[3px]',
             v === null ? 'h-full bg-danger/70' : 'bg-(--smy-ok)/70',
           )}
           style={v === null ? undefined : { height: `${String(Math.max(12, (v / max) * 100))}%` }}

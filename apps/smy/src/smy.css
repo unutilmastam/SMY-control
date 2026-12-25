@@ -89,53 +89,6 @@
 }
 
 /* ---------------- Face ID skaneri ---------------- */
-.smy-scanner {
-  position: relative;
-  width: 15rem;
-  height: 15rem;
-}
-.smy-scan-box {
-  position: absolute;
-  inset: 2.25rem;
-  border-radius: 2.5rem;
-  background: var(--smy-ink-2);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.smy-scan-mesh {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--smy-neon-line) 1px, transparent 1.3px);
-  background-size: 9px 9px;
-  mask-image: radial-gradient(closest-side, black 40%, transparent 100%);
-  opacity: 0.55;
-  animation: smy-mesh 1.4s ease-in-out infinite;
-}
-@keyframes smy-mesh {
-  50% {
-    opacity: 0.2;
-  }
-}
-.smy-scanline {
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  top: 50%;
-  height: 2px;
-  background: var(--smy-neon);
-  box-shadow: 0 0 12px var(--smy-neon);
-  animation: smy-scan 1.4s ease-in-out infinite alternate;
-}
-@keyframes smy-scan {
-  from {
-    transform: translateY(-4.5rem);
-  }
-  to {
-    transform: translateY(4.5rem);
-  }
-}
 .smy-spin {
   transform-origin: 50% 50%;
   animation: smy-spin 1.3s linear infinite;
@@ -209,8 +162,6 @@
   .smy-pulse,
   .smy-line,
   .smy-bar,
-  .smy-scan-mesh,
-  .smy-scanline,
   .smy-spin,
   .smy-spin-fast,
   .smy-shake,
@@ -225,5 +176,164 @@
   }
   .smy-lift:hover {
     transform: none;
+  }
+}
+
+/* ===================== S5: qulf ekrani — halqa, PIN nuqtalari, raqam tugmalari =====================
+   Klassik dizaynda — oq sirt + yengil soya; "Yumshoq" da — bo'rtiq/botiq (neumorfizm). */
+.u-screen {
+  background: var(--bg);
+  color: var(--text);
+}
+.u-ring {
+  --u-glow: var(--primary);
+  display: grid;
+  place-items: center;
+  width: 9.5rem;
+  height: 9.5rem;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow:
+    var(--shadow-lg),
+    0 0 52px -8px color-mix(in srgb, var(--u-glow) 55%, transparent);
+  transition: box-shadow 0.35s ease;
+}
+.u-ring[data-state='ok'] {
+  --u-glow: var(--smy-ok);
+}
+.u-ring[data-state='bad'] {
+  --u-glow: var(--danger);
+}
+.u-ring-in {
+  display: grid;
+  place-items: center;
+  width: 6.75rem;
+  height: 6.75rem;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--u-glow);
+  transition: color 0.3s ease;
+}
+.u-ring[data-state='idle'] {
+  animation: u-breathe 2.8s ease-in-out infinite;
+}
+@keyframes u-breathe {
+  50% {
+    box-shadow:
+      var(--shadow-lg),
+      0 0 70px -6px color-mix(in srgb, var(--u-glow) 70%, transparent);
+  }
+}
+.u-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+.u-dot[data-on='true'] {
+  background: var(--primary);
+  border-color: transparent;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 70%, transparent);
+  transform: scale(1.08);
+}
+.u-dots[data-state='ok'] .u-dot {
+  background: var(--smy-ok);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--smy-ok) 70%, transparent);
+}
+.u-dots[data-state='bad'] .u-dot {
+  background: var(--danger);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--danger) 60%, transparent);
+}
+.u-key {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 9999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.u-key:active:not(:disabled) {
+  transform: scale(0.93);
+  background: var(--surface-2);
+}
+.u-key:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.u-key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.u-key-flat {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+.u-key-accent {
+  color: var(--primary);
+}
+:root[data-design='soft'] {
+  & .u-ring {
+    border-color: transparent;
+    background: var(--bg);
+  }
+  & .u-ring-in,
+  & .u-dot {
+    border-color: transparent;
+    background: var(--bg);
+    box-shadow: var(--neu-inset);
+  }
+  & .u-dot[data-on='true'] {
+    background: var(--primary);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 70%, transparent);
+  }
+  & .u-dots[data-state='ok'] .u-dot {
+    background: var(--smy-ok);
+  }
+  & .u-dots[data-state='bad'] .u-dot {
+    background: var(--danger);
+  }
+  & .u-key {
+    border-color: transparent;
+    background: var(--bg);
+    box-shadow: var(--neu-raised);
+  }
+  & .u-key:active:not(:disabled) {
+    transform: none;
+    background: var(--bg);
+    box-shadow: var(--neu-inset);
+  }
+  & .u-key-flat {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u-ring[data-state='idle'] {
+    animation: none;
+  }
+  .u-key,
+  .u-dot {
+    transition: none;
   }
 }

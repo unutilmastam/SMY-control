@@ -158,7 +158,7 @@ export function ActivityPage() {
                     <span
                       aria-hidden
                       className={cn(
-                        'mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg [&_svg]:size-4.5',
+                        'ui-tile mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg [&_svg]:size-4.5',
                         grp === 'auth' && 'bg-info-soft text-info',
                         grp === 'project' && 'bg-primary-soft text-primary',
                         grp === 'subscription' && 'bg-(--smy-ok-soft) text-(--smy-ok-text)',

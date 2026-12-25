@@ -1,13 +1,17 @@
 import { faceIdOnDevice } from './passkey';
+import { hasPin } from './pin';
+
+/** S5: qulf yoqilgan — shu qurilmada PIN-kod yoki Face ID o'rnatilgan. */
+export const lockEnabled = () => hasPin() || faceIdOnDevice();
 
 /**
- * B99: Face ID qulfi. Shu qurilmada Face ID yoqilgan bo'lsa — ilova har ochilganda (va 3 daqiqadan
+ * B99/S5: ilova qulfi (PIN-kod va/yoki Face ID). Shu qurilmada yoqilgan bo'lsa — ilova har ochilganda (va 3 daqiqadan
  * ko'p fonda turib qaytganda) qulflanadi, ichkariga faqat Face ID'dan keyin kiriladi. Kirish
  * oynasidan hozirgina kirgan foydalanuvchi qayta so'ralmaydi.
  */
 export const LOCK_AFTER_MS = 3 * 60_000;
 
-let locked = faceIdOnDevice();
+let locked = lockEnabled();
 const listeners = new Set<() => void>();
 const emit = () => {
   for (const l of listeners) l();
@@ -22,7 +26,7 @@ export const lockStore = {
   },
   get: () => locked,
   lock: () => {
-    if (!faceIdOnDevice() || locked) return;
+    if (!lockEnabled() || locked) return;
     locked = true;
     emit();
   },

@@ -35,7 +35,6 @@ import {
   vendorUsageQuery,
 } from '../api';
 import { SmyLogo } from '../brand/SmyLogo';
-import { FaceIdPrompt } from '../face/FaceIdCards';
 import { MonitorCard } from '../monitor/MonitorCard';
 import { MANAGED_APPS, appUsers, appsRunning, formatBytes } from './apps';
 import {
@@ -694,7 +693,6 @@ export function HomePage() {
   return (
     <PageBody className="flex max-w-6xl flex-col gap-5 md:gap-6">
       <Greeting />
-      <FaceIdPrompt />
       <Stats />
       <div className="grid gap-5 lg:grid-cols-3 md:gap-6">
         <Revenue />

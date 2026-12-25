@@ -7,13 +7,14 @@ import {
   type AuthTokenResponse,
 } from '@smy/shared';
 import { Button, Input, PasswordInput, PhoneInput } from '@smy/ui';
-import { KeyRound, Lock, ScanFace, Server, ShieldCheck } from 'lucide-react';
+import { KeyRound, Lock, Server, ShieldCheck } from 'lucide-react';
 import { SmyLogo } from '../brand/SmyLogo';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lockStore } from '../face/lock';
 import { faceIdOnDevice, faceIdSupported } from '../face/passkey';
-import { SecureAccess } from '../face/SecureAccess';
+import { FaceGlyph } from '../face/PinPad';
+import { UnlockScreen } from '../face/UnlockScreen';
 import { sfxGranted, unlockAudio } from '../face/sfx';
 import '../smy.css';
 
@@ -122,10 +123,11 @@ export function SmyLoginPage() {
 
   if (view === 'face') {
     return (
-      <SecureAccess
-        title="SMY Control"
-        subtitle={t('smy.ui.con.privacy')}
-        onGranted={enter}
+      <UnlockScreen
+        mode="face"
+        onGranted={(res) => {
+          if (res) enter(res);
+        }}
         onPassword={() => {
           setView('form');
         }}
@@ -253,9 +255,9 @@ export function SmyLoginPage() {
                 unlockAudio();
                 setView('face');
               }}
-              className="flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-(--smy-ink) text-base font-semibold text-(--smy-ink-fg) shadow-md transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary)"
+              className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-2 transition-colors hover:text-1 focus-visible:outline-2 focus-visible:outline-(--primary)"
             >
-              <ScanFace aria-hidden className="size-6 text-(--smy-neon)" />
+              <FaceGlyph className="size-5 text-(--primary)" />
               {t('smy.ui.faceId')}
             </button>
           ) : null}

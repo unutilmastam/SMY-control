@@ -30,7 +30,7 @@ export function IconTile({
     <span
       aria-hidden
       className={cn(
-        'grid shrink-0 place-items-center',
+        'ui-tile grid shrink-0 place-items-center',
         shape === 'circle' ? 'rounded-full' : size === 'sm' ? 'rounded-sm' : 'rounded-md',
         sizeClass[size],
         tileSoftClass[tone],

@@ -180,8 +180,15 @@ export class AuthSession {
         this.apply(res);
         return true;
       } catch (e) {
-        // Tarmoq xatosi: sessiyani saqlab qolamiz (offline), lekin hali yuklanayotgan bo'lsa — anonim.
-        if (e instanceof ApiRequestError && e.isNetwork && this.state.user) return false;
+        // S5: faqat server sessiyani rad etsa (401/403) chiqariladi. Tarmoq uzilishi, sekin yoki
+        // ishlamay turgan server (5xx, 429) — sessiya saqlanadi, keyinroq qayta uriniladi.
+        // Avval hosting bir lahza 502 bersa foydalanuvchi chiqib ketib, parol so'ralardi.
+        const rejected = e instanceof ApiRequestError && (e.status === 401 || e.status === 403);
+        if (!rejected && this.state.user) {
+          if (this.timer) clearTimeout(this.timer);
+          this.timer = setTimeout(() => void this.refresh(), 30_000);
+          return false;
+        }
         this.clear();
         return false;
       }

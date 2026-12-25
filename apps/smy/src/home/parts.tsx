@@ -94,7 +94,7 @@ export function StatusPill({ on, children }: { on: boolean; children: ReactNode 
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 self-center rounded-full px-2.5 py-1 text-xs font-semibold',
+        'smy-pill inline-flex shrink-0 items-center gap-1.5 self-center rounded-full px-2.5 py-1 text-xs font-semibold',
         on ? 'bg-(--smy-ok-soft) text-(--smy-ok-text)' : 'bg-danger-soft text-danger',
       )}
     >
@@ -133,7 +133,7 @@ export function Meter({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(r * 100)}
-      className="h-2 overflow-hidden rounded-full bg-(--smy-track)"
+      className="ui-track h-2 overflow-hidden rounded-full bg-(--smy-track)"
     >
       <div
         className={cn('smy-bar h-full rounded-full', fill)}

@@ -1,21 +1,19 @@
 import { useSession } from '@smy/core';
-import { useTranslation } from 'react-i18next';
 import { lockStore } from './lock';
-import { SecureAccess } from './SecureAccess';
+import { UnlockScreen } from './UnlockScreen';
 
 /**
- * B99: ilova ochilganda Face ID qulfi. Tasdiqlansa — yangi sessiya (server passkey'ni tekshiradi)
- * va qulf ochiladi; "Login va parol bilan" — chiqish va SMY kirish oynasi.
+ * B99/S5: ilova ochilganda qulf — PIN-kod yoki Face ID. Face ID'da server passkey'ni tekshirib
+ * yangi sessiya beradi; PIN — shu qurilmadagi qulf (sessiya o'zgarmaydi). "Parol bilan kirish" —
+ * chiqish va login oynasi.
  */
 export function LockScreen() {
-  const { t } = useTranslation();
   const session = useSession();
   return (
-    <SecureAccess
-      title={t('smy.ui.con.locked')}
-      subtitle={t('smy.ui.con.lockHint')}
+    <UnlockScreen
+      mode="lock"
       onGranted={(res) => {
-        session.apply(res);
+        if (res) session.apply(res);
         lockStore.unlock();
       }}
       onPassword={() => {

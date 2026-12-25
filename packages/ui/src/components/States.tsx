@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, description, action, className }: Empt
         className,
       )}
     >
-      <div className="mb-1 grid size-24 place-items-center rounded-full bg-primary-soft text-primary [&_svg]:size-12">
+      <div className="ui-empty-ic mb-1 grid size-24 place-items-center rounded-full bg-primary-soft text-primary [&_svg]:size-12">
         {icon}
       </div>
       <h3 className="font-heading text-lg">{title}</h3>
@@ -61,7 +61,7 @@ export function ErrorState({
         className,
       )}
     >
-      <div className="mb-1 grid size-24 place-items-center rounded-full bg-danger-soft text-danger [&_svg]:size-12">
+      <div className="ui-empty-ic mb-1 grid size-24 place-items-center rounded-full bg-danger-soft text-danger [&_svg]:size-12">
         <TriangleAlert strokeWidth={1.75} aria-hidden />
       </div>
       <h3 className="font-heading text-lg">{title}</h3>

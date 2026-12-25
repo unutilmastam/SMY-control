@@ -88,8 +88,9 @@ function Row({ n, onOpen }: { n: NotificationItem; onOpen: (n: NotificationItem)
       >
         <span
           aria-hidden
+          data-tone={accentTile[kind.tone] ?? kind.tone}
           className={cn(
-            'mt-0.5 grid size-11 shrink-0 place-items-center rounded-full [&>svg]:size-5.5 [&>svg]:stroke-[2.2]',
+            'ui-nicon mt-0.5 grid size-11 shrink-0 place-items-center rounded-full [&>svg]:size-5.5 [&>svg]:stroke-[2.2]',
             accentTile[kind.tone]
               ? tileToneClass[accentTile[kind.tone] ?? 'green']
               : accentToneClass[kind.tone],

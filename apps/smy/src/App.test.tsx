@@ -14,6 +14,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { definition } from './definition';
 import { lockStore } from './face/lock';
+import { clearPin, hasPin, setPin } from './face/pin';
 import { setCurrentProject } from './project';
 
 // B98: Face ID — brauzer kutubxonasi soxtalashtiriladi (tizim oynasi jsdom'da yo'q).
@@ -228,12 +229,12 @@ describe('SMY Control', () => {
       ticket: 'x'.repeat(40),
       response: { id: 'Y3JlZA' },
     });
-    expect(await screen.findByText('Ruxsat berildi')).toBeTruthy();
+    expect(await screen.findByText('Ochildi')).toBeTruthy();
     expect(
       await screen.findByText('Barcha tizimlar ishlayapti', {}, { timeout: 6000 }),
     ).toBeTruthy();
     // Hozirgina kirgan — qulf ekrani qayta chiqmaydi.
-    expect(screen.queryByText('Tizim qulflangan')).toBeNull();
+    expect(screen.queryByText('PIN-kodni kiriting')).toBeNull();
   });
 
   it('B99: brauzer avtomatik Face ID’ni rad etsa — «teging»; bekor qilinsa — parol bilan', async () => {
@@ -247,9 +248,10 @@ describe('SMY Control', () => {
         json({ options: { challenge: 'Q0hBTExFTkdF' }, ticket: 'y'.repeat(40) }),
     });
     start('/login');
-    await user.click(await screen.findByRole('button', { name: 'Skanerlash uchun teging' }));
+    // S5: minimal ekran — avtomatik so'rov jim rad etildi, Face ID tugmasi bosiladi.
+    expect(await screen.findByRole('heading', { name: 'Face ID bilan oching' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Face ID bilan kirish' }));
     expect(await screen.findByText('Face ID bekor qilindi')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Ruxsat berilmadi' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Login va parol bilan' }));
     expect(await screen.findByRole('button', { name: 'Tizimga kirish' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Face ID bilan kirish' })).toBeTruthy();
@@ -269,17 +271,41 @@ describe('SMY Control', () => {
     // Ilova "qayta ochildi": qulf holati (modul yuklanganda Face ID belgisi bo'yicha).
     lockStore.lock();
     start();
-    expect(await screen.findByText('Tizim qulflangan')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Face ID bilan oching' })).toBeTruthy();
     await waitFor(() => {
       expect(calls.some((c) => c.path === '/auth/passkey/login/verify')).toBe(true);
     });
     await waitFor(
       () => {
-        expect(screen.queryByText('Tizim qulflangan')).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Face ID bilan oching' })).toBeNull();
       },
       { timeout: 6000 },
     );
     expect(screen.getByText('Barcha tizimlar ishlayapti')).toBeTruthy();
+  });
+
+  it('S5: PIN-kod qulfi — xato PIN silkinadi, to‘g‘ri PIN bilan ochiladi', async () => {
+    const user = userEvent.setup();
+    await setPin('2580');
+    mockApi(vendorRoutes());
+    lockStore.lock();
+    start();
+    expect(await screen.findByRole('heading', { name: 'PIN-kodni kiriting' })).toBeTruthy();
+    for (const d of '1111') await user.click(screen.getByRole('button', { name: d }));
+    expect(await screen.findByText("Noto'g'ri PIN-kod. 4 ta urinish qoldi")).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByRole('status').querySelectorAll('[data-on="true"]')).toHaveLength(0);
+    });
+    for (const d of '2580') await user.click(screen.getByRole('button', { name: d }));
+    await waitFor(
+      () => {
+        expect(screen.queryByRole('heading', { name: 'PIN-kodni kiriting' })).toBeNull();
+      },
+      { timeout: 6000 },
+    );
+    expect(screen.getByText('Barcha tizimlar ishlayapti')).toBeTruthy();
+    expect(hasPin()).toBe(true);
+    clearPin();
   });
 
   it('B99: bosh sahifa — holat, hosting resurslari (disk, RAM), ilovalar; ilova tafsiloti', async () => {
@@ -358,6 +384,8 @@ describe('SMY Control', () => {
       }),
     );
     start('/settings');
+    // S5: Xavfsizlik → Face ID qatori → pastdan oyna.
+    await user.click(await screen.findByRole('button', { name: /^Face ID/ }));
     expect(await screen.findByText('iPhone')).toBeTruthy();
     expect(screen.getByText("Bu qurilma yoki brauzer Face ID'ni qo'llamaydi")).toBeTruthy();
     await user.click(screen.getByRole('button', { name: "O'chirish" }));

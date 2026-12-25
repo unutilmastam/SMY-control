@@ -51,6 +51,20 @@ describe('AuthSession', () => {
     expect(localStorage.getItem('barff-session-user')).toBeNull();
   });
 
+  it('S5: server vaqtincha ishlamasa (502) — sessiya saqlanadi, parol so‘ralmaydi', async () => {
+    const user = fakeUser('ADMIN');
+    mockApi(signedInRoutes(user));
+    session = new AuthSession();
+    await session.bootstrap();
+    session.dispose();
+    mockApi({ 'POST /auth/refresh': () => apiError(502, 'INTERNAL', 'Bad gateway') });
+    session = new AuthSession();
+    await session.bootstrap();
+    await session.refresh();
+    expect(session.getState()).toEqual({ status: 'authenticated', user });
+    expect(localStorage.getItem('barff-session-user')).not.toBeNull();
+  });
+
   it('login: access token keyingi so‘rovlarga Bearer bo‘lib qo‘shiladi', async () => {
     const user = fakeUser('COURIER');
     const { calls } = mockApi({

@@ -81,3 +81,17 @@ Ochiq savollar: docs/SAVOLLAR.md.
   Passenger bloki (`PassengerAppRoot "$APP_DIR"`) turgan `.htaccess` papkasini o'zi topadi,
   `~/.smy-deploy/config` ga `WEB_DIR=` deb eslab qoladi va shu commitni qayta joylaydi. Deploydan
   keyin sayt yangi `index.html` ni berayotgani ham tekshiriladi.
+
+## S5 — PIN-kod qulfi, minimal Face ID, sessiya barqarorligi, yumshoq dizayn sayqali
+
+**Qilindi**
+- Sessiya: refresh faqat 401/403 da sessiyani o'chiradi; server vaqtincha javob bermasa (502, tarmoq) sessiya saqlanadi va 30 s dan keyin qayta uriniladi. Parol bilan kirilgach, faqat "Chiqish" bosilganda yana so'raladi.
+- PIN-kod qulfi (`apps/smy/src/face/pin.ts`): 4 raqam, faqat qurilmada (PBKDF2-SHA256 120k + tuz). 5 marta xato — PIN o'chadi va chiqiladi.
+- Yangi qulf ekrani (`UnlockScreen`, `PinPad`): video uslubidagi raqam paneli; pastki chapda Face ID tugmasi; mavzu almashtirgich; muvaffaqiyat/xato animatsiyalari; klaviatura qo'llab-quvvatlanadi.
+- Face ID joylari ixchamlandi: bosh sahifadagi taklif kartasi olib tashlandi; kirish sahifasida kichik matnli tugma; Sozlamalar → "Ilova qulfi" guruhi (PIN-kod, Face ID, ovozlar).
+- Yumshoq dizayn: ikonka plitkalari, bo'sh/xato holat belgilari, bildirishnoma belgilari, ichki bloklar, progress ariqlari, holat yorliqlari, monitoring chiziqlari yumshoq uslubga o'tkazildi.
+- Eski skaner CSS olib tashlandi (`SecureAccess.tsx` o'chirilgan).
+
+**Tekshiruv:** lint, typecheck, test (shared 2608, ui 92, core 88, smy 23, server 48 bazali), build — yashil. Size: 179.99 kB / 180 kB.
+
+**Qoldi / ochiq:** boshlang'ich JS hajmi chegaraga juda yaqin — keyingi ishlarda lazy-yuklashni ko'paytirish kerak.
