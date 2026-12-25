@@ -53,6 +53,7 @@ main() {
   abs() { [[ "$1" = /* ]] && echo "$1" || echo "$HOME/$1"; }
   REPO_DIR="$(abs "${REPO_DIR:-smy-deploy}")"
   APP_DIR="$(abs "${APP_DIR:-smy-control-server}")"
+  local WEB_DIR_SET="${WEB_DIR:+1}"
   WEB_DIR="$(abs "${WEB_DIR:-public_html/smy}")"
   DEPLOY_URL="${DEPLOY_URL:-https://smy.itcode.uz}"
   HEALTH_URL="${HEALTH_URL:-$DEPLOY_URL/api/v1/health}"
@@ -144,7 +145,33 @@ main() {
   remote="$(git rev-parse FETCH_HEAD)"
   current="$(cat "$CURRENT_FILE" 2>/dev/null || true)"
   failed="$(cat "$FAILED_FILE" 2>/dev/null || true)"
-  if ((!FORCE)); then
+  local WEB_MOVED=0
+  # S4: subdomenning haqiqiy Document Root'i. cPanel Node.js App o'z Passenger blokini aynan
+  # o'sha papkadagi .htaccess ga yozadi (PassengerAppRoot "$APP_DIR"). WEB_DIR config'da
+  # aniq berilmagan bo'lsa va standart papka u emas bo'lsa — topilgan papka ishlatiladi.
+  # (Avval veb fayllar public_html/smy ga yozilib, sayt boshqa papkadan ochilgan edi.)
+  if [[ -z "$WEB_DIR_SET" ]] && ! grep -qs "PassengerAppRoot \"\?$APP_DIR\"\?\s*$" "$WEB_DIR/.htaccess"; then
+    local ht found=""
+    while IFS= read -r ht; do
+      if grep -qs "PassengerAppRoot \"\?$APP_DIR\"\?\s*$" "$ht"; then
+        found="$(dirname "$ht")"
+        break
+      fi
+    done < <(find "$HOME" -maxdepth 4 -name .htaccess -not -path "$APP_DIR/*" -not -path "$REPO_DIR/*" \
+      -not -path "$STATE_DIR/*" -not -path '*/node_modules/*' 2> /dev/null)
+    if [[ -n "$found" && "$found" != "$WEB_DIR" ]]; then
+      log "Document Root topildi: $found (oldin: $WEB_DIR)"
+      WEB_DIR="$found"
+      WEB_MOVED=1
+      # Keyingi ishga tushirishlarda qidirmaslik uchun eslab qolinadi.
+      if ! grep -qs '^WEB_DIR=' "$STATE_DIR/config"; then
+        echo "WEB_DIR=$found" >> "$STATE_DIR/config"
+      fi
+    fi
+  fi
+
+  # Document Root endi topilgan bo'lsa — shu commit ham qayta joylanadi.
+  if ((!FORCE && !WEB_MOVED)); then
     if [[ "$remote" == "$current" ]]; then
       # S3: yurak urishi — SMY jarayoni uyg'onadi va loyihalar monitoringini bajaradi.
       curl -s -o /dev/null --max-time 25 "$HEALTH_URL" || true
@@ -387,6 +414,12 @@ main() {
     [[ "$code" == 200 ]] || bad+=("$path=$code")
   done
   ((${#bad[@]})) && log "⚠ veb sahifalar: ${bad[*]} (subdomen Document Root $WEB_DIR ekanini tekshiring)"
+  # S4: sayt haqiqatan yangi index.html ni beryaptimi (boshqa papkadan ochilmayaptimi).
+  local js
+  js="$(grep -o 'assets/index-[^"]*\.js' "$WEB_DIR/index.html" | head -n 1)"
+  if [[ -n "$js" ]] && ! curl -s --max-time 15 "$DEPLOY_URL/?v=${release:0:7}" | grep -q "$js"; then
+    log "⚠ sayt eski index.html ni beryapti — Document Root $WEB_DIR emas. ~/.smy-deploy/config ga WEB_DIR=<papka> yozing"
+  fi
 
   echo "$remote" > "$CURRENT_FILE"
   rm -f "$FAILED_FILE"

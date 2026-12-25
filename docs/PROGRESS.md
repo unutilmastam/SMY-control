@@ -76,3 +76,8 @@ Ochiq savollar: docs/SAVOLLAR.md.
 - Tuzatish: Loyihalar sahifasi to'g'ridan-to'g'ri ochilganda `smy.css` yuklanmay, karta burchaklari
   to'g'ri chiqardi — `home/parts.tsx` endi `smy.css` ni o'zi import qiladi.
 - Test: `packages/ui/src/theme/design.test.tsx`. Bundle 179.48 kB (≤ 180).
+- Deploy tuzatishi: `server-pull.sh` veb fayllarni `public_html/smy` ga yozardi, sayt esa boshqa
+  Document Root'dan ochilardi (24.12 dan beri veb yangilanmagan, faqat API). Endi skript cPanel
+  Passenger bloki (`PassengerAppRoot "$APP_DIR"`) turgan `.htaccess` papkasini o'zi topadi,
+  `~/.smy-deploy/config` ga `WEB_DIR=` deb eslab qoladi va shu commitni qayta joylaydi. Deploydan
+  keyin sayt yangi `index.html` ni berayotgani ham tekshiriladi.
