@@ -1,5 +1,5 @@
 import { faceIdOnDevice } from './passkey';
-import { hasPin } from './pin';
+import { hasPin } from './pinFlag';
 
 /** S5: qulf yoqilgan — shu qurilmada PIN-kod yoki Face ID o'rnatilgan. */
 export const lockEnabled = () => hasPin() || faceIdOnDevice();

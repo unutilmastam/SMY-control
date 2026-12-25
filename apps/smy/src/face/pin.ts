@@ -6,7 +6,9 @@
 export const PIN_LENGTH = 4;
 export const PIN_MAX_FAILS = 5;
 
-const KEY = 'smy.pin';
+import { PIN_KEY as KEY, hasPin } from './pinFlag';
+
+export { hasPin };
 const FAILS = 'smy.pin.fails';
 const ITER = 120_000;
 
@@ -60,7 +62,6 @@ function stored(): Stored | null {
   }
 }
 
-export const hasPin = () => stored() !== null;
 export const isPinShape = (pin: string) => new RegExp(`^\\d{${String(PIN_LENGTH)}}$`).test(pin);
 
 export async function setPin(pin: string): Promise<void> {
