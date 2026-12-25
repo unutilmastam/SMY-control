@@ -286,6 +286,8 @@ describe('SMY Control', () => {
 
   it('S5: PIN-kod qulfi — xato PIN silkinadi, to‘g‘ri PIN bilan ochiladi', async () => {
     const user = userEvent.setup();
+    // Oldingi testlardagi Face ID belgisi bo'lmasin — aks holda avto Face ID qulfni ochib yuboradi.
+    localStorage.removeItem('smy.faceid');
     await setPin('2580');
     mockApi(vendorRoutes());
     lockStore.lock();
