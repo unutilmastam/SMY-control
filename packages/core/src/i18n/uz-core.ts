@@ -6,7 +6,7 @@ export const uzCore = {
     loading: 'Yuklanmoqda…',
     retry: 'Qayta urinish',
     error: 'Xatolik yuz berdi',
-    networkError: "Internet aloqasi yo'q. Ulanishni tekshirib, qayta urinib ko'ring.",
+    networkError: "Server javob bermadi yoki internet yo'q. Birozdan keyin qayta urinib ko'ring.",
     back: 'Orqaga',
     cancel: 'Bekor qilish',
     save: 'Saqlash',
