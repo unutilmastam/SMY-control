@@ -291,7 +291,9 @@ describe('SMY Control', () => {
     lockStore.lock();
     start();
     expect(await screen.findByRole('heading', { name: 'PIN-kodni kiriting' })).toBeTruthy();
-    for (const d of '1111') await user.click(screen.getByRole('button', { name: d }));
+    // hidden: ilova ostida ochilgan dialog (Radix) qulf ekraniga aria-hidden qo'yishi mumkin.
+    const key = (d: string) => screen.getByRole('button', { name: d, hidden: true });
+    for (const d of '1111') await user.click(key(d));
     // PBKDF2 (120k) CI'da sekin — kutish vaqtlari keng.
     expect(
       await screen.findByText("Noto'g'ri PIN-kod. 4 ta urinish qoldi", {}, { timeout: 10_000 }),
@@ -302,10 +304,12 @@ describe('SMY Control', () => {
       },
       { timeout: 10_000 },
     );
-    for (const d of '2580') await user.click(screen.getByRole('button', { name: d }));
+    for (const d of '2580') await user.click(key(d));
     await waitFor(
       () => {
-        expect(screen.queryByRole('heading', { name: 'PIN-kodni kiriting' })).toBeNull();
+        expect(
+          screen.queryByRole('heading', { name: 'PIN-kodni kiriting', hidden: true }),
+        ).toBeNull();
       },
       { timeout: 15_000 },
     );

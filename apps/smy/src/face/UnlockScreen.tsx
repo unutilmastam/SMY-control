@@ -39,6 +39,7 @@ export function UnlockScreen({
   const useFace = faceIdOnDevice();
   const [state, setState] = useState<UnlockState>('idle');
   const [pin, setPin] = useState('');
+  const pinRef = useRef('');
   const [msg, setMsg] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const busy = useRef(false); // Face ID
@@ -110,6 +111,7 @@ export function UnlockScreen({
       }
       setMsg(t('smy.s5.pinWrong', { n: r.left }));
       await wait(650);
+      pinRef.current = '';
       setPin('');
       setState('idle');
       pinBusy.current = false;
@@ -123,18 +125,19 @@ export function UnlockScreen({
       unlockAudio();
       sfxTap();
       setMsg(null);
-      setPin((p) => {
-        if (p.length >= PIN_LENGTH) return p;
-        const next = p + d;
-        if (next.length === PIN_LENGTH) void submitPin(next);
-        return next;
-      });
+      // Yon ta'sir (submit) setState ichida emas — StrictMode'da ikki marta chaqirilmasin.
+      if (pinRef.current.length >= PIN_LENGTH) return;
+      const next = pinRef.current + d;
+      pinRef.current = next;
+      setPin(next);
+      if (next.length === PIN_LENGTH) void submitPin(next);
     },
     [state, submitPin],
   );
   const back = useCallback(() => {
     if (pinBusy.current) return;
-    setPin((p) => p.slice(0, -1));
+    pinRef.current = pinRef.current.slice(0, -1);
+    setPin(pinRef.current);
   }, []);
 
   // Kompyuter klaviaturasi: raqamlar va Backspace.
