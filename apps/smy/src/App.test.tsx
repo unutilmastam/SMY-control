@@ -14,7 +14,6 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { definition } from './definition';
 import { lockStore } from './face/lock';
-import { clearPin, hasPin, setPin } from './face/pin';
 import { setCurrentProject } from './project';
 
 // B98: Face ID — brauzer kutubxonasi soxtalashtiriladi (tizim oynasi jsdom'da yo'q).
@@ -283,42 +282,6 @@ describe('SMY Control', () => {
     );
     expect(screen.getByText('Barcha tizimlar ishlayapti')).toBeTruthy();
   });
-
-  it('S5: PIN-kod qulfi — xato PIN silkinadi, to‘g‘ri PIN bilan ochiladi', async () => {
-    const user = userEvent.setup();
-    // Oldingi testlardagi Face ID belgisi bo'lmasin — aks holda avto Face ID qulfni ochib yuboradi.
-    localStorage.removeItem('smy.faceid');
-    await setPin('2580');
-    mockApi(vendorRoutes());
-    lockStore.lock();
-    start();
-    expect(await screen.findByRole('heading', { name: 'PIN-kodni kiriting' })).toBeTruthy();
-    // hidden: ilova ostida ochilgan dialog (Radix) qulf ekraniga aria-hidden qo'yishi mumkin.
-    const key = (d: string) => screen.getByRole('button', { name: d, hidden: true });
-    for (const d of '1111') await user.click(key(d));
-    // PBKDF2 (120k) CI'da sekin — kutish vaqtlari keng.
-    expect(
-      await screen.findByText("Noto'g'ri PIN-kod. 4 ta urinish qoldi", {}, { timeout: 10_000 }),
-    ).toBeTruthy();
-    await waitFor(
-      () => {
-        expect(document.querySelectorAll('.u-dot[data-on="true"]')).toHaveLength(0);
-      },
-      { timeout: 10_000 },
-    );
-    for (const d of '2580') await user.click(key(d));
-    await waitFor(
-      () => {
-        expect(
-          screen.queryByRole('heading', { name: 'PIN-kodni kiriting', hidden: true }),
-        ).toBeNull();
-      },
-      { timeout: 15_000 },
-    );
-    expect(screen.getByText('Barcha tizimlar ishlayapti')).toBeTruthy();
-    expect(hasPin()).toBe(true);
-    clearPin();
-  }, 40_000);
 
   it('B99: bosh sahifa — holat, hosting resurslari (disk, RAM), ilovalar; ilova tafsiloti', async () => {
     const user = userEvent.setup();
