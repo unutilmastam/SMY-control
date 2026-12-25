@@ -23,7 +23,7 @@ export function Switch({ checked, onCheckedChange, className, disabled, ...props
         onCheckedChange(!checked);
       }}
       className={cn(
-        'relative inline-flex h-7.5 w-12.5 shrink-0 cursor-pointer items-center rounded-full p-0.5',
+        'ui-switch relative inline-flex h-7.5 w-12.5 shrink-0 cursor-pointer items-center rounded-full p-0.5',
         'transition-colors duration-(--dur) ease-out disabled:cursor-not-allowed disabled:opacity-50',
         'after:absolute after:-inset-2 after:content-[""]',
         'focus-visible:shadow-ring focus-visible:outline-none',
@@ -35,7 +35,7 @@ export function Switch({ checked, onCheckedChange, className, disabled, ...props
       <span
         aria-hidden
         className={cn(
-          'size-6.5 rounded-full bg-surface shadow-sm ring-1 ring-border transition-transform duration-(--dur) ease-out dark:bg-fg',
+          'ui-switch-k size-6.5 rounded-full bg-surface shadow-sm ring-1 ring-border transition-transform duration-(--dur) ease-out dark:bg-fg',
           checked ? 'translate-x-5' : 'translate-x-0',
         )}
       />

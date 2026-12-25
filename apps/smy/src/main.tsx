@@ -1,11 +1,12 @@
 import '@smy/ui/styles.css';
 import { SmyApp, checkForUpdatesHourly, createSmyApp, showUpdateReady } from '@smy/core';
-import { initTheme } from '@smy/ui';
+import { initDesign, initTheme } from '@smy/ui';
 import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
 import { definition } from './definition';
 
 initTheme();
+initDesign();
 const ctx = createSmyApp(definition, import.meta.env.BASE_URL);
 
 // Service worker (docs/08 §5): yangi versiya — "Yangilash" toast, avtomatik qayta yuklash yo'q.

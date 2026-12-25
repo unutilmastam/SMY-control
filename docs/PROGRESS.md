@@ -65,3 +65,14 @@ Qoldi:
 - S3: SMY ni BARFF dan butunlay olib tashlash.
 
 Ochiq savollar: docs/SAVOLLAR.md.
+
+## S4 — Ikkinchi dizayn: "Yumshoq" (neumorfizm)
+
+- Sozlamalar → Ko'rinish → **Dizayn**: Klassik (asosiy) / Yumshoq. Tanlov qurilmada saqlanadi
+  (`localStorage` `smy-design`), birinchi chizishdan oldin `index.html` da qo'llanadi.
+- `<html data-design="soft">`: ranglar — `design/tokens.css` S4 bloki (kunduzgi #E9E7E3, tungi #1F2024,
+  binafsha urg'u); shakl — `packages/ui/src/styles/soft.css` (bo'rtiq kartalar, botiq maydonlar,
+  o'chirgich, segment, pastki menyu). Komponentlarga `ui-*` ilgak klasslari qo'shildi.
+- Tuzatish: Loyihalar sahifasi to'g'ridan-to'g'ri ochilganda `smy.css` yuklanmay, karta burchaklari
+  to'g'ri chiqardi — `home/parts.tsx` endi `smy.css` ni o'zi import qiladi.
+- Test: `packages/ui/src/theme/design.test.tsx`. Bundle 179.48 kB (≤ 180).

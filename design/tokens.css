@@ -570,6 +570,114 @@
   color-scheme: dark;
 }
 
+/* ===================== S4: "Yumshoq" dizayn (neumorfizm) — Sozlamalar → Dizayn =====================
+   `<html data-design="soft">`. Sirt va fon bir xil rang; chuqurlik faqat ikki tomonlama soya bilan:
+   yuqori-chapda yorug' (`--neu-hi`), pastki-o'ngda soya (`--neu-lo`). Urg'u — binafsha nur.
+   Kontrast: #2A2B30 / #E9E7E3 ≈ 12:1, #5F6068 ≈ 5.3:1, binafsha #5B4BD6 ≈ 5:1. */
+:root[data-accent="smy"][data-design="soft"] {
+  --neu-hi:        #FFFFFF;
+  --neu-lo:        #C5C1BA;
+  --neu-glow:      rgb(108 92 231 / 0.42);
+  --neu-raised:    -6px -6px 14px var(--neu-hi), 6px 6px 14px var(--neu-lo);
+  --neu-raised-sm: -3px -3px 8px var(--neu-hi), 3px 3px 8px var(--neu-lo);
+  --neu-inset:     inset 3px 3px 7px var(--neu-lo), inset -3px -3px 7px var(--neu-hi);
+  --bg:            #E9E7E3;
+  --bg-elevated:   #E9E7E3;
+  --surface:       #E9E7E3;
+  --surface-solid: #E9E7E3;
+  --surface-2:     #E4E1DC;
+  --surface-3:     #DEDAD4;
+  --border:        transparent;
+  --border-strong: rgb(0 0 0 / 0.08);
+  --input-border:  transparent;
+  --divider:       rgb(0 0 0 / 0.06);
+  --text:          #2A2B30;
+  --text-2:        #5F6068;
+  --text-3:        #7C7D85;
+  --text-muted:    #8E8F96;
+  --primary:       #6C5CE7;
+  --primary-hover: #5B4BD6;
+  --primary-press: #4E3FC4;
+  --primary-soft:  #E2DEF5;
+  --primary-ring:  rgb(108 92 231 / 0.35);
+  --link:          #5B4BD6;
+  --grad-primary:  linear-gradient(135deg, #8E7CFF 0%, #6C5CE7 100%);
+  --shadow-primary: -4px -4px 10px var(--neu-hi), 5px 7px 16px var(--neu-glow);
+  --shadow-xs:     var(--neu-raised-sm);
+  --shadow-sm:     var(--neu-raised);
+  --shadow-md:     var(--neu-raised);
+  --shadow-lg:     -8px -8px 18px var(--neu-hi), 8px 8px 18px var(--neu-lo);
+  --shadow-tabbar: -6px -6px 14px var(--neu-hi), 6px 6px 14px var(--neu-lo);
+  --shadow-inset:  var(--neu-inset);
+  --header-bg:     #E9E7E3;
+  --header-soft:   linear-gradient(180deg, #E9E7E3 0%, #E9E7E3 100%);
+  --header-chip:   #E9E7E3;
+  --r-sm: 16px;  --r-md: 18px;  --r-lg: 24px;  --r-xl: 26px;  --r-2xl: 28px;  --r-3xl: 32px;
+  --sidebar-bg:        linear-gradient(180deg, #E9E7E3 0%, #E9E7E3 100%);
+  --sidebar-border:    transparent;
+  --sidebar-fg:        #2A2B30;
+  --sidebar-muted:     #6E6F76;
+  --sidebar-hover:     #E2DFDA;
+  --sidebar-active-bg: linear-gradient(135deg, #8E7CFF 0%, #6C5CE7 100%);
+  --smy-neon:       #6C5CE7;
+  --smy-neon-2:     #5B4BD6;
+  --smy-neon-soft:  #E2DEF5;
+  --smy-neon-line:  rgb(108 92 231 / 0.35);
+  --smy-card:       #E9E7E3;
+  --smy-hero:       #E9E7E3;
+  --smy-term:       #E4E1DC;
+  --smy-track:      #DCD8D2;
+  --smy-rack:       #E9E7E3;
+  --smy-face:       #6C5CE7;
+  --smy-ink:        #2A2B30;
+  --smy-ink-2:      #34353B;
+}
+:root[data-accent="smy"][data-design="soft"][data-theme="dark"] {
+  --neu-hi:        #2C2E34;
+  --neu-lo:        #121316;
+  --neu-glow:      rgb(124 108 255 / 0.5);
+  --bg:            #1F2024;
+  --bg-elevated:   #1F2024;
+  --surface:       #1F2024;
+  --surface-solid: #1F2024;
+  --surface-2:     #23252A;
+  --surface-3:     #2A2C32;
+  --border-strong: rgb(255 255 255 / 0.08);
+  --divider:       rgb(255 255 255 / 0.06);
+  --text:          #ECECF1;
+  --text-2:        #A6A7B0;
+  --text-3:        #8A8B95;
+  --text-muted:    #74757F;
+  --primary:       #8A7BFF;
+  --primary-hover: #9D8FFF;
+  --primary-press: #7666F0;
+  --primary-soft:  #2D2A45;
+  --link:          #A89CFF;
+  --grad-primary:  linear-gradient(135deg, #9D8FFF 0%, #7C6CFF 100%);
+  --overlay:       rgb(0 0 0 / 0.6);
+  --header-bg:     #1F2024;
+  --header-soft:   linear-gradient(180deg, #1F2024 0%, #1F2024 100%);
+  --header-chip:   #1F2024;
+  --sidebar-bg:        linear-gradient(180deg, #1F2024 0%, #1F2024 100%);
+  --sidebar-fg:        #ECECF1;
+  --sidebar-muted:     #A0A1AA;
+  --sidebar-hover:     #26282D;
+  --sidebar-active-bg: linear-gradient(135deg, #9D8FFF 0%, #7C6CFF 100%);
+  --smy-neon:       #8A7BFF;
+  --smy-neon-2:     #7666F0;
+  --smy-neon-soft:  #2D2A45;
+  --smy-neon-line:  rgb(138 123 255 / 0.4);
+  --smy-card:       #1F2024;
+  --smy-hero:       #1F2024;
+  --smy-term:       #23252A;
+  --smy-track:      #2A2C32;
+  --smy-rack:       #1F2024;
+  --smy-face:       #8A7BFF;
+  --smy-ink:        #16171A;
+  --smy-ink-2:      #1F2024;
+  color-scheme: dark;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
 }

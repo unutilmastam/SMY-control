@@ -43,7 +43,7 @@ export function SegmentedControl({
       }}
       aria-label={aria['aria-label']}
       className={cn(
-        'inline-flex max-w-full gap-0.5 overflow-x-auto overflow-y-hidden rounded-full bg-surface-2 p-1 ring-1 ring-border/60 ring-inset shadow-[inset_0_1px_3px_rgb(31_80_55/0.08)] [scrollbar-width:none]',
+        'ui-seg inline-flex max-w-full gap-0.5 overflow-x-auto overflow-y-hidden rounded-full bg-surface-2 p-1 ring-1 ring-border/60 ring-inset shadow-[inset_0_1px_3px_rgb(31_80_55/0.08)] [scrollbar-width:none]',
         fullWidth && 'flex w-full',
         className,
       )}

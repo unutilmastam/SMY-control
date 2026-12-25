@@ -59,7 +59,7 @@ export function buttonClass(
 ): string {
   return cn(
     buttonBaseClass,
-    tone ? toneButtonClass(tone) : buttonVariantClass[variant],
+    tone ? toneButtonClass(tone) : cn(`ui-btn-${variant}`, buttonVariantClass[variant]),
     sizeClass[size],
     fullWidth && 'w-full',
   );

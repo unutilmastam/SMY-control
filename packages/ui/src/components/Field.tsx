@@ -47,7 +47,7 @@ export function Field({ label, hint, error, required, className, children }: Fie
 
 export const controlBoxClass =
   // v5: oq maydon, 1px #E3E9F2 chegara, radius 10; fokus — ko'k chegara + yumshoq halqa.
-  'flex w-full items-center gap-2.5 rounded-sm border bg-surface px-3.5 text-1 ' +
+  'ui-field flex w-full items-center gap-2.5 rounded-sm border bg-surface px-3.5 text-1 ' +
   'transition-[border-color,box-shadow] duration-(--dur) ease-out ' +
   'focus-within:border-primary focus-within:shadow-ring';
 

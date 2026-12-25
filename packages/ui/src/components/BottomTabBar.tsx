@@ -66,7 +66,7 @@ export function BottomTabBar({
       ref={nav}
       aria-label={ariaLabel ?? ui.mainMenu}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 flex [html[data-keyboard]_&]:hidden justify-around',
+        'ui-tabbar fixed inset-x-0 bottom-0 z-40 flex [html[data-keyboard]_&]:hidden justify-around',
         'bg-surface px-1.5 pb-[calc(var(--safe-bottom)+var(--tabbar-pad-bottom))]',
         // B34: panel ostidagi oq "etak" — tizim pastda joy qoldirsa ham panel ekran chetiga
         // yopishgan ko'rinadi (iOS 26).
@@ -81,7 +81,7 @@ export function BottomTabBar({
           data-testid="tab-pill"
           style={{ width: pill.w, transform: `translate(${String(pill.x)}px,${String(pill.y)}px)` }}
           className={cn(
-            'pointer-events-none absolute top-0 left-0 h-7.5 rounded-full',
+            'ui-tab-pill pointer-events-none absolute top-0 left-0 h-7.5 rounded-full',
             'transition-[transform,width,opacity] duration-[420ms] ease-[cubic-bezier(.34,1.4,.5,1)] motion-reduce:transition-none',
             accent ? 'bg-grad-primary shadow-primary' : 'bg-primary-soft',
             !pill.on && 'opacity-0',

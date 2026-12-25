@@ -10,11 +10,12 @@ import {
   PageHeader,
   Sheet,
   ThemeToggle,
+  DesignToggle,
   UserAvatar,
   toast,
 } from '@smy/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { ChevronRight, ChevronsUpDown, Pencil } from 'lucide-react';
+import { ChevronRight, ChevronsUpDown, Pencil, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/context';
@@ -157,6 +158,20 @@ export function SettingsPage() {
                   light: t('settings.themeLight'),
                   dark: t('settings.themeDark'),
                   system: t('settings.themeSystem'),
+                }}
+              />
+            }
+          />
+          <ListRow
+            icon={<Sparkles />}
+            iconTone="violet"
+            title={t('settings.design')}
+            trailing={
+              <DesignToggle
+                labels={{
+                  group: t('settings.design'),
+                  classic: t('settings.designClassic'),
+                  soft: t('settings.designSoft'),
                 }}
               />
             }

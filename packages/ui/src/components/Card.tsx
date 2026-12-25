@@ -29,7 +29,7 @@ export function Card({
       className={cn(
         appear && 'motion-safe:animate-rise',
         // v5: oq sirt, 1px chegara, radius 17, juda yengil soya.
-        'rounded-lg border border-border bg-surface',
+        'ui-card rounded-lg border border-border bg-surface',
         shadowClass[elevation],
         padClass[padding],
         interactive &&

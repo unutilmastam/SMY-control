@@ -5,6 +5,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, LayoutDashboard, PlugZap, Truck, Warehouse } from 'lucide-react';
 import type { ReactNode } from 'react';
+import '../smy.css';
 
 const ICONS: Record<ManagedApp, ReactNode> = {
   admin: <LayoutDashboard aria-hidden />,

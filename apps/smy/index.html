@@ -23,6 +23,13 @@
         });
       })();
     </script>
+    <script>
+      // S4: tanlangan dizayn birinchi chizishdan oldin (sakrash bo'lmasin).
+      try {
+        if (localStorage.getItem('smy-design') === 'soft')
+          document.documentElement.dataset.design = 'soft';
+      } catch (e) {}
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

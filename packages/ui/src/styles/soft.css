@@ -1,0 +1,113 @@
+/*
+ * S4: "Yumshoq" dizayn (neumorfizm) — faqat `<html data-design="soft">` da ishlaydi.
+ * Ranglar design/tokens.css dagi S4 blokidan; bu yerda faqat sirt shakli: bo'rtib chiqqan
+ * (raised) va ichiga botgan (inset) soyalar. Komponentlardagi `ui-*` klasslari — ilgaklar.
+ */
+:root[data-design='soft'] {
+  /* Kartalar va ro'yxatlar — bo'rtib chiqqan, chegara yo'q. */
+  & .ui-card,
+  & .ui-list,
+  & .smy-card {
+    border-color: transparent;
+    box-shadow: var(--neu-raised);
+  }
+
+  /* Kiritish maydonlari — ichiga botgan. */
+  & .ui-field {
+    border-color: transparent;
+    background: var(--bg);
+    box-shadow: var(--neu-inset);
+  }
+  & .ui-field:focus-within {
+    box-shadow:
+      var(--neu-inset),
+      0 0 0 2px var(--primary);
+  }
+
+  /* Asosiy tugma — binafsha gradient va nur; ikkinchi darajali — bo'rtib chiqqan. */
+  & .ui-btn-primary {
+    background-image: var(--grad-primary);
+  }
+  & .ui-btn-secondary {
+    border-color: transparent;
+    background: var(--bg);
+    box-shadow: var(--neu-raised-sm);
+  }
+  & .ui-btn-secondary:active:not(:disabled),
+  & .ui-btn-soft:active:not(:disabled) {
+    box-shadow: var(--neu-inset);
+  }
+  & .ui-btn-soft {
+    background: var(--bg);
+    box-shadow: var(--neu-raised-sm);
+  }
+
+  /* O'chirgich: ariq ichiga botgan, yoqilganda tugmacha binafsha nur sochadi. */
+  & .ui-switch {
+    background: var(--bg);
+    box-shadow: var(--neu-inset);
+  }
+  & .ui-switch .ui-switch-k {
+    background: var(--bg);
+    box-shadow: var(--neu-raised-sm);
+    --tw-ring-shadow: 0 0 #0000;
+  }
+  & .ui-switch[aria-checked='true'] .ui-switch-k {
+    background-image: var(--grad-primary);
+    box-shadow: 0 0 10px var(--neu-glow);
+  }
+
+  /* Segment tanlovi: ariq ichiga botgan, tanlangan bo'lak bo'rtib chiqadi. */
+  & .ui-seg {
+    background: var(--bg);
+    box-shadow: var(--neu-inset);
+    --tw-ring-shadow: 0 0 #0000;
+  }
+  & .ui-seg [data-state='on'] {
+    background: var(--bg);
+    box-shadow: var(--neu-raised-sm);
+  }
+
+  /* Pastki menyu: yumaloq, bo'rtib chiqqan panel; faol bo'lim — ichiga botgan kapsula. */
+  & .ui-tabbar {
+    border-color: transparent;
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    box-shadow:
+      0 -6px 16px var(--neu-lo),
+      0 -2px 0 var(--neu-hi);
+  }
+  & .ui-tab-pill {
+    background: var(--bg);
+    box-shadow: var(--neu-inset);
+  }
+
+  /* Sozlamalar ikonka plitkalari: rangli 3D o'rniga yumshoq bo'rtiq, rangli belgi. */
+  & [data-tile] {
+    background-image: none !important;
+    background-color: var(--bg);
+    box-shadow: var(--neu-raised-sm) !important;
+    color: var(--primary) !important;
+  }
+  & [data-tile] > span:first-child {
+    display: none;
+  }
+  & [data-tile] > span:last-child {
+    filter: none !important;
+  }
+  & [data-tile='green'],
+  & [data-tile='teal'] {
+    color: var(--success) !important;
+  }
+  & [data-tile='amber'] {
+    color: var(--warning) !important;
+  }
+  & [data-tile='red'],
+  & [data-tile='pink'] {
+    color: var(--danger) !important;
+  }
+  & [data-tile='blue'],
+  & [data-tile='sky'] {
+    color: var(--info) !important;
+  }
+}
