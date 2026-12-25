@@ -292,21 +292,27 @@ describe('SMY Control', () => {
     start();
     expect(await screen.findByRole('heading', { name: 'PIN-kodni kiriting' })).toBeTruthy();
     for (const d of '1111') await user.click(screen.getByRole('button', { name: d }));
-    expect(await screen.findByText("Noto'g'ri PIN-kod. 4 ta urinish qoldi")).toBeTruthy();
-    await waitFor(() => {
-      expect(screen.getByRole('status').querySelectorAll('[data-on="true"]')).toHaveLength(0);
-    });
+    // PBKDF2 (120k) CI'da sekin — kutish vaqtlari keng.
+    expect(
+      await screen.findByText("Noto'g'ri PIN-kod. 4 ta urinish qoldi", {}, { timeout: 10_000 }),
+    ).toBeTruthy();
+    await waitFor(
+      () => {
+        expect(document.querySelectorAll('.u-dot[data-on="true"]')).toHaveLength(0);
+      },
+      { timeout: 10_000 },
+    );
     for (const d of '2580') await user.click(screen.getByRole('button', { name: d }));
     await waitFor(
       () => {
         expect(screen.queryByRole('heading', { name: 'PIN-kodni kiriting' })).toBeNull();
       },
-      { timeout: 6000 },
+      { timeout: 15_000 },
     );
     expect(screen.getByText('Barcha tizimlar ishlayapti')).toBeTruthy();
     expect(hasPin()).toBe(true);
     clearPin();
-  });
+  }, 40_000);
 
   it('B99: bosh sahifa — holat, hosting resurslari (disk, RAM), ilovalar; ilova tafsiloti', async () => {
     const user = userEvent.setup();
