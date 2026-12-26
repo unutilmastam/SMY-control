@@ -141,6 +141,7 @@ describe.skipIf(!url)('SMY: kirish, loyihalar va connect/sync (MySQL)', () => {
       headers: auth(),
     });
     expect(get.statusCode).toBe(200);
+    expect(get.json<{ diler: { softClassic: boolean } }>().diler.softClassic).toBe(true);
     expect(get.json<{ admin: { soft: boolean } }>().admin.soft).toBe(true);
     const bad = await app.inject({
       method: 'PUT',
@@ -160,7 +161,7 @@ describe.skipIf(!url)('SMY: kirish, loyihalar va connect/sync (MySQL)', () => {
       headers: auth(),
       payload: {
         admin: { classic: true, soft: false },
-        diler: { classic: true, soft: true },
+        diler: { classic: true, soft: true, softClassic: true },
         ombor: { classic: false, soft: true },
         kuryer: { classic: true, soft: true },
       },
@@ -168,8 +169,10 @@ describe.skipIf(!url)('SMY: kirish, loyihalar va connect/sync (MySQL)', () => {
     expect(put.statusCode).toBe(200);
     const res = await sync({ appVersion: '0.0.0+abc1234' });
     const body = syncResponseSchema.parse(res.json());
-    expect(body.config.designs.admin).toEqual({ classic: true, soft: false });
-    expect(body.config.designs.ombor).toEqual({ classic: false, soft: true });
+    expect(body.config.designs.admin).toEqual({ classic: true, soft: false, softClassic: false });
+    expect(body.config.designs.ombor).toEqual({ classic: false, soft: true, softClassic: false });
+    // S7: Agent — uchinchi dizayn standart yoqilgan.
+    expect(body.config.designs.diler.softClassic).toBe(true);
   });
 
   it('sync: imzolangan litsenziya va sozlamalar qaytadi, hisobot saqlanadi', async () => {
