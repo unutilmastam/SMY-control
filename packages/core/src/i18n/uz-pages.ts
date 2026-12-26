@@ -324,6 +324,11 @@ export const uzPages = {
       current: 'Tanlangan',
       choose: 'Tanlash',
       pick: 'Loyiha',
+      pickTitle: 'Qaysi loyiha sozlamalari?',
+      settingsFor: '{{name}} sozlamalari',
+      onlyThis: "Bu yerdagi o'zgarishlar faqat shu loyihaga ta'sir qiladi.",
+      basicNote:
+        "Bu loyihada dizayn, hudud, tozalash va menyu tugmasi sozlamalari yo'q — ular faqat BARFF uchun.",
       online: 'Onlayn',
       offline: "Bog'lanmagan",
       never: "Hali bog'lanmagan",

@@ -37,6 +37,9 @@ import {
 import { CleanupCard } from './CleanupCard';
 import { DesignsCard } from './DesignsCard';
 import { RegionCard } from './RegionCard';
+import { projectFeatures } from '../projects/features';
+import { ProjectPicker } from '../projects/ProjectPicker';
+import { useCurrentProject } from '../project';
 
 function SettingsForm({ sub }: { sub: VendorSubscription }) {
   const { t } = useTranslation();
@@ -347,11 +350,14 @@ export function ControlPage() {
   const { t } = useTranslation();
   const session = useSession();
   const sub = useQuery(vendorSubscriptionQuery(session));
+  const slug = useCurrentProject();
+  const f = projectFeatures(slug);
 
   return (
     <>
       <PageHeader title={t('nav.control')} />
       <PageBody className="flex max-w-3xl flex-col gap-6">
+        <ProjectPicker />
         {sub.isPending ? (
           <SkeletonGroup className="flex flex-col gap-4">
             <SkeletonCard className="h-72" />
@@ -365,13 +371,18 @@ export function ControlPage() {
           />
         ) : (
           <>
-            <SettingsForm key={sub.data.updatedAt} sub={sub.data} />
-            <RegionCard />
-            <CleanupCard />
-            <NavToggle sub={sub.data} />
-            <DesignsCard />
-            <AboutBlock />
-            <DangerZone sub={sub.data} />
+            <div key={slug ?? '-'} className="flex flex-col gap-6">
+              <SettingsForm key={sub.data.updatedAt} sub={sub.data} />
+              {f.region ? <RegionCard /> : null}
+              {f.cleanup ? <CleanupCard /> : null}
+              {f.nav ? <NavToggle sub={sub.data} /> : null}
+              {f.designs ? <DesignsCard /> : null}
+              <AboutBlock />
+              <DangerZone sub={sub.data} />
+              {f.designs ? null : (
+                <p className="px-1 text-sm text-3">{t('smy.projects.basicNote')}</p>
+              )}
+            </div>
           </>
         )}
       </PageBody>
