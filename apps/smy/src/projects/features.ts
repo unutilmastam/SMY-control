@@ -8,13 +8,29 @@ export interface ProjectFeatures {
   cleanup: boolean;
   nav: boolean;
   designs: boolean;
+  /** Admin ilovasidagi SINO tugmasini yoqish/o'chirish (Unutilmas Ta'm). */
+  sino: boolean;
 }
 
-const FULL: ProjectFeatures = { region: true, cleanup: true, nav: true, designs: true };
-const BASIC: ProjectFeatures = { region: false, cleanup: false, nav: false, designs: false };
+const FULL: ProjectFeatures = {
+  region: true,
+  cleanup: true,
+  nav: true,
+  designs: true,
+  sino: false,
+};
+const BASIC: ProjectFeatures = {
+  region: false,
+  cleanup: false,
+  nav: false,
+  designs: false,
+  sino: false,
+};
+const UT: ProjectFeatures = { ...BASIC, sino: true };
 
 const FULL_SLUGS = new Set(['barff']);
 
 export function projectFeatures(slug: string | null | undefined): ProjectFeatures {
-  return slug && FULL_SLUGS.has(slug) ? FULL : BASIC;
+  if (slug && FULL_SLUGS.has(slug)) return FULL;
+  return slug === 'unutilmastam' ? UT : BASIC;
 }

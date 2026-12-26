@@ -573,6 +573,27 @@ export const uzPages = {
     navTitle: 'Admin ilovasida «Obuna» tugmasi',
     navText:
       "O'chirsangiz — tugma admin ilovasi menyusidan olib tashlanadi. Obuna, muddatlar va ogohlantirishlar avvalgidek ishlayveradi.",
+    agentApp: {
+      title: 'Agent ilovasi',
+      text: "O'chirsangiz — agent ilovasi to'xtaydi: agentlar ilovani ochganda va admin «Agentlar» bo'limiga kirganda «Ilova to'xtatildi» oynasi chiqadi. Oynada quyidagi sabab va aloqa ma'lumotlaringiz ko'rinadi. Ma'lumotlar o'chmaydi.",
+      on: 'Agent ilovasi ishlaydi',
+      running: 'Hozir: ishlayapti',
+      stopped: "Hozir: to'xtatilgan",
+      note: 'Sabab (ixtiyoriy)',
+      noteHint: "Bo'sh qolsa — standart matn chiqadi",
+      phone: 'Telefon raqamingiz',
+      phoneBad: "Telefon raqami noto'g'ri",
+      telegram: 'Telegram',
+      telegramBad: 'Telegram nomi: 5–32 ta lotin harf, raqam yoki _',
+      save: 'Saqlash',
+    },
+    sino: {
+      title: 'Admin ilovasida «SINO» tugmasi',
+      text: "O'chirsangiz — SINO tugmasi admin ilovasi tepasidan olib tashlanadi, uning o'rnida «Agent» tugmasi turadi. 5 daqiqa ichida kuchga kiradi.",
+      show: "Admin ilovasida ko'rsatish",
+      shown: "SINO tugmasi ko'rsatiladi",
+      hidden: 'SINO tugmasi yashirildi',
+    },
     navShow: "Admin ilovasida ko'rsatish",
     navShown: "Tugma admin ilovasida ko'rsatildi",
     designs: {

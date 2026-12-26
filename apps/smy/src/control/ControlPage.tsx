@@ -35,6 +35,7 @@ import {
   vendorSubscriptionQuery,
 } from '../api';
 import { CleanupCard } from './CleanupCard';
+import { SinoCard } from './SinoCard';
 import { DesignsCard } from './DesignsCard';
 import { RegionCard } from './RegionCard';
 import { projectFeatures } from '../projects/features';
@@ -376,6 +377,7 @@ export function ControlPage() {
               {f.region ? <RegionCard /> : null}
               {f.cleanup ? <CleanupCard /> : null}
               {f.nav ? <NavToggle sub={sub.data} /> : null}
+              {f.sino ? <SinoCard /> : null}
               {f.designs ? <DesignsCard /> : null}
               <AboutBlock />
               <DangerZone sub={sub.data} />

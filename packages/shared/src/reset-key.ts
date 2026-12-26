@@ -9,11 +9,38 @@ import { z } from 'zod';
 export const setupControlsSchema = z.object({
   mockPurge: z.boolean(),
   fullReset: z.boolean(),
+  /** Admin ilovasi tepasidagi SINO (ovozli yordamchi) tugmasi — Unutilmas Ta'm. Eski yozuvlarda yo'q — yoqiq. */
+  sino: z.boolean().default(true),
+  /** Unutilmas Ta'm: agent ilovasi ishlaydimi (false — to'xtatilgan oyna chiqadi). */
+  agent: z.boolean().default(true),
+  /** To'xtatish sababi (oynada ko'rinadi); null — standart matn. */
+  agentNote: z.string().trim().max(300).nullable().default(null),
+  /** Oynadagi aloqa: ilova yaratuvchisining telefoni va Telegrami. */
+  contactPhone: z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9 ()-]{7,20}$/, 'Telefon raqami noto‘g‘ri')
+    .nullable()
+    .default(null),
+  contactTelegram: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9_]{5,32}$/, 'Telegram nomi: 5–32 ta lotin harf, raqam yoki _')
+    .nullable()
+    .default(null),
 });
 export type SetupControls = z.infer<typeof setupControlsSchema>;
 
 /** Xavfsiz standart: ikkala menyu yoqiq (avvalgidek), lekin noldan boshlash USB kalitsiz ishlamaydi. */
-export const SETUP_CONTROLS_DEFAULTS: SetupControls = { mockPurge: true, fullReset: true };
+export const SETUP_CONTROLS_DEFAULTS: SetupControls = {
+  mockPurge: true,
+  fullReset: true,
+  sino: true,
+  agent: true,
+  agentNote: null,
+  contactPhone: null,
+  contactTelegram: null,
+};
 
 /** USB fleshkadagi kalit faylining nomi va birinchi qatori. */
 export const RESET_KEY_FILE_NAME = 'BARFF-NOLDAN-KALIT.key';
@@ -58,3 +85,16 @@ export const adminSetupControlsSchema = setupControlsSchema.extend({
   usbKey: z.boolean(),
 });
 export type AdminSetupControls = z.infer<typeof adminSetupControlsSchema>;
+
+/** Javobdagi (vendor) qiymatdan saqlanadigan qismini ajratadi. */
+export function setupControlsOf(v: VendorSetupControls): SetupControls {
+  return {
+    mockPurge: v.mockPurge,
+    fullReset: v.fullReset,
+    sino: v.sino,
+    agent: v.agent,
+    agentNote: v.agentNote,
+    contactPhone: v.contactPhone,
+    contactTelegram: v.contactTelegram,
+  };
+}

@@ -553,7 +553,12 @@ describe('SMY Control', () => {
 
   it('B97: tozalash menyusi o‘chiriladi; USB kalit fayli yaratiladi', async () => {
     const user = userEvent.setup();
-    let current = { mockPurge: true, fullReset: true, keyCreatedAt: null as string | null };
+    let current = {
+      mockPurge: true,
+      fullReset: true,
+      sino: true,
+      keyCreatedAt: null as string | null,
+    };
     const created: string[] = [];
     vi.stubGlobal(
       'URL',
@@ -592,6 +597,11 @@ describe('SMY Control', () => {
     ).toEqual({
       mockPurge: true,
       fullReset: false,
+      sino: true,
+      agent: true,
+      agentNote: null,
+      contactPhone: null,
+      contactTelegram: null,
     });
     await user.click(screen.getByRole('button', { name: 'Kalit faylini yaratish' }));
     expect(await screen.findByText(/Kalit yaratilgan: 19\.12\.2026/)).toBeTruthy();

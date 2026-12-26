@@ -1,5 +1,18 @@
 # PROGRESS — SMY Control
 
+## S8 — Unutilmas Ta'm: SINO tugmasi va agent ilovasini to'xtatish (2026-12-26)
+
+Qilindi:
+
+- `setupControls` ga yangi maydonlar (`packages/shared/src/reset-key.ts`): `sino`, `agent`,
+  `agentNote`, `contactPhone`, `contactTelegram` (standart: hammasi yoqiq, aloqa bo'sh).
+  Saqlash — mavjud `setup_controls` JSON ustuni, migratsiya shart emas.
+- Boshqaruv sahifasida faqat Unutilmas Ta'm loyihasi uchun `SinoCard`: SINO tugmasini
+  ko'rsatish/yashirish, agent ilovasini to'xtatish, izoh, telefon va Telegram.
+- UT server sozlamani `smyConfig.setupControls` dan o'qiydi (sinxron har 5 daqiqada).
+
+Qoldi: yo'q.
+
 ## S3 — O'z boshqaruv tizimi: BARFF izlari yo'q, profil, pochta, push, monitoring, tungi rejim (2026-12-24)
 
 Qilindi:

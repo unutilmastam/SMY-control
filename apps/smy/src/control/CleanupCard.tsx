@@ -1,5 +1,5 @@
 import { formatTashkentDate, useSession } from '@smy/core';
-import type { SetupControls, VendorSetupControls } from '@smy/shared';
+import { setupControlsOf, type SetupControls, type VendorSetupControls } from '@smy/shared';
 import { Button, Card, ConfirmDialog, ErrorState, SkeletonCard, Switch, toast } from '@smy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, Usb } from 'lucide-react';
@@ -49,7 +49,7 @@ function CleanupForm({ data }: { data: VendorSetupControls }) {
     }
   };
 
-  const row = (k: keyof SetupControls) => (
+  const row = (k: 'mockPurge' | 'fullReset') => (
     <label className="flex min-h-11 items-center justify-between gap-3">
       <span className="font-medium text-1">{t(`smy.cleanup.${k}`)}</span>
       <Switch
@@ -57,7 +57,12 @@ function CleanupForm({ data }: { data: VendorSetupControls }) {
         checked={s[k]}
         disabled={save.isPending}
         onCheckedChange={(on) => {
-          save.mutate({ mockPurge: s.mockPurge, fullReset: s.fullReset, [k]: on });
+          save.mutate({
+            ...setupControlsOf(data),
+            mockPurge: s.mockPurge,
+            fullReset: s.fullReset,
+            [k]: on,
+          });
         }}
       />
     </label>
