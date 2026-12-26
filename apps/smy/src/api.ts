@@ -1,6 +1,8 @@
 import type { AuthSession } from '@smy/core';
 import {
   appAboutSchema,
+  designPolicySchema,
+  type DesignPolicy,
   subscriptionPaymentListSchema,
   vendorHealthSchema,
   vendorSubscriptionSchema,
@@ -121,6 +123,14 @@ export function saveAppAbout(
   return session.request(projectPath('/vendor/about'), appAboutSchema, { method: 'PUT', body });
 }
 
+/** S6: loyiha ilovalarida yoqilgan dizaynlar (Klassik / Yumshoq). */
+export function saveDesigns(session: AuthSession, body: DesignPolicy) {
+  return session.request(projectPath('/vendor/designs'), designPolicySchema, {
+    method: 'PUT',
+    body,
+  });
+}
+
 /** B64: admin ilovasidagi "Obuna" tugmasini yashirish/ko'rsatish (obuna o'zgarmaydi). */
 export function setSubscriptionNav(session: AuthSession, hidden: boolean) {
   return session.request(projectPath('/vendor/subscription/nav'), vendorSubscriptionSchema, {
@@ -166,6 +176,13 @@ export function createResetKey(session: AuthSession) {
 }
 
 /** Tanlangan loyihaning "Ilova haqida" matni (loyihaga sync orqali yetadi). */
+export const vendorDesignsQuery = (session: AuthSession) =>
+  queryOptions({
+    queryKey: [...VENDOR_KEY, currentProject(), 'designs'],
+    queryFn: ({ signal }) =>
+      session.request(projectPath('/vendor/designs'), designPolicySchema, { signal }),
+  });
+
 export const vendorAboutQuery = (session: AuthSession) =>
   queryOptions({
     queryKey: [...VENDOR_KEY, currentProject(), 'about'],

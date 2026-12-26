@@ -1,6 +1,7 @@
 import {
   appAboutSchema,
   createProjectSchema,
+  designPolicySchema,
   extendSubscriptionSchema,
   lockSubscriptionSchema,
   projectConnectSchema,
@@ -287,6 +288,30 @@ export const projectRoutes: FastifyPluginCallbackZod<ProjectRoutesOptions> = (ap
       },
     },
     async (req) => svc().saveAbout(req.params.project, req.body, actor(req)),
+  );
+
+  // S6: loyiha ilovalarida yoqilgan dizaynlar (Klassik / Yumshoq).
+  app.get(
+    '/vendor/p/:project/designs',
+    {
+      preHandler: vendor,
+      schema: { tags: ['vendor'], params, response: { 200: designPolicySchema } },
+    },
+    async (req) => svc().designs(await svc().get(req.params.project)),
+  );
+
+  app.put(
+    '/vendor/p/:project/designs',
+    {
+      preHandler: vendor,
+      schema: {
+        tags: ['vendor'],
+        params,
+        body: designPolicySchema,
+        response: { 200: designPolicySchema },
+      },
+    },
+    async (req) => svc().saveDesigns(req.params.project, req.body, actor(req)),
   );
 
   app.get(

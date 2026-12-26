@@ -570,6 +570,16 @@ export const uzPages = {
       "O'chirsangiz — tugma admin ilovasi menyusidan olib tashlanadi. Obuna, muddatlar va ogohlantirishlar avvalgidek ishlayveradi.",
     navShow: "Admin ilovasida ko'rsatish",
     navShown: "Tugma admin ilovasida ko'rsatildi",
+    designs: {
+      title: 'BARFF ilovalari dizayni',
+      text: "Har bir ilovada qaysi dizayn yoqilganini tanlang. Ikkalasi yoqilgan bo'lsa — xodim Sozlamalar → Dizayn bo'limida o'zi tanlaydi. Bittasi yoqilgan bo'lsa — hamma shu dizaynda ishlaydi va tanlov yashiriladi.",
+      classic: 'Klassik',
+      soft: 'Yumshoq',
+      saved: 'Dizayn sozlamasi saqlandi',
+      note: "O'zgarish ilovalarga 5 daqiqa ichida yetadi (ilova ochiq bo'lsa — keyingi tekshiruvda). Kamida bitta dizayn yoqilgan bo'lishi kerak.",
+      app: { admin: 'Admin', diler: 'Agent (Diler)', ombor: 'Ombor', kuryer: 'Kuryer' },
+      state: { both: 'Xodim tanlaydi', classic: 'Faqat Klassik', soft: 'Faqat Yumshoq' },
+    },
     region: {
       title: 'Davlat va domen cheklovi',
       text: "Ilova qaysi davlatda va qaysi manzilda ishlashini shu yerdan boshqarasiz. Cheklov SMY Control'dan tashqari barcha ilovalarga amal qiladi — SMY Control siz qayerda bo'lsangiz ham ishlayveradi.",

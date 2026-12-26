@@ -134,6 +134,44 @@ describe.skipIf(!url)('SMY: kirish, loyihalar va connect/sync (MySQL)', () => {
     expect(res.statusCode).toBe(409);
   });
 
+  it('S6: dizaynlar — standart hammasi yoqilgan; o‘zgarsa sync javobida keladi', async () => {
+    const get = await app.inject({
+      method: 'GET',
+      url: api('/vendor/p/barff/designs'),
+      headers: auth(),
+    });
+    expect(get.statusCode).toBe(200);
+    expect(get.json<{ admin: { soft: boolean } }>().admin.soft).toBe(true);
+    const bad = await app.inject({
+      method: 'PUT',
+      url: api('/vendor/p/barff/designs'),
+      headers: auth(),
+      payload: {
+        admin: { classic: false, soft: false },
+        diler: { classic: true, soft: true },
+        ombor: { classic: true, soft: true },
+        kuryer: { classic: true, soft: true },
+      },
+    });
+    expect(bad.statusCode).toBe(400);
+    const put = await app.inject({
+      method: 'PUT',
+      url: api('/vendor/p/barff/designs'),
+      headers: auth(),
+      payload: {
+        admin: { classic: true, soft: false },
+        diler: { classic: true, soft: true },
+        ombor: { classic: false, soft: true },
+        kuryer: { classic: true, soft: true },
+      },
+    });
+    expect(put.statusCode).toBe(200);
+    const res = await sync({ appVersion: '0.0.0+abc1234' });
+    const body = syncResponseSchema.parse(res.json());
+    expect(body.config.designs.admin).toEqual({ classic: true, soft: false });
+    expect(body.config.designs.ombor).toEqual({ classic: false, soft: true });
+  });
+
   it('sync: imzolangan litsenziya va sozlamalar qaytadi, hisobot saqlanadi', async () => {
     const health = {
       version: '0.0.0+abc1234',

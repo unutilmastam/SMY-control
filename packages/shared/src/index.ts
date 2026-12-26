@@ -44,3 +44,4 @@ export * from './projects';
 export * from './passkey';
 export * from './plate';
 export * from './documents';
+export * from './design-policy';

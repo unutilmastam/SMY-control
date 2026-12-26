@@ -174,6 +174,8 @@ export const projects = mysqlTable(
     region: json('region').$type<unknown>(),
     about: json('about').$type<unknown>(),
     setupControls: json('setup_controls').$type<unknown>(),
+    /** S6: loyiha ilovalarida yoqilgan dizaynlar (`DesignPolicy`); null — hammasi yoqilgan. */
+    designs: json('designs').$type<unknown>(),
     /** USB "noldan boshlash" kaliti izi (SHA-256) — loyiha faylni shu bilan tekshiradi. */
     resetKeyHash: char('reset_key_hash', { length: 64 }),
     resetKeyCreatedAt: utc('reset_key_created_at'),

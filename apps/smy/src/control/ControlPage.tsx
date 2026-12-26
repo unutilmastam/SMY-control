@@ -35,6 +35,7 @@ import {
   vendorSubscriptionQuery,
 } from '../api';
 import { CleanupCard } from './CleanupCard';
+import { DesignsCard } from './DesignsCard';
 import { RegionCard } from './RegionCard';
 
 function SettingsForm({ sub }: { sub: VendorSubscription }) {
@@ -368,6 +369,7 @@ export function ControlPage() {
             <RegionCard />
             <CleanupCard />
             <NavToggle sub={sub.data} />
+            <DesignsCard />
             <AboutBlock />
             <DangerZone sub={sub.data} />
           </>

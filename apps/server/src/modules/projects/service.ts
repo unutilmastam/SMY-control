@@ -4,6 +4,9 @@
  */
 import {
   DEFAULT_GRACE_DAYS,
+  designPolicySchema,
+  parseDesignPolicy,
+  type DesignPolicy,
   EMPTY_APP_ABOUT,
   PROJECT_ONLINE_MS,
   REGION_DEFAULTS,
@@ -414,6 +417,17 @@ export class ProjectService {
     return value;
   }
 
+  /** S6: loyiha ilovalarida yoqilgan dizaynlar (Klassik / Yumshoq). */
+  designs(row: ProjectRow): DesignPolicy {
+    return parseDesignPolicy(row.designs);
+  }
+
+  async saveDesigns(slug: string, body: DesignPolicy, by: Actor): Promise<DesignPolicy> {
+    const value = designPolicySchema.parse(body);
+    await this.mutate(slug, by, 'project.designs', () => ({ designs: value }));
+    return value;
+  }
+
   regionSettings(row: ProjectRow): RegionSettings {
     const p = regionSettingsSchema.safeParse(row.region);
     return p.success ? p.data : REGION_DEFAULTS;
@@ -506,6 +520,7 @@ export class ProjectService {
       setupControls: p.success ? p.data : SETUP_CONTROLS_DEFAULTS,
       resetKeyHash: row.resetKeyHash,
       resetKeyCreatedAt: row.resetKeyCreatedAt?.toISOString() ?? null,
+      designs: this.designs(row),
     };
   }
 

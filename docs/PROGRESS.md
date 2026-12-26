@@ -95,3 +95,14 @@ Ochiq savollar: docs/SAVOLLAR.md.
 **Tekshiruv:** lint, typecheck, test (shared 2608, ui 92, core 88, smy 23, server 48 bazali), build — yashil. Size: 179.99 kB / 180 kB.
 
 **Qoldi / ochiq:** boshlang'ich JS hajmi chegaraga juda yaqin — keyingi ishlarda lazy-yuklashni ko'paytirish kerak.
+
+## S6 — BARFF ilovalari dizaynini SMY'dan boshqarish
+
+**Qilindi**
+- `packages/shared/src/design-policy.ts` (BARFF bilan bir xil): har ilova (admin, diler, ombor, kuryer) uchun Klassik/Yumshoq yoqilganmi; kamida bittasi.
+- Server: `projects.designs` (JSON, migratsiya `0003_s6_designs`), `GET/PUT /vendor/p/:project/designs`, audit `project.designs`, o'zgarsa `configVersion + 1`; `connect/sync` javobida `config.designs`.
+- Ilova: Boshqaruv → "BARFF ilovalari dizayni" kartasi — har ilova uchun ikkita kalit, holat yozuvi (Xodim tanlaydi / Faqat Klassik / Faqat Yumshoq); oxirgi yoqilgan dizaynni o'chirib bo'lmaydi. 3 tilda.
+
+**Tekshiruv:** lint, typecheck, test (shared 2608, ui 92, core 88, smy 23, server 31 + bazali connect 11) — yashil.
+
+**Qoldi:** yo'q.

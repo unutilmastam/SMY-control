@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { appAboutSchema } from './about';
+import { DESIGN_POLICY_DEFAULTS, designPolicySchema } from './design-policy';
 import { regionSettingsSchema, vendorRegionSchema } from './region';
 import { setupControlsSchema } from './reset-key';
 import {
@@ -128,6 +129,8 @@ export const projectConfigSchema = z.object({
   /** USB "noldan boshlash" kaliti izi (SHA-256 hex); null — kalit yaratilmagan. */
   resetKeyHash: z.string().length(64).nullable(),
   resetKeyCreatedAt: z.iso.datetime({ offset: true }).nullable(),
+  /** B113/S6: ilovalarda yoqilgan dizaynlar (eski SMY yubormasa — hammasi yoqilgan). */
+  designs: designPolicySchema.default(DESIGN_POLICY_DEFAULTS),
 });
 export type ProjectConfig = z.infer<typeof projectConfigSchema>;
 
