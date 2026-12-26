@@ -106,3 +106,9 @@ Ochiq savollar: docs/SAVOLLAR.md.
 **Tekshiruv:** lint, typecheck, test (shared 2608, ui 92, core 88, smy 23, server 31 + bazali connect 11) — yashil.
 
 **Qoldi:** yo'q.
+
+## S7 — Agent uchun uchinchi dizayn "Klassik silliq"
+
+**Qilindi:** `design-policy.ts` (BARFF bilan bir xil) — `softClassic` (faqat Agent, standart yoqilgan). Boshqaruv → "BARFF ilovalari dizayni": Agent qatorida uchinchi kalit "Klassik silliq", izoh matni; oxirgi yoqilganini o'chirib bo'lmaydi. 3 tilda.
+
+**Tekshiruv:** lint, typecheck, test — yashil.

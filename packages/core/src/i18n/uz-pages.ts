@@ -575,10 +575,17 @@ export const uzPages = {
       text: "Har bir ilovada qaysi dizayn yoqilganini tanlang. Ikkalasi yoqilgan bo'lsa — xodim Sozlamalar → Dizayn bo'limida o'zi tanlaydi. Bittasi yoqilgan bo'lsa — hamma shu dizaynda ishlaydi va tanlov yashiriladi.",
       classic: 'Klassik',
       soft: 'Yumshoq',
+      softClassic: 'Klassik silliq',
+      hint: "Ikkitasi yoki uchtasi yoqilgan bo'lsa — xodim Sozlamalar → Dizayn bo'limida o'zi tanlaydi. «Klassik silliq» — yumshoq shakl, Agent ilovasining hozirgi ranglari saqlanadi.",
       saved: 'Dizayn sozlamasi saqlandi',
       note: "O'zgarish ilovalarga 5 daqiqa ichida yetadi (ilova ochiq bo'lsa — keyingi tekshiruvda). Kamida bitta dizayn yoqilgan bo'lishi kerak.",
       app: { admin: 'Admin', diler: 'Agent (Diler)', ombor: 'Ombor', kuryer: 'Kuryer' },
-      state: { both: 'Xodim tanlaydi', classic: 'Faqat Klassik', soft: 'Faqat Yumshoq' },
+      state: {
+        both: 'Xodim tanlaydi',
+        classic: 'Faqat Klassik',
+        soft: 'Faqat Yumshoq',
+        softClassic: 'Faqat Klassik silliq',
+      },
     },
     region: {
       title: 'Davlat va domen cheklovi',
