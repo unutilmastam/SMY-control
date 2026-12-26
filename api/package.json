@@ -1,0 +1,10 @@
+{
+  "name": "smy-control-server",
+  "version": "0.0.0+d2aec83",
+  "private": true,
+  "type": "module",
+  "main": "app.cjs",
+  "engines": {
+    "node": ">=20"
+  }
+}
