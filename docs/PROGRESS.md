@@ -135,11 +135,3 @@ Ochiq savollar: docs/SAVOLLAR.md.
 **Qilindi:** `design-policy.ts` (BARFF bilan bir xil) — `softClassic` (faqat Agent, standart yoqilgan). Boshqaruv → "BARFF ilovalari dizayni": Agent qatorida uchinchi kalit "Klassik silliq", izoh matni; oxirgi yoqilganini o'chirib bo'lmaydi. 3 tilda.
 
 **Tekshiruv:** lint, typecheck, test — yashil.
-
-## S10 — Unutilmas Ta'm admin: ikkinchi dizaynni yoqish/o'chirish (2026-12-27)
-
-- `setupControls.adminDesign2` (standart `false` — eski dizayn). Boshqaruv sahifasida faqat Unutilmas Ta'm loyihasi uchun
-  "Admin ilovasi: ikkinchi dizayn" kartochkasi (`AdminDesignCard`), 3 tilda matn.
-- UT tomoni qiymatni `smyConfig.setupControls` dan oladi (`/v2/api/uta.php?r=/festive` → `adminDesign2`),
-  admin sahifasidagi `admin-boot.js` eski (`admin.js`) yoki ikkinchi (`admin-pro.js`) dizaynni yuklaydi.
-- Testlar: `projects/features.test.ts` (faqat UT da, eski yozuvda o'chiq).

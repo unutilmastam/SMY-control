@@ -587,13 +587,6 @@ export const uzPages = {
       telegramBad: 'Telegram nomi: 5–32 ta lotin harf, raqam yoki _',
       save: 'Saqlash',
     },
-    adminDesign: {
-      title: 'Admin ilovasi: ikkinchi dizayn',
-      text: "Yoqsangiz — admin ilovasi yangi dizaynda ochiladi: kunduzgi va tungi rejim, rangli ikonkalar, yangi bosh panel. O'chirsangiz — eski dizayn qaytadi. Barcha bo'lim va ma'lumotlar o'zgarmaydi. Bir necha daqiqada kuchga kiradi.",
-      on: 'Ikkinchi dizaynni yoqish',
-      enabled: 'Ikkinchi dizayn yoqildi',
-      disabled: 'Eski dizayn qaytarildi',
-    },
     newYear: {
       title: 'Yangi yil bezagi',
       text: "Yoqsangiz — barcha ilovalarda qor yog'adi, logo va tepadagi tugmalar ustida qor, sarlavhada rangli chiroqlar paydo bo'ladi, xodimlarga «Yangi yil muborak!» tabrigi chiqadi. Bayramdan keyin shu yerdan o'chiring. 5 daqiqa ichida kuchga kiradi.",
