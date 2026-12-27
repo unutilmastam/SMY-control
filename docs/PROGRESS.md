@@ -135,3 +135,9 @@ Ochiq savollar: docs/SAVOLLAR.md.
 **Qilindi:** `design-policy.ts` (BARFF bilan bir xil) — `softClassic` (faqat Agent, standart yoqilgan). Boshqaruv → "BARFF ilovalari dizayni": Agent qatorida uchinchi kalit "Klassik silliq", izoh matni; oxirgi yoqilganini o'chirib bo'lmaydi. 3 tilda.
 
 **Tekshiruv:** lint, typecheck, test — yashil.
+
+## S12 — Unutilmas Ta'm: "Silliq" ikkinchi dizayn kalitlari
+
+**Qilindi:** `setupControls` ga `softAdmin`, `softClient` (standart o'chiq). Boshqaruv → "Silliq dizayn (ikkinchi dizayn)" kartochkasi: admin va mijoz ilovasi uchun alohida kalit (faqat Unutilmas Ta'm). 3 tilda. UT tomoni `/festive` orqali o'qiydi.
+
+**Tekshiruv:** lint, typecheck, test — yashil.

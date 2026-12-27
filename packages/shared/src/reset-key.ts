@@ -15,6 +15,10 @@ export const setupControlsSchema = z.object({
   agent: z.boolean().default(true),
   /** Yangi yil bezagi (qor, gulchambar) loyihaning barcha ilovalarida. Eski yozuvlarda yo'q — o'chiq. */
   newYear: z.boolean().default(false),
+  /** Unutilmas Ta'm: "Silliq" ikkinchi dizayn — admin ilovasida. Eski yozuvlarda yo'q — o'chiq (hozirgi dizayn). */
+  softAdmin: z.boolean().default(false),
+  /** Unutilmas Ta'm: "Silliq" ikkinchi dizayn — mijoz ilovasida. Eski yozuvlarda yo'q — o'chiq. */
+  softClient: z.boolean().default(false),
   /** To'xtatish sababi (oynada ko'rinadi); null — standart matn. */
   agentNote: z.string().trim().max(300).nullable().default(null),
   /** Oynadagi aloqa: ilova yaratuvchisining telefoni va Telegrami. */
@@ -40,6 +44,8 @@ export const SETUP_CONTROLS_DEFAULTS: SetupControls = {
   sino: true,
   agent: true,
   newYear: false,
+  softAdmin: false,
+  softClient: false,
   agentNote: null,
   contactPhone: null,
   contactTelegram: null,
@@ -97,6 +103,8 @@ export function setupControlsOf(v: VendorSetupControls): SetupControls {
     sino: v.sino,
     agent: v.agent,
     newYear: v.newYear,
+    softAdmin: v.softAdmin,
+    softClient: v.softClient,
     agentNote: v.agentNote,
     contactPhone: v.contactPhone,
     contactTelegram: v.contactTelegram,

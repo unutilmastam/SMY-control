@@ -587,6 +587,14 @@ export const uzPages = {
       telegramBad: 'Telegram nomi: 5–32 ta lotin harf, raqam yoki _',
       save: 'Saqlash',
     },
+    softDesign: {
+      title: 'Silliq dizayn (ikkinchi dizayn)',
+      text: "Yoqilgan ilova BARFF Agent'dagidek silliq ko'rinishda ochiladi: yumshoq soyali kartalar, yangi pastki menyu harakati. Bo'limlar, tugmalar va ma'lumotlar o'zgarmaydi. O'chirsangiz — hozirgi dizayn qaytadi. Bir necha daqiqada kuchga kiradi.",
+      admin: 'Admin ilovasi',
+      client: 'Mijoz ilovasi',
+      enabled: 'Silliq dizayn yoqildi',
+      disabled: 'Hozirgi dizayn qaytarildi',
+    },
     newYear: {
       title: 'Yangi yil bezagi',
       text: "Yoqsangiz — barcha ilovalarda qor yog'adi, logo va tepadagi tugmalar ustida qor, sarlavhada rangli chiroqlar paydo bo'ladi, xodimlarga «Yangi yil muborak!» tabrigi chiqadi. Bayramdan keyin shu yerdan o'chiring. 5 daqiqa ichida kuchga kiradi.",
