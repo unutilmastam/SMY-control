@@ -10,6 +10,8 @@ export interface ProjectFeatures {
   designs: boolean;
   /** Admin ilovasidagi SINO tugmasini yoqish/o'chirish (Unutilmas Ta'm). */
   sino: boolean;
+  /** Admin ilovasining ikkinchi dizaynini yoqish/o'chirish (Unutilmas Ta'm). */
+  adminDesign: boolean;
 }
 
 const FULL: ProjectFeatures = {
@@ -18,6 +20,7 @@ const FULL: ProjectFeatures = {
   nav: true,
   designs: true,
   sino: false,
+  adminDesign: false,
 };
 const BASIC: ProjectFeatures = {
   region: false,
@@ -25,8 +28,9 @@ const BASIC: ProjectFeatures = {
   nav: false,
   designs: false,
   sino: false,
+  adminDesign: false,
 };
-const UT: ProjectFeatures = { ...BASIC, sino: true };
+const UT: ProjectFeatures = { ...BASIC, sino: true, adminDesign: true };
 
 const FULL_SLUGS = new Set(['barff']);
 

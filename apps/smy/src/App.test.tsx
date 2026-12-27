@@ -600,6 +600,7 @@ describe('SMY Control', () => {
       sino: true,
       agent: true,
       newYear: false,
+      adminDesign2: false,
       agentNote: null,
       contactPhone: null,
       contactTelegram: null,
