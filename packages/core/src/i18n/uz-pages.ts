@@ -587,6 +587,13 @@ export const uzPages = {
       telegramBad: 'Telegram nomi: 5–32 ta lotin harf, raqam yoki _',
       save: 'Saqlash',
     },
+    newYear: {
+      title: 'Yangi yil bezagi',
+      text: "Yoqsangiz — barcha ilovalarda qor yog'adi, logo va tepadagi tugmalar ustida qor, sarlavhada rangli chiroqlar paydo bo'ladi, xodimlarga «Yangi yil muborak!» tabrigi chiqadi. Bayramdan keyin shu yerdan o'chiring. 5 daqiqa ichida kuchga kiradi.",
+      on: 'Bezakni yoqish',
+      enabled: 'Yangi yil bezagi yoqildi',
+      disabled: 'Yangi yil bezagi o‘chirildi',
+    },
     sino: {
       title: 'Admin ilovasida «SINO» tugmasi',
       text: "O'chirsangiz — SINO tugmasi admin ilovasi tepasidan olib tashlanadi, uning o'rnida «Agent» tugmasi turadi. 5 daqiqa ichida kuchga kiradi.",

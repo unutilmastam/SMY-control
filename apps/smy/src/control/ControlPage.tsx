@@ -36,6 +36,7 @@ import {
 } from '../api';
 import { CleanupCard } from './CleanupCard';
 import { SinoCard } from './SinoCard';
+import { NewYearCard } from './NewYearCard';
 import { DesignsCard } from './DesignsCard';
 import { RegionCard } from './RegionCard';
 import { projectFeatures } from '../projects/features';
@@ -378,6 +379,7 @@ export function ControlPage() {
               {f.cleanup ? <CleanupCard /> : null}
               {f.nav ? <NavToggle sub={sub.data} /> : null}
               {f.sino ? <SinoCard /> : null}
+              <NewYearCard />
               {f.designs ? <DesignsCard /> : null}
               <AboutBlock />
               <DangerZone sub={sub.data} />

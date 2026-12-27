@@ -1,5 +1,15 @@
 # PROGRESS — SMY Control
 
+
+## S9 — Yangi yil bezagi tugmasi
+
+**Qilindi**
+- `setupControls.newYear` (standart — o'chiq) — loyihaga sinxronlashda yuboriladi.
+- Boshqaruv sahifasida har loyiha uchun "Yangi yil bezagi" kartasi (BARFF ham, Unutilmas Ta'm ham): qor yog'ishi, logo va tepadagi tugmalar ustida qor, sarlavhada gulchambar, tabrik.
+- Matnlar uz / ўз / ru; test (App.test).
+
+**Tekshiruv:** lint, typecheck, test, build, size (179.49 kB) — yashil.
+
 ## S8 — Unutilmas Ta'm: SINO tugmasi va agent ilovasini to'xtatish (2026-12-26)
 
 Qilindi:

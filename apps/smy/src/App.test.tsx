@@ -599,6 +599,7 @@ describe('SMY Control', () => {
       fullReset: false,
       sino: true,
       agent: true,
+      newYear: false,
       agentNote: null,
       contactPhone: null,
       contactTelegram: null,
@@ -606,5 +607,31 @@ describe('SMY Control', () => {
     await user.click(screen.getByRole('button', { name: 'Kalit faylini yaratish' }));
     expect(await screen.findByText(/Kalit yaratilgan: 19\.12\.2026/)).toBeTruthy();
     expect(created).toHaveLength(1);
+  });
+
+  it('Yangi yil bezagi: tugma setup-controls ga newYear yozadi', async () => {
+    const user = userEvent.setup();
+    let current = { mockPurge: true, fullReset: true, keyCreatedAt: null as string | null };
+    const { calls } = mockApi(
+      vendorRoutes({
+        'GET /vendor/p/barff/setup-controls': () => json(current),
+        'PUT /vendor/p/barff/setup-controls': (init) => {
+          current = { ...current, ...(JSON.parse(init?.body as string) as object) };
+          return json(current);
+        },
+      }),
+    );
+    start('/control');
+    expect(await screen.findByText('Yangi yil bezagi')).toBeTruthy();
+    const sw = screen.getByRole('switch', { name: 'Bezakni yoqish' });
+    expect(sw.getAttribute('aria-checked')).toBe('false');
+    await user.click(sw);
+    await waitFor(() => {
+      expect(sw.getAttribute('aria-checked')).toBe('true');
+    });
+    const put = calls.find(
+      (c) => c.method === 'PUT' && c.path === '/vendor/p/barff/setup-controls',
+    );
+    expect((put?.body as { newYear: boolean }).newYear).toBe(true);
   });
 });
