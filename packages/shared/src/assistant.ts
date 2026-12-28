@@ -43,8 +43,16 @@ export const assistantSettingsUpdateSchema = z.object({
   /** Bo'sh qoldirilsa — eskisi saqlanadi. */
   apiKey: z
     .string()
-    .trim()
-    .regex(/^[A-Za-z0-9_-]{20,200}$/, 'Kalit noto‘g‘ri ko‘rinishda')
+    // nusxa olishda qo'shilib qolgan bo'shliq, yangi qator va ko'rinmas belgilar olib tashlanadi
+    .transform((v) => v.replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, ''))
+    .pipe(
+      z
+        .string()
+        .regex(
+          /^[\x21-\x7E]{20,300}$/,
+          'Kalit noto‘g‘ri ko‘rinishda — qaytadan nusxa olib qo‘ying',
+        ),
+    )
     .optional(),
   model: z
     .string()

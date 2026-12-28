@@ -129,7 +129,11 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
       method: 'PUT',
       url: api('/assistant'),
       headers: auth(),
-      payload: { apiKey: FAKE_KEY, model: 'gemini-flash-latest', dailyLimit: 10 },
+      payload: {
+        apiKey: ` ${FAKE_KEY.slice(0, 10)}\u200B${FAKE_KEY.slice(10)}\n`,
+        model: 'gemini-flash-latest',
+        dailyLimit: 10,
+      },
     });
     expect(res.statusCode).toBe(200);
     expect(res.body).not.toContain(FAKE_KEY);

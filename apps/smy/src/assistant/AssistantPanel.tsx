@@ -1,4 +1,4 @@
-import { errorMessage, useAuth } from '@smy/core';
+import { ApiRequestError, errorMessage, useAuth } from '@smy/core';
 import { ASSISTANT_DEFAULT_MODEL, type AssistantSettings } from '@smy/shared/assistant';
 import { Button, ConfirmDialog, Input, PasswordInput, toast } from '@smy/ui';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -7,6 +7,9 @@ import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ASSISTANT_KEY, clearAssistant, saveAssistant } from './api';
 import { AssistantTester } from './AssistantTester';
+
+/** Nusxa olishda qo'shilgan bo'shliq va ko'rinmas belgilarsiz. */
+const cleanKey = (v: string) => v.replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g, '');
 
 /**
  * S13: SMY Control → Sozlamalar → Ovozli yordamchi. Bepul Google Gemini kaliti shu yerga
@@ -26,7 +29,7 @@ export function AssistantPanel({ data }: { data: AssistantSettings }) {
   const save = useMutation({
     mutationFn: () =>
       saveAssistant(session, {
-        ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}),
+        ...(cleanKey(apiKey) ? { apiKey: cleanKey(apiKey) } : {}),
         model: model.trim() || ASSISTANT_DEFAULT_MODEL,
         dailyLimit: Number(limit),
       }),
@@ -36,7 +39,12 @@ export function AssistantPanel({ data }: { data: AssistantSettings }) {
       toast.success(t('smy.assistant.saved'));
     },
     onError: (e) => {
-      setError(errorMessage(t, e));
+      // tekshiruv xatosi — qaysi maydon va nima noto'g'ri ekanini ko'rsatamiz
+      const issue =
+        e instanceof ApiRequestError
+          ? (e.details as { issues?: { message?: string }[] } | undefined)?.issues?.[0]?.message
+          : undefined;
+      setError(issue ?? errorMessage(t, e));
     },
   });
   const clear = useMutation({
@@ -55,7 +63,7 @@ export function AssistantPanel({ data }: { data: AssistantSettings }) {
       setError(t('smy.assistant.limitRange'));
       return;
     }
-    if (!data.configured && !apiKey.trim()) {
+    if (!data.configured && !cleanKey(apiKey)) {
       setError(t('smy.assistant.needKey'));
       return;
     }
