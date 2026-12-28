@@ -1,6 +1,8 @@
 import {
   ASSISTANT_MAX_BODY_BYTES,
   assistantReplySchema,
+  assistantSpeakSchema,
+  assistantSpeechSchema,
   assistantSettingsSchema,
   assistantSettingsUpdateSchema,
   assistantTestSchema,
@@ -88,6 +90,21 @@ export const assistantRoutes: FastifyPluginCallbackZod<AssistantRoutesOptions> =
         about: DEMO_ABOUT,
         context: DEMO_CONTEXT,
       }),
+  );
+
+  app.post(
+    '/assistant/speak',
+    {
+      preHandler: admin,
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: {
+        tags: ['assistant'],
+        summary: 'Javobni ovozga aylantirish (sinov uchun)',
+        body: assistantSpeakSchema,
+        response: { 200: assistantSpeechSchema },
+      },
+    },
+    (req) => svc().speak(req.body.text, req.body.lang),
   );
 
   done();

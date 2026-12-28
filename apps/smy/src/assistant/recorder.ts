@@ -24,7 +24,20 @@ export function canRecord(): boolean {
   );
 }
 
-export async function startRecording(onAutoStop: () => void): Promise<Recording> {
+/** Gap tugagach shuncha jimlik bo'lsa — yozish o'zi to'xtaydi. */
+const SILENCE_MS = 1100;
+/** Shuncha vaqt ichida gap boshlanmasa — yozish bekor qilinadi. */
+const NO_SPEECH_MS = 7000;
+const SPEECH_LEVEL = 0.14;
+const QUIET_LEVEL = 0.06;
+
+/**
+ * `onAutoStop('done')` — gapirib bo'lindi (jimlik); `'silent'` — umuman gapirilmadi;
+ * `'max'` — eng uzun vaqt tugadi.
+ */
+export async function startRecording(
+  onAutoStop: (why: 'done' | 'silent' | 'max') => void,
+): Promise<Recording> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
@@ -46,10 +59,42 @@ export async function startRecording(onAutoStop: () => void): Promise<Recording>
   });
   rec.start(250);
   const started = performance.now();
-  const timer = window.setTimeout(onAutoStop, ASSISTANT_MAX_SECONDS * 1000);
+  const timer = window.setTimeout(() => {
+    onAutoStop('max');
+  }, ASSISTANT_MAX_SECONDS * 1000);
+
+  const peak = () => {
+    analyser.getByteTimeDomainData(buf);
+    let p = 0;
+    for (const v of buf) p = Math.max(p, Math.abs(v - 128));
+    return Math.min(1, p / 64);
+  };
+  // jimlikni sezish: gap boshlangach 1,1 s jim — tugadi
+  let spoke = false;
+  let quietSince = 0;
+  let fired = false;
+  const vad = window.setInterval(() => {
+    if (fired) return;
+    const lvl = peak();
+    const t = performance.now();
+    if (lvl > SPEECH_LEVEL) {
+      spoke = true;
+      quietSince = 0;
+    } else if (spoke && lvl < QUIET_LEVEL) {
+      quietSince ||= t;
+      if (t - quietSince > SILENCE_MS) {
+        fired = true;
+        onAutoStop('done');
+      }
+    } else if (!spoke && t - started > NO_SPEECH_MS) {
+      fired = true;
+      onAutoStop('silent');
+    }
+  }, 60);
 
   const release = () => {
     window.clearTimeout(timer);
+    window.clearInterval(vad);
     stream.getTracks().forEach((tr) => {
       tr.stop();
     });
@@ -57,12 +102,7 @@ export async function startRecording(onAutoStop: () => void): Promise<Recording>
   };
 
   return {
-    level: () => {
-      analyser.getByteTimeDomainData(buf);
-      let peak = 0;
-      for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
-      return Math.min(1, peak / 64);
-    },
+    level: peak,
     cancel: () => {
       if (rec.state !== 'inactive') rec.stop();
       release();
@@ -126,4 +166,54 @@ function toBase64(bytes: Uint8Array): string {
     bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   return btoa(bin);
+}
+
+/* ---------------------------------------------------------------- ovozli javobni o'qish */
+
+let out: AudioContext | null = null;
+let playing: AudioBufferSourceNode | null = null;
+
+/** Bosish paytida chaqiriladi — iPhone ovozni faqat foydalanuvchi bosgandan keyin ruxsat beradi. */
+export function unlockAudio(): void {
+  try {
+    out ??= new AudioContext();
+    if (out.state === 'suspended') void out.resume();
+  } catch {
+    /* ovoz yo'q — jim ishlaydi */
+  }
+}
+
+export function stopSpeaking(): void {
+  try {
+    playing?.stop();
+  } catch {
+    /* */
+  }
+  playing = null;
+}
+
+/** 16-bit PCM (base64) ni o'qiydi; tugagach resolve. */
+export function playPcm(b64: string, rate: number): Promise<void> {
+  stopSpeaking();
+  const ctx = out;
+  if (!ctx) return Promise.resolve();
+  const bin = atob(b64);
+  const n = Math.floor(bin.length / 2);
+  const buf = ctx.createBuffer(1, Math.max(1, n), rate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    const v = bin.charCodeAt(i * 2) | (bin.charCodeAt(i * 2 + 1) << 8);
+    ch[i] = (v >= 0x8000 ? v - 0x10000 : v) / 0x8000;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(ctx.destination);
+  playing = src;
+  return new Promise((resolve) => {
+    src.onended = () => {
+      if (playing === src) playing = null;
+      resolve();
+    };
+    src.start();
+  });
 }

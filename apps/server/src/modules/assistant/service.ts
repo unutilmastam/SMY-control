@@ -7,6 +7,7 @@ import {
   type AssistantCall,
   type AssistantParam,
   type AssistantReply,
+  type AssistantSpeech,
   type AssistantSettings,
   type AssistantSettingsUpdate,
   type AssistantTool,
@@ -25,16 +26,20 @@ import type { SecretBox } from '../../lib/secret-box';
  */
 export const ASSISTANT_SETTINGS_KEY = 'assistant.gemini';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const REQUEST_TIMEOUT_MS = 20_000;
+const REQUEST_TIMEOUT_MS = 15_000;
 /** Barcha urinishlar birga — telefon kutib qolmasin. */
-const TOTAL_TIMEOUT_MS = 40_000;
+const TOTAL_TIMEOUT_MS = 30_000;
 /** Tanlangan model band bo'lsa — navbatdagi bepul modellar (yo'q bo'lsa 404 — o'tkazib yuboriladi). */
 export const FALLBACK_MODELS = [
-  'gemini-flash-latest',
   'gemini-flash-lite-latest',
-  'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-2.5-flash',
 ];
+/** S13 birinchi versiyasining standart modeli — sekin; saqlangan bo'lsa yangi standartga almashtiriladi. */
+const OLD_DEFAULT_MODEL = 'gemini-flash-latest';
+/** Ovozli javob (TTS) modellari. */
+export const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts'];
 
 const storedSchema = z.object({
   keyEnc: z.string(),
@@ -66,11 +71,12 @@ function systemPrompt(about: string | undefined, lang: string, context: string |
     "Foydalanuvchi o'zbek (lotin yoki kirill), rus yoki aralash tilda, shevada, xato va chala gapirishi mumkin;",
     "ovoz matnga noto'g'ri o'girilgan bo'lishi ham mumkin. Uning NIMA DEMOQCHI ekanini tushun va mos funksiyani chaqir.",
     "Ism, magazin, mahsulot nomlarini KONTEKST ro'yxatidagi eng yaqin (o'xshash talaffuzli) nomga moslashtir va funksiyaga ro'yxatdagi aniq nomni ber.",
-    "Bir nechta nom bir xil mos kelsa yoki muhim ma'lumot (masalan miqdor) yetishmasa — funksiya CHAQIRMA, qisqa aniqlashtiruvchi savol ber.",
+    "Ism KONTEKSTda bir nechta odamga mos kelsa (masalan ikkita Alisher) yoki muhim ma'lumot (masalan miqdor) yetishmasa — funksiya CHAQIRMA, qaysi biri ekanini qisqa so'ra (variantlarni ayt).",
     "Ro'yxatda yo'q narsani o'ylab topma. Hech bir funksiya mos kelmasa — buni qisqa ayt.",
     'Raqamlarni (ming, million, "yarim", "bir yarim") butun songa aylantir.',
     `Javobni ${LANG_NAME[lang] ?? "o'zbek"} tilida, 1–2 qisqa gapda yoz.`,
-    "Javob matnining BIRINCHI qatori doim: 'ESHITDIM: <foydalanuvchi gapining to'g'rilangan matni>'. Keyingi qatorda — javob.",
+    "Javob matnining BIRINCHI qatori doim: 'ESHITDIM: <foydalanuvchi gapining to'g'rilangan matni>'. Keyingi qatorda — juda qisqa javob (u ovoz bilan o'qiladi).",
+    'Funksiya chaqirganda ham shu ikki qatorli matnni albatta yoz (masalan: "Nur market qarzini ochyapman").',
     context ? `\nKONTEKST:\n${context}` : '',
   ].join('\n');
 }
@@ -157,7 +163,7 @@ export class AssistantService {
       configured: Boolean(key),
       canStore: this.box !== null,
       keyTail: key ? `…${key.slice(-4)}` : null,
-      model: st?.model ?? ASSISTANT_DEFAULT_MODEL,
+      model: modelsFor(st?.model ?? ASSISTANT_DEFAULT_MODEL)[0] ?? ASSISTANT_DEFAULT_MODEL,
       dailyLimit: st?.dailyLimit ?? ASSISTANT_DEFAULT_DAILY_LIMIT,
       usage: [...this.todayUsage()].map(([slug, count]) => ({ slug, count })),
     };
@@ -231,46 +237,13 @@ export class AssistantService {
       generationConfig: { temperature: 0.2 },
     };
 
-    // Band (503) yoki model chegarasi (429) — boshqa bepul modelga o'tamiz; avval tanlangan model.
-    const models = [st.model, ...FALLBACK_MODELS.filter((m) => m !== st.model)];
-    const started = Date.now();
-    let json: unknown = null;
-    let lastStatus = 0;
-    for (let i = 0; i < models.length; i++) {
-      const left = TOTAL_TIMEOUT_MS - (Date.now() - started);
-      if (left < 3_000) break;
-      const model = models[i] ?? st.model;
-      let res: Awaited<ReturnType<AssistantFetch>>;
-      try {
-        res = await this.http(
-          `${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`,
-          {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify(body),
-            signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left)),
-          },
-        );
-      } catch {
-        lastStatus = 504;
-        continue;
-      }
-      json = await res.json().catch(() => null);
-      lastStatus = res.status;
-      if (res.status === 200) break;
-      // kalit xatosi — boshqa model ham yordam bermaydi
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        throw geminiError(res.status, json);
-      }
-      // 404 (model yo'q), 429, 5xx — keyingisi; birinchi modelda 503 bo'lsa qisqa kutamiz
-      if (res.status === 503 && i === 0) await new Promise((r) => setTimeout(r, 700));
-    }
-    if (lastStatus !== 200) {
-      if (lastStatus === 504 || lastStatus === 0) {
-        throw AppError.serviceUnavailable('Gemini javob bermadi — keyinroq urinib ko‘ring');
-      }
-      throw geminiError(lastStatus, json);
-    }
+    const json = await this.post(key, modelsFor(st.model), (thinking) => ({
+      ...body,
+      // tez javob: "o'ylash" o'chiq (model qo'llamasa — o'sha model o'ylashsiz qayta so'raladi)
+      generationConfig: thinking
+        ? body.generationConfig
+        : { ...body.generationConfig, thinkingConfig: { thinkingBudget: 0 } },
+    }));
 
     const parsed = geminiReplySchema.safeParse(json);
     const parts = parsed.success ? (parsed.data.candidates[0]?.content?.parts ?? []) : [];
@@ -286,7 +259,120 @@ export class AssistantService {
     const { heard, reply } = splitHeard(text);
     return { heard: heard || (req.text ?? ''), reply, calls };
   }
+
+  /**
+   * Javob matnini ovozga aylantiradi (Gemini TTS, 24 kHz PCM). Ilova uni darhol o'qib beradi.
+   * Kunlik chegaraga kirmaydi (alohida, qisqa so'rov), lekin kalit va loyiha tekshiriladi.
+   */
+  async speak(text: string, lang: string): Promise<AssistantSpeech> {
+    const st = await this.load();
+    const key = st && this.box ? this.box.open(st.keyEnc) : null;
+    if (!st || !key) {
+      throw new AppError(503, 'SERVICE_UNAVAILABLE', 'Ovozli yordamchi hali sozlanmagan', {
+        reason: 'ASSISTANT_NOT_CONFIGURED',
+      });
+    }
+    const how =
+      lang === 'ru'
+        ? 'Скажи дружелюбно и быстро, по-русски'
+        : "O'zbek tilida, do'stona va tez, tabiiy ohangda ayt";
+    const json = await this.post(key, TTS_MODELS, () => ({
+      contents: [{ role: 'user', parts: [{ text: `${how}: ${text}` }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } },
+      },
+    }));
+    const p = ttsReplySchema.safeParse(json);
+    const data = p.success
+      ? p.data.candidates[0]?.content?.parts.find((x) => x.inlineData)?.inlineData
+      : undefined;
+    if (!data) throw AppError.serviceUnavailable('Ovoz yaratilmadi');
+    const rate = /rate=(\d+)/.exec(data.mimeType)?.[1];
+    return { rate: rate ? Number(rate) : 24_000, data: data.data };
+  }
+
+  /**
+   * Gemini'ga so'rov: band (503), chegara (429) yoki model yo'q (404) bo'lsa — keyingi modelga o'tadi.
+   * 400 (kalitdan boshqa sabab) — o'sha model "o'ylash" sozlamasisiz bir marta qayta so'raladi.
+   */
+  private async post(
+    key: string,
+    models: readonly string[],
+    build: (thinking: boolean) => Record<string, unknown>,
+  ): Promise<unknown> {
+    const started = Date.now();
+    let json: unknown = null;
+    let lastStatus = 0;
+    for (let i = 0; i < models.length; i++) {
+      const model = models[i] ?? '';
+      for (const thinking of [false, true]) {
+        const left = TOTAL_TIMEOUT_MS - (Date.now() - started);
+        if (left < 3_000) break;
+        let res: Awaited<ReturnType<AssistantFetch>>;
+        try {
+          res = await this.http(
+            `${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`,
+            {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+              body: JSON.stringify(build(thinking)),
+              signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left)),
+            },
+          );
+        } catch {
+          lastStatus = 504;
+          break;
+        }
+        json = await res.json().catch(() => null);
+        lastStatus = res.status;
+        if (res.status === 200) return json;
+        if (res.status === 401 || res.status === 403) throw geminiError(res.status, json);
+        if (res.status === 400) {
+          if (isKeyError(json)) throw geminiError(res.status, json);
+          continue; // o'ylash sozlamasisiz qayta
+        }
+        break; // 404, 429, 5xx — keyingi model
+      }
+      if (lastStatus === 503 && i === 0) await new Promise((r) => setTimeout(r, 400));
+    }
+    if (lastStatus === 504 || lastStatus === 0) {
+      throw AppError.serviceUnavailable('Gemini javob bermadi — keyinroq urinib ko‘ring');
+    }
+    throw geminiError(lastStatus, json);
+  }
 }
+
+/** Tanlangan model birinchi, keyin zaxiralar. Eski standart (sekin, "o'ylaydigan") — yangisiga. */
+function modelsFor(chosen: string): string[] {
+  const first = chosen === OLD_DEFAULT_MODEL ? ASSISTANT_DEFAULT_MODEL : chosen;
+  return [first, ...FALLBACK_MODELS.filter((m) => m !== first)];
+}
+
+function isKeyError(json: unknown): boolean {
+  const e = z.object({ error: z.object({ message: z.string() }) }).safeParse(json);
+  return e.success && /api key/i.test(e.data.error.message);
+}
+
+const ttsReplySchema = z.object({
+  candidates: z
+    .array(
+      z.object({
+        content: z
+          .object({
+            parts: z
+              .array(
+                z.object({
+                  inlineData: z.object({ mimeType: z.string(), data: z.string() }).optional(),
+                }),
+              )
+              .default([]),
+          })
+          .optional(),
+      }),
+    )
+    .default([]),
+});
 
 function geminiError(status: number, json: unknown): AppError {
   const e = z.object({ error: z.object({ message: z.string() }) }).safeParse(json);

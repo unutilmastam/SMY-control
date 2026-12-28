@@ -175,7 +175,9 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
       calls: [{ name: 'shop_debt', args: { shop: 'Nur market' } }],
     });
     const last = calls.at(-1);
-    expect(last?.url).toContain('/models/gemini-flash-latest:generateContent');
+    // eski standart (sekin) model saqlangan bo'lsa ham — tez model ishlatiladi, "o'ylash" o'chiq
+    expect(last?.url).toContain('/models/gemini-flash-lite-latest:generateContent');
+    expect(JSON.stringify(last?.body)).toContain('"thinkingBudget":0');
     expect(last?.headers['x-goog-api-key']).toBe(FAKE_KEY);
     expect(JSON.stringify(last?.body)).toContain('shop_debt');
     expect(JSON.stringify(last?.body)).toContain('"type":"OBJECT"');
@@ -234,9 +236,76 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
     geminiReply = saved;
     expect(res.statusCode).toBe(200);
     const urls = calls.slice(before).map((c) => c.url);
-    expect(urls[0]).toContain('/models/gemini-flash-latest:');
-    expect(urls[1]).toContain('/models/gemini-flash-lite-latest:');
-    expect(urls[2]).toContain('/models/gemini-2.5-flash:');
+    expect(urls[0]).toContain('/models/gemini-flash-lite-latest:');
+    expect(urls[1]).toContain('/models/gemini-2.5-flash-lite:');
+    expect(urls[2]).toContain('/models/gemini-flash-latest:');
+  });
+
+  it('model "o‘ylash" sozlamasini qabul qilmasa (400) — usiz qayta so‘raladi', async () => {
+    const before = calls.length;
+    let n = 0;
+    geminiStatusFn = () => (n++ < 1 ? 400 : 200);
+    const res = await ask({ app: 'diler', text: 'salom' });
+    geminiStatusFn = null;
+    expect(res.statusCode).toBe(200);
+    const sent = calls.slice(before);
+    expect(sent).toHaveLength(2);
+    expect(sent[0]?.url).toBe(sent[1]?.url);
+    expect(JSON.stringify(sent[0]?.body)).toContain('thinkingBudget');
+    expect(JSON.stringify(sent[1]?.body)).not.toContain('thinkingBudget');
+  });
+
+  it('ovozli javob: loyiha (imzo bilan) va sinov — PCM qaytadi', async () => {
+    const saved = geminiReply;
+    geminiReply = {
+      candidates: [
+        {
+          content: {
+            parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: 'AAAA' } }],
+          },
+        },
+      ],
+    };
+    const raw = JSON.stringify({ app: 'diler', text: 'Nur market qarzi bir million' });
+    const time = String(Date.now());
+    const res = await app.inject({
+      method: 'POST',
+      url: api('/connect/assistant/speak'),
+      headers: {
+        'content-type': 'application/json',
+        [CONNECT_HEADERS.project]: 'barff',
+        [CONNECT_HEADERS.time]: time,
+        [CONNECT_HEADERS.signature]: connectSignature(connectKey, time, raw),
+      },
+      payload: raw,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ rate: 24000, data: 'AAAA' });
+    expect(calls.at(-1)?.url).toContain('-tts:generateContent');
+    const off = await app.inject({
+      method: 'POST',
+      url: api('/connect/assistant/speak'),
+      headers: {
+        'content-type': 'application/json',
+        [CONNECT_HEADERS.project]: 'barff',
+        [CONNECT_HEADERS.time]: String(Date.now() + 1),
+        [CONNECT_HEADERS.signature]: connectSignature(
+          connectKey,
+          String(Date.now() + 1),
+          JSON.stringify({ app: 'admin', text: 'x' }),
+        ),
+      },
+      payload: JSON.stringify({ app: 'admin', text: 'x' }),
+    });
+    expect(off.statusCode).toBe(403);
+    const t = await app.inject({
+      method: 'POST',
+      url: api('/assistant/speak'),
+      headers: auth(),
+      payload: { text: 'Salom' },
+    });
+    expect(t.statusCode).toBe(200);
+    geminiReply = saved;
   });
 
   it('Gemini xatolari tushunarli; kunlik chegara — 429', async () => {

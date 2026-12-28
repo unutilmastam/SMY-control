@@ -17,7 +17,8 @@ export const ASSISTANT_MAX_AUDIO_B64 = 1_100_000;
 export const ASSISTANT_MAX_BODY_BYTES = 1_600_000;
 /** Bitta yozuvning eng uzun davomiyligi (soniya) — ilovalar shundan keyin yozishni to'xtatadi. */
 export const ASSISTANT_MAX_SECONDS = 20;
-export const ASSISTANT_DEFAULT_MODEL = 'gemini-flash-latest';
+/** Tez model (o'ylamaydi) — ovozli yordamchi uchun eng mosi. */
+export const ASSISTANT_DEFAULT_MODEL = 'gemini-flash-lite-latest';
 export const ASSISTANT_DEFAULT_DAILY_LIMIT = 300;
 /** Ilova nomi (`admin`, `diler`, `client` ...). */
 export const ASSISTANT_APP_RE = /^[a-z][a-z0-9-]{1,23}$/;
@@ -186,3 +187,22 @@ export function splitHeard(text: string): { heard: string; reply: string } {
     .trim();
   return { heard: heard.replace(/^["«“]|["»”]$/g, ''), reply };
 }
+
+/* ---------------------------------------------------------------- ovozli javob (TTS) */
+
+export const ASSISTANT_SPEAK_PATH = '/connect/assistant/speak';
+
+export const assistantSpeakSchema = z.object({
+  /** Loyihadan: qaysi ilova (SMY'ning o'z sinovida — yo'q). */
+  app: z.string().regex(ASSISTANT_APP_RE).optional(),
+  lang: z.enum(['uz', 'uz-Cyrl', 'ru']).default('uz'),
+  text: z.string().trim().min(1).max(500),
+});
+export type AssistantSpeak = z.input<typeof assistantSpeakSchema>;
+
+/** 16-bit PCM (little-endian, mono), base64; `rate` — Hz. */
+export const assistantSpeechSchema = z.object({
+  rate: z.number().int(),
+  data: z.string(),
+});
+export type AssistantSpeech = z.infer<typeof assistantSpeechSchema>;

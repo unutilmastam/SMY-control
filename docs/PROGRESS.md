@@ -154,3 +154,10 @@ Ochiq savollar: docs/SAVOLLAR.md.
 **Qoldi:** BARFF va Unutilmas Ta'm ilovalaridagi mikrofon tugmasi va funksiyalar (egasi qaysi ilovaga ruxsat berishini hal qiladi).
 
 **Tekshiruv:** lint, typecheck, test (shared 2610, smy 28, server 56 — MySQL bilan), build, size — yashil. Haqiqiy Gemini kaliti bilan sinalmagan (kalit egasida).
+
+### S13b — tez javob, ovozli javob, suhbat rejimi
+
+- Standart model `gemini-flash-lite-latest`, "o'ylash" o'chiq (`thinkingBudget: 0`; qo'llamasa — usiz qayta); band/chegara/yo'q modelda zaxira modellar. Eski standart saqlangan bo'lsa — yangisi ishlatiladi.
+- Ovozli javob: `POST /assistant/speak` (sinov) va `POST /connect/assistant/speak` (loyiha, imzo + ilova ruxsati) — Gemini TTS, 24 kHz PCM.
+- Sinov oynasi: gapirib bo'lgach jimlikdan o'zi to'xtaydi, javobni ovoz bilan aytadi va yana tinglaydi; amal natijasi (MOCK) ko'rinadi va aytiladi; ovozni o'chirish tugmasi.
+- Tekshiruv: lint, typecheck, test (server 59), build, size — yashil. Haqiqiy Gemini (va TTS o'zbek talaffuzi) — egasining telefonida tekshiriladi.

@@ -2,6 +2,8 @@ import type { AuthSession } from '@smy/core';
 import {
   assistantReplySchema,
   assistantSettingsSchema,
+  assistantSpeechSchema,
+  type AssistantSpeak,
   type AssistantSettingsUpdate,
   type AssistantTest,
 } from '@smy/shared/assistant';
@@ -24,3 +26,6 @@ export const clearAssistant = (session: AuthSession) =>
 
 export const testAssistant = (session: AuthSession, body: AssistantTest) =>
   session.request('/assistant/test', assistantReplySchema, { method: 'POST', body });
+
+export const speakAssistant = (session: AuthSession, body: AssistantSpeak) =>
+  session.request('/assistant/speak', assistantSpeechSchema, { method: 'POST', body });
