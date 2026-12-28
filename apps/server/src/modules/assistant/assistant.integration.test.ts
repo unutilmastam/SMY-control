@@ -23,6 +23,7 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
   const calls: { url: string; headers: Record<string, string>; body: Record<string, unknown> }[] =
     [];
   let geminiStatus = 200;
+  let geminiStatusFn: (() => number) | null = null;
   let geminiReply: unknown = {
     candidates: [
       {
@@ -75,7 +76,10 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
           headers: init.headers,
           body: JSON.parse(init.body) as Record<string, unknown>,
         });
-        return Promise.resolve({ status: geminiStatus, json: () => Promise.resolve(geminiReply) });
+        return Promise.resolve({
+          status: geminiStatusFn ? geminiStatusFn() : geminiStatus,
+          json: () => Promise.resolve(geminiReply),
+        });
       },
     });
     const login = await app.inject({
@@ -218,6 +222,21 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
 
     const other = await ask({ app: 'admin', text: 'salom' });
     expect(other.statusCode).toBe(403);
+  });
+
+  it('model band (503) — keyingi bepul modelga o‘tadi', async () => {
+    const before = calls.length;
+    const saved = geminiReply;
+    let n = 0;
+    geminiStatusFn = () => (n++ < 2 ? 503 : 200);
+    const res = await ask({ app: 'diler', text: 'salom' });
+    geminiStatusFn = null;
+    geminiReply = saved;
+    expect(res.statusCode).toBe(200);
+    const urls = calls.slice(before).map((c) => c.url);
+    expect(urls[0]).toContain('/models/gemini-flash-latest:');
+    expect(urls[1]).toContain('/models/gemini-flash-lite-latest:');
+    expect(urls[2]).toContain('/models/gemini-2.5-flash:');
   });
 
   it('Gemini xatolari tushunarli; kunlik chegara — 429', async () => {

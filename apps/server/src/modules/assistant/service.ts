@@ -25,7 +25,16 @@ import type { SecretBox } from '../../lib/secret-box';
  */
 export const ASSISTANT_SETTINGS_KEY = 'assistant.gemini';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const REQUEST_TIMEOUT_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 20_000;
+/** Barcha urinishlar birga — telefon kutib qolmasin. */
+const TOTAL_TIMEOUT_MS = 40_000;
+/** Tanlangan model band bo'lsa — navbatdagi bepul modellar (yo'q bo'lsa 404 — o'tkazib yuboriladi). */
+export const FALLBACK_MODELS = [
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+];
 
 const storedSchema = z.object({
   keyEnc: z.string(),
@@ -222,22 +231,46 @@ export class AssistantService {
       generationConfig: { temperature: 0.2 },
     };
 
-    let res: Awaited<ReturnType<AssistantFetch>>;
-    try {
-      res = await this.http(
-        `${GEMINI_BASE}/models/${encodeURIComponent(st.model)}:generateContent`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify(body),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        },
-      );
-    } catch {
-      throw AppError.serviceUnavailable('Gemini javob bermadi — keyinroq urinib ko‘ring');
+    // Band (503) yoki model chegarasi (429) — boshqa bepul modelga o'tamiz; avval tanlangan model.
+    const models = [st.model, ...FALLBACK_MODELS.filter((m) => m !== st.model)];
+    const started = Date.now();
+    let json: unknown = null;
+    let lastStatus = 0;
+    for (let i = 0; i < models.length; i++) {
+      const left = TOTAL_TIMEOUT_MS - (Date.now() - started);
+      if (left < 3_000) break;
+      const model = models[i] ?? st.model;
+      let res: Awaited<ReturnType<AssistantFetch>>;
+      try {
+        res = await this.http(
+          `${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, left)),
+          },
+        );
+      } catch {
+        lastStatus = 504;
+        continue;
+      }
+      json = await res.json().catch(() => null);
+      lastStatus = res.status;
+      if (res.status === 200) break;
+      // kalit xatosi — boshqa model ham yordam bermaydi
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        throw geminiError(res.status, json);
+      }
+      // 404 (model yo'q), 429, 5xx — keyingisi; birinchi modelda 503 bo'lsa qisqa kutamiz
+      if (res.status === 503 && i === 0) await new Promise((r) => setTimeout(r, 700));
     }
-    const json = await res.json().catch(() => null);
-    if (res.status !== 200) throw geminiError(res.status, json);
+    if (lastStatus !== 200) {
+      if (lastStatus === 504 || lastStatus === 0) {
+        throw AppError.serviceUnavailable('Gemini javob bermadi — keyinroq urinib ko‘ring');
+      }
+      throw geminiError(lastStatus, json);
+    }
 
     const parsed = geminiReplySchema.safeParse(json);
     const parts = parsed.success ? (parsed.data.candidates[0]?.content?.parts ?? []) : [];
@@ -277,6 +310,11 @@ function geminiError(status: number, json: unknown): AppError {
     return new AppError(429, 'RATE_LIMITED', 'Gemini bepul chegarasi tugadi — birozdan keyin', {
       reason: 'ASSISTANT_QUOTA',
     });
+  }
+  if (status >= 500) {
+    return AppError.serviceUnavailable(
+      'Gemini hozir band — bir daqiqadan keyin qayta urinib ko‘ring',
+    );
   }
   return AppError.serviceUnavailable(`Gemini xatosi (${String(status)}): ${msg.slice(0, 160)}`);
 }
