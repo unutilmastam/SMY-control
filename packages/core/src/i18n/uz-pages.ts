@@ -637,7 +637,7 @@ export const uzPages = {
       noUsage: 'Bugun hali so‘rov bo‘lmadi',
       testTitle: 'Sinab ko‘rish',
       testHint:
-        'Namuna magazinlar bilan: Nur market (Alisher Karimov), Oila savdo (Alisher Rahimov), Baraka do\'koni... Masalan ayting: "Alisherni qarzi qancha", "Nur marketga 5 blok kola yoz", "bugungi zakazlar". Hech narsa bajarilmaydi — faqat qanday tushungani ko\'rinadi.',
+        'Namuna magazinlar bilan: Nur market (Alisher Karimov), Oila savdo (Alisher Rahimov), Baraka do\'koni... Masalan ayting: "Alisherni qarzi qancha", "Nur marketga 5 blok kola yoz", "bugungi zakazlar". Javobni ovoz bilan aytadi; natijalar namuna — haqiqiy ilovada amal haqiqatda bajariladi.',
       newChat: 'Yangi suhbat',
       stop: 'To‘xtatish',
       speak: 'Gapirish',
