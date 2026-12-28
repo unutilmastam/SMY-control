@@ -308,6 +308,50 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
     geminiReply = saved;
   });
 
+  it('ko‘p qadam: imzo qaytadi, natija functionResponse bo‘lib yuboriladi', async () => {
+    const saved = geminiReply;
+    geminiReply = {
+      candidates: [
+        {
+          content: {
+            parts: [
+              { text: 'ESHITDIM: Nur market qarzi\nTekshiryapman.' },
+              { functionCall: { name: 'find', args: { q: 'nur' } }, thoughtSignature: 'SIG1' },
+            ],
+          },
+        },
+      ],
+    };
+    const tools = [{ name: 'find', description: 'Do‘kon qidirish' }];
+    const r1 = await ask({ app: 'diler', text: 'nur market qarzi', tools });
+    expect(r1.statusCode).toBe(200);
+    expect(r1.json<{ calls: unknown[] }>().calls).toEqual([
+      { name: 'find', args: { q: 'nur' }, sig: 'SIG1' },
+    ]);
+    const r2 = await ask({
+      app: 'diler',
+      text: 'nur market qarzi',
+      tools,
+      steps: [
+        {
+          calls: [{ name: 'find', args: { q: 'nur' }, sig: 'SIG1' }],
+          results: [{ name: 'find', result: { debt: 1250000 } }],
+        },
+      ],
+    });
+    expect(r2.statusCode).toBe(200);
+    const sent = calls.at(-1)?.body as { contents: { role: string; parts: unknown[] }[] };
+    expect(sent.contents.at(-2)).toEqual({
+      role: 'model',
+      parts: [{ functionCall: { name: 'find', args: { q: 'nur' } }, thoughtSignature: 'SIG1' }],
+    });
+    expect(sent.contents.at(-1)).toEqual({
+      role: 'user',
+      parts: [{ functionResponse: { name: 'find', response: { result: { debt: 1250000 } } } }],
+    });
+    geminiReply = saved;
+  });
+
   it('Gemini xatolari tushunarli; kunlik chegara — 429', async () => {
     geminiStatus = 400;
     geminiReply = { error: { message: 'API key not valid. Please pass a valid API key.' } };
@@ -317,7 +361,7 @@ describe.skipIf(!url)('S13: ovozli yordamchi (MySQL, soxta Gemini)', () => {
     geminiStatus = 200;
     geminiReply = { candidates: [{ content: { parts: [{ text: 'ESHITDIM: salom\nSalom!' }] } }] };
     let last = 0;
-    for (let i = 0; i < 12; i++) last = (await ask({ app: 'diler', text: 'salom' })).statusCode;
+    for (let i = 0; i < 14; i++) last = (await ask({ app: 'diler', text: 'salom' })).statusCode;
     expect(last).toBe(429);
     const st = await app.inject({ method: 'GET', url: api('/assistant'), headers: auth() });
     expect(st.json<{ usage: { slug: string; count: number }[] }>().usage).toContainEqual({

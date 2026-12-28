@@ -86,6 +86,7 @@ export const assistantRoutes: FastifyPluginCallbackZod<AssistantRoutesOptions> =
     (req) =>
       svc().ask('smy-sinov', {
         ...req.body,
+        steps: [],
         tools: DEMO_TOOLS,
         about: DEMO_ABOUT,
         context: DEMO_CONTEXT,

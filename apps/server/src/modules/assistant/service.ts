@@ -77,6 +77,8 @@ function systemPrompt(about: string | undefined, lang: string, context: string |
     `Javobni ${LANG_NAME[lang] ?? "o'zbek"} tilida, 1–2 qisqa gapda yoz.`,
     "Javob matnining BIRINCHI qatori doim: 'ESHITDIM: <foydalanuvchi gapining to'g'rilangan matni>'. Keyingi qatorda — juda qisqa javob (u ovoz bilan o'qiladi).",
     'Funksiya chaqirganda ham shu ikki qatorli matnni albatta yoz (masalan: "Nur market qarzini ochyapman").',
+    "Funksiya natijasi (functionResponse) kelsa — undagi haqiqiy raqamlar bilan javob ber yoki kerak bo'lsa keyingi funksiyani chaqir. Ma'lumotni hech qachon o'ylab topma.",
+    "Natijada xato (error) bo'lsa — sababini qisqa ayt (masalan: huquq yo'q, topilmadi).",
     context ? `\nKONTEKST:\n${context}` : '',
   ].join('\n');
 }
@@ -113,6 +115,7 @@ const geminiReplySchema = z.object({
                       args: z.record(z.string(), z.unknown()).optional(),
                     })
                     .optional(),
+                  thoughtSignature: z.string().optional(),
                 }),
               )
               .default([]),
@@ -219,6 +222,21 @@ export class AssistantService {
       contents: [
         ...req.history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),
         { role: 'user', parts: userParts },
+        ...req.steps.flatMap((st) => [
+          {
+            role: 'model',
+            parts: st.calls.map((c) => ({
+              functionCall: { name: c.name, args: c.args },
+              ...(c.sig ? { thoughtSignature: c.sig } : {}),
+            })),
+          },
+          {
+            role: 'user',
+            parts: st.results.map((r) => ({
+              functionResponse: { name: r.name, response: { result: r.result ?? null } },
+            })),
+          },
+        ]),
       ],
       ...(req.tools.length
         ? {
@@ -252,10 +270,10 @@ export class AssistantService {
       .map((p) => p.text)
       .join('\n');
     const calls: AssistantCall[] = parts
-      .flatMap((p) => (p.functionCall ? [p.functionCall] : []))
+      .flatMap((p) => (p.functionCall ? [{ ...p.functionCall, sig: p.thoughtSignature }] : []))
       .filter((c) => req.tools.some((t) => t.name === c.name))
       .slice(0, 6)
-      .map((c) => ({ name: c.name, args: c.args ?? {} }));
+      .map((c) => ({ name: c.name, args: c.args ?? {}, ...(c.sig ? { sig: c.sig } : {}) }));
     const { heard, reply } = splitHeard(text);
     return { heard: heard || (req.text ?? ''), reply, calls };
   }

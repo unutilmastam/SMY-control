@@ -106,6 +106,24 @@ export const ASSISTANT_AUDIO_MIME = [
   'audio/aac',
 ] as const;
 
+export const assistantCallSchema = z.object({
+  name: z.string(),
+  args: z.record(z.string(), z.unknown()),
+  /** Gemini "fikr imzosi" — keyingi qadamda o'zgarishsiz qaytariladi (shaffof). */
+  sig: z.string().max(20_000).optional(),
+});
+export type AssistantCall = z.infer<typeof assistantCallSchema>;
+
+/**
+ * Ko'p qadamli ish: ilova chaqiruvlarni bajarib, natijasini qaytaradi — yordamchi davom etadi
+ * (masalan: do'konni topdi → qarzini so'radi → javob berdi).
+ */
+export const assistantStepSchema = z.object({
+  calls: z.array(assistantCallSchema).min(1).max(6),
+  results: z.array(z.object({ name: z.string().max(64), result: z.unknown() })).max(6),
+});
+export type AssistantStep = z.infer<typeof assistantStepSchema>;
+
 export const assistantAskSchema = z
   .object({
     /** Qaysi ilovadan (SMY'da shu ilova uchun yoqilgan bo'lishi shart). */
@@ -128,6 +146,8 @@ export const assistantAskSchema = z
     about: z.string().trim().max(600).optional(),
     /** Nomlarni moslash uchun ro'yxatlar: magazinlar, mahsulotlar, xodimlar (qisqa matn). */
     context: z.string().max(8000).optional(),
+    /** Shu gap bo'yicha bajarilgan qadamlar (chaqiruv + natija), tartib bilan. */
+    steps: z.array(assistantStepSchema).max(5).default([]),
     /** Oldingi gaplar (qayta so'raganda — "qaysi Alisher?" → "Karimov"). */
     history: z
       .array(z.object({ role: z.enum(['user', 'model']), text: z.string().max(1500) }))
@@ -136,12 +156,6 @@ export const assistantAskSchema = z
   })
   .refine((v) => Boolean(v.text) || Boolean(v.audio), { error: 'Gap yoki ovoz kerak' });
 export type AssistantAsk = z.input<typeof assistantAskSchema>;
-
-export const assistantCallSchema = z.object({
-  name: z.string(),
-  args: z.record(z.string(), z.unknown()),
-});
-export type AssistantCall = z.infer<typeof assistantCallSchema>;
 
 export const assistantReplySchema = z.object({
   /** Yordamchi eshitgan gap (to'g'rilangan holda). */

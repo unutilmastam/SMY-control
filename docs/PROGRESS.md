@@ -161,3 +161,8 @@ Ochiq savollar: docs/SAVOLLAR.md.
 - Ovozli javob: `POST /assistant/speak` (sinov) va `POST /connect/assistant/speak` (loyiha, imzo + ilova ruxsati) — Gemini TTS, 24 kHz PCM.
 - Sinov oynasi: gapirib bo'lgach jimlikdan o'zi to'xtaydi, javobni ovoz bilan aytadi va yana tinglaydi; amal natijasi (MOCK) ko'rinadi va aytiladi; ovozni o'chirish tugmasi.
 - Tekshiruv: lint, typecheck, test (server 59), build, size — yashil. Haqiqiy Gemini (va TTS o'zbek talaffuzi) — egasining telefonida tekshiriladi.
+
+### S14 — yordamchi ko'p qadamli (loyiha amalni bajarib natijani qaytaradi)
+
+- `/connect/assistant` ga `steps` (chaqiruv + natija): loyiha topilgan ma'lumotni (masalan do'kon qarzi) qaytaradi, yordamchi haqiqiy raqam bilan javob beradi yoki keyingi amalni chaqiradi. Gemini "fikr imzosi" (`sig`) shaffof qaytariladi.
+- Birinchi ulanish: Unutilmas Ta'm admin ilovasi (`app: admin`).
