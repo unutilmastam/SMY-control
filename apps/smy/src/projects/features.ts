@@ -12,7 +12,22 @@ export interface ProjectFeatures {
   sino: boolean;
   /** Admin ilovasining ikkinchi dizaynini yoqish/o'chirish (Unutilmas Ta'm). */
   softDesign: boolean;
+  /** S13: ovozli yordamchi — loyihaning qaysi ilovalariga ruxsat berish mumkin . */
+  assistantApps: readonly AssistantApp[];
 }
+
+export type AssistantAppId = 'admin' | 'diler' | 'ombor' | 'kuryer' | 'client' | 'agent';
+export interface AssistantApp {
+  id: AssistantAppId;
+}
+
+const BARFF_APPS: readonly AssistantApp[] = [
+  { id: 'admin' },
+  { id: 'diler' },
+  { id: 'ombor' },
+  { id: 'kuryer' },
+];
+const UT_APPS: readonly AssistantApp[] = [{ id: 'admin' }, { id: 'client' }, { id: 'agent' }];
 
 const FULL: ProjectFeatures = {
   region: true,
@@ -21,6 +36,7 @@ const FULL: ProjectFeatures = {
   designs: true,
   sino: false,
   softDesign: false,
+  assistantApps: BARFF_APPS,
 };
 const BASIC: ProjectFeatures = {
   region: false,
@@ -29,8 +45,9 @@ const BASIC: ProjectFeatures = {
   designs: false,
   sino: false,
   softDesign: false,
+  assistantApps: [],
 };
-const UT: ProjectFeatures = { ...BASIC, sino: true, softDesign: true };
+const UT: ProjectFeatures = { ...BASIC, sino: true, softDesign: true, assistantApps: UT_APPS };
 
 const FULL_SLUGS = new Set(['barff']);
 

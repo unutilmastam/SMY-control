@@ -7,15 +7,24 @@ import {
   syncRequestSchema,
   syncResponseSchema,
 } from '@smy/shared/connect';
+import {
+  ASSISTANT_MAX_BODY_BYTES,
+  ASSISTANT_PATH,
+  assistantAskSchema,
+  assistantReplySchema,
+} from '@smy/shared/assistant';
+import { setupControlsSchema } from '@smy/shared';
 import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginCallbackZod } from 'fastify-type-provider-zod';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { AppError } from '../../lib/errors';
 import { clientIp } from '../../lib/runtime';
+import type { AssistantService } from '../assistant/service';
 import type { ProjectService } from '../projects/service';
 
 export interface ConnectRoutesOptions {
   projects: ProjectService | null;
+  assistant?: AssistantService | null;
   now?: () => number;
 }
 
@@ -103,6 +112,62 @@ export const connectRoutes: FastifyPluginCallbackZod<ConnectRoutesOptions> = (ap
         });
       }
       return projects.acceptSync(row, nonce, body.data, clientIp(req));
+    },
+  );
+
+  /*
+   * S13: POST /api/v1/connect/assistant — loyiha ilovasidagi ovozli yordamchi. Imzo sync bilan bir xil,
+   * lekin `lastNonce` ga tegmaydi (sync bilan bir vaqtda kelishi mumkin): takror — imzo xotirasi bilan.
+   */
+  const seen = new Map<string, number>();
+  app.post(
+    ASSISTANT_PATH,
+    {
+      bodyLimit: ASSISTANT_MAX_BODY_BYTES,
+      schema: { tags: ['connect'], response: { 200: assistantReplySchema } },
+      config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+    },
+    async (req, reply) => {
+      void reply.header('cache-control', 'no-store');
+      const projects = opts.projects;
+      const assistant = opts.assistant;
+      if (!projects || !assistant) throw AppError.serviceUnavailable();
+      const denied = () => AppError.unauthorized('Ulanish rad etildi');
+
+      const slug = header(req, CONNECT_HEADERS.project);
+      const time = header(req, CONNECT_HEADERS.time);
+      const signature = header(req, CONNECT_HEADERS.signature);
+      if (!slug || !PROJECT_SLUG_RE.test(slug) || !time || !/^\d{13}$/.test(time)) throw denied();
+      if (!signature || !/^[0-9a-f]{64}$/.test(signature)) throw denied();
+      const at = now();
+      if (Math.abs(at - Number(time)) > CONNECT_MAX_SKEW_MS) throw denied();
+      for (const [k, exp] of seen) if (exp < at) seen.delete(k);
+      if (seen.has(signature)) throw denied();
+
+      const row = await projects.get(slug).catch(() => null);
+      const key = row ? projects.connectKeyOf(row) : null;
+      const expected = Buffer.from(connectSignature(key ?? 'x', time, req.rawBody ?? ''), 'hex');
+      const valid = timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+      if (!row || !key || !valid) {
+        req.log.warn({ slug }, 'connect/assistant: rad etildi');
+        throw denied();
+      }
+      seen.set(signature, at + CONNECT_MAX_SKEW_MS * 2);
+
+      const body = assistantAskSchema.safeParse(req.body);
+      if (!body.success) {
+        throw AppError.badRequest('So‘rov formati noto‘g‘ri', {
+          issues: body.error.issues.slice(0, 5).map((i) => `${i.path.join('.')}: ${i.message}`),
+        });
+      }
+      const controls = setupControlsSchema.safeParse(row.setupControls);
+      const apps = controls.success ? controls.data.assistantApps : [];
+      if (!apps.includes(body.data.app)) {
+        throw new AppError(403, 'FORBIDDEN', 'Bu ilovada ovozli yordamchi yoqilmagan', {
+          reason: 'ASSISTANT_OFF',
+        });
+      }
+      return assistant.ask(slug, body.data);
     },
   );
   done();

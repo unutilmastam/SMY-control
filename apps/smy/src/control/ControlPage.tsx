@@ -36,6 +36,7 @@ import {
 } from '../api';
 import { CleanupCard } from './CleanupCard';
 import { SinoCard } from './SinoCard';
+import { AssistantCard } from './AssistantCard';
 import { NewYearCard } from './NewYearCard';
 import { SoftDesignCard } from './SoftDesignCard';
 import { DesignsCard } from './DesignsCard';
@@ -381,6 +382,7 @@ export function ControlPage() {
               {f.nav ? <NavToggle sub={sub.data} /> : null}
               {f.sino ? <SinoCard /> : null}
               {f.softDesign ? <SoftDesignCard /> : null}
+              {f.assistantApps.length ? <AssistantCard apps={f.assistantApps} /> : null}
               <NewYearCard />
               {f.designs ? <DesignsCard /> : null}
               <AboutBlock />

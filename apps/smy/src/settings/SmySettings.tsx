@@ -20,14 +20,21 @@ import {
   Laptop,
   Mail,
   MailCheck,
+  Mic,
   MonitorSmartphone,
   Smartphone,
 } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaceIdSettings } from '../face/FaceIdCards';
 import { MailForm } from './MailForm';
+import { assistantQuery } from '../assistant/api';
 import { mailQuery, revokeAllSessions, sendTestPush, sessionsQuery } from '../monitor/api';
+
+/** S13: kalit oynasi va sinov (mikrofon) — faqat ochilganda yuklanadi. */
+const AssistantPanel = lazy(() =>
+  import('../assistant/AssistantPanel').then((m) => ({ default: m.AssistantPanel })),
+);
 
 function SessionsPanel({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
@@ -119,6 +126,8 @@ export function SmySettings() {
   const navigate = useNavigate();
   const mail = useQuery(mailQuery(session));
   const [mailOpen, setMailOpen] = useState(false);
+  const assistant = useQuery(assistantQuery(session));
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const emailAlerts = user?.prefs.emailAlerts !== false;
 
@@ -164,6 +173,22 @@ export function SmySettings() {
           trailing={<ChevronRight aria-hidden className="size-4.5" />}
           onClick={() => {
             setMailOpen(true);
+          }}
+        />
+        <ListButtonRow
+          icon={<Mic aria-hidden />}
+          iconTone="violet"
+          title={t('smy.assistant.title')}
+          subtitle={
+            assistant.data
+              ? assistant.data.configured
+                ? t('smy.assistant.on')
+                : t('smy.assistant.off')
+              : t('common.loading')
+          }
+          trailing={<ChevronRight aria-hidden className="size-4.5" />}
+          onClick={() => {
+            setAssistantOpen(true);
           }}
         />
         <ListRow
@@ -220,6 +245,15 @@ export function SmySettings() {
               setMailOpen(false);
             }}
           />
+        ) : (
+          <Skeleton className="h-64 w-full" />
+        )}
+      </Sheet>
+      <Sheet open={assistantOpen} onOpenChange={setAssistantOpen} title={t('smy.assistant.title')}>
+        {assistant.data && assistantOpen ? (
+          <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+            <AssistantPanel data={assistant.data} />
+          </Suspense>
         ) : (
           <Skeleton className="h-64 w-full" />
         )}

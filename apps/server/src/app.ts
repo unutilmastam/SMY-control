@@ -23,6 +23,8 @@ import { projectRoutes } from './modules/projects/routes';
 import { ProjectService } from './modules/projects/service';
 import { selfRoutes } from './modules/self/routes';
 import { passwordResetRoutes } from './modules/auth/password-reset';
+import { assistantRoutes } from './modules/assistant/routes';
+import { AssistantService, type AssistantFetch } from './modules/assistant/service';
 import { mailRoutes } from './modules/mail/routes';
 import { MailService, type MailSend } from './modules/mail/service';
 import { ProjectMonitor, type Probe } from './modules/notify/monitor';
@@ -46,6 +48,8 @@ export interface BuildAppOptions {
   now?: () => Date;
   /** Testlar: soxta pochta, push va monitor tekshiruvi. */
   mailSend?: MailSend;
+  /** S13: Gemini so'rovlari (testlarda — soxta). */
+  assistantFetch?: AssistantFetch;
   pushFetch?: PushFetch;
   probe?: Probe;
 }
@@ -109,6 +113,14 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // S3: pochta, push (VAPID kalitlari bazada avtomatik yaratiladi), bildirishnomalar, monitor.
   const mail = database ? new MailService(database.db, box, options.mailSend) : null;
+  const assistant = database
+    ? new AssistantService(
+        database.db,
+        box,
+        options.assistantFetch,
+        options.now ?? (() => new Date()),
+      )
+    : null;
   const vapid = database ? await loadOrCreateVapid(database.db, box) : null;
   const subject = `mailto:noreply@${new URL(env.APP_URL).hostname}`;
   const push = vapid ? new WebPushSender({ ...vapid, subject }, options.pushFetch) : null;
@@ -136,11 +148,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       await api.register(selfRoutes);
       await api.register(passwordResetRoutes, { mail, appUrl: env.APP_URL });
       await api.register(mailRoutes, { mail });
+      await api.register(assistantRoutes, { assistant });
       await api.register(notifyRoutes, { notifier, monitor });
       await api.register(profileRoutes);
       await api.register(projectRoutes, { projects, appUrl: env.APP_URL });
       await api.register(connectRoutes, {
         projects,
+        assistant,
         ...(options.now ? { now: () => (options.now ?? (() => new Date()))().getTime() } : {}),
       });
     },

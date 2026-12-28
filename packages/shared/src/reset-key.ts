@@ -19,6 +19,11 @@ export const setupControlsSchema = z.object({
   softAdmin: z.boolean().default(false),
   /** Unutilmas Ta'm: "Silliq" ikkinchi dizayn — mijoz ilovasida. Eski yozuvlarda yo'q — o'chiq. */
   softClient: z.boolean().default(false),
+  /** S13: ovozli yordamchi qaysi ilovalarda yoqilgan (`admin`, `diler`, `client` ...). Eski yozuvlarda yo'q — hech qayerda. */
+  assistantApps: z
+    .array(z.string().regex(/^[a-z][a-z0-9-]{1,23}$/))
+    .max(12)
+    .default([]),
   /** To'xtatish sababi (oynada ko'rinadi); null — standart matn. */
   agentNote: z.string().trim().max(300).nullable().default(null),
   /** Oynadagi aloqa: ilova yaratuvchisining telefoni va Telegrami. */
@@ -46,6 +51,7 @@ export const SETUP_CONTROLS_DEFAULTS: SetupControls = {
   newYear: false,
   softAdmin: false,
   softClient: false,
+  assistantApps: [],
   agentNote: null,
   contactPhone: null,
   contactTelegram: null,
@@ -105,6 +111,7 @@ export function setupControlsOf(v: VendorSetupControls): SetupControls {
     newYear: v.newYear,
     softAdmin: v.softAdmin,
     softClient: v.softClient,
+    assistantApps: v.assistantApps,
     agentNote: v.agentNote,
     contactPhone: v.contactPhone,
     contactTelegram: v.contactTelegram,

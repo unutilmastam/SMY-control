@@ -141,3 +141,16 @@ Ochiq savollar: docs/SAVOLLAR.md.
 **Qilindi:** `setupControls` ga `softAdmin`, `softClient` (standart o'chiq). Boshqaruv → "Silliq dizayn (ikkinchi dizayn)" kartochkasi: admin va mijoz ilovasi uchun alohida kalit (faqat Unutilmas Ta'm). 3 tilda. UT tomoni `/festive` orqali o'qiydi.
 
 **Tekshiruv:** lint, typecheck, test — yashil.
+
+## S13 — Ovozli yordamchi (Google Gemini, bepul) — SMY markazi
+
+**Qilindi:**
+- Sozlamalar → "Ovozli yordamchi": bepul Gemini kaliti (serverda SecretBox bilan shifrlanadi, faqat oxirgi 4 belgisi ko'rinadi), model, har loyiha uchun kunlik chegara, bugungi so'rovlar soni.
+- "Sinab ko'rish": mikrofon (16 kHz WAV) yoki matn, MOCK magazin/mahsulotlar bilan — yordamchi nima eshitgani, javobi va qaysi amalni qanday qiymatlar bilan bajarishi ko'rinadi (hech narsa bajarilmaydi). Ketma-ket savol-javob (qayta so'rash) ishlaydi.
+- Boshqaruv → "Ovozli yordamchi": loyiha ilovalari bo'yicha alohida kalitlar (BARFF: admin, diler, ombor, kuryer; UT: admin, client, agent) — `setupControls.assistantApps`, sync orqali loyihaga ham boradi.
+- `POST /api/v1/connect/assistant` — loyiha ulash kaliti bilan imzolanadi (HMAC, takror imzo rad etiladi, `lastNonce` ga tegmaydi). Ilova yoqilmagan — 403. Gemini'ga faqat gap/ovoz, funksiyalar va nomlar ro'yxati boradi; javobdagi ro'yxatda yo'q funksiyalar tashlab yuboriladi. Bajarish va ruxsat — loyiha serverida.
+- Umumiy sxema: `@smy/shared/assistant`.
+
+**Qoldi:** BARFF va Unutilmas Ta'm ilovalaridagi mikrofon tugmasi va funksiyalar (egasi qaysi ilovaga ruxsat berishini hal qiladi).
+
+**Tekshiruv:** lint, typecheck, test (shared 2610, smy 28, server 56 — MySQL bilan), build, size — yashil. Haqiqiy Gemini kaliti bilan sinalmagan (kalit egasida).

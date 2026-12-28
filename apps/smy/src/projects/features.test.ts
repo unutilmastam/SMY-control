@@ -17,3 +17,25 @@ describe("silliq dizayn (Unutilmas Ta'm)", () => {
     expect(w.softAdmin).toBe(false);
   });
 });
+
+describe('S13: ovozli yordamchi — har loyiha o‘z ilovalari', () => {
+  it('BARFF: 4 ilova, UT: 3 ilova, boshqalar: yo‘q', () => {
+    expect(projectFeatures('barff').assistantApps.map((a) => a.id)).toEqual([
+      'admin',
+      'diler',
+      'ombor',
+      'kuryer',
+    ]);
+    expect(projectFeatures('unutilmastam').assistantApps.map((a) => a.id)).toEqual([
+      'admin',
+      'client',
+      'agent',
+    ]);
+    expect(projectFeatures('boshqa').assistantApps).toEqual([]);
+  });
+  it("eski yozuvlarda yo'q — hech qayerda yoqilmagan", () => {
+    expect(setupControlsSchema.parse({ mockPurge: true, fullReset: true }).assistantApps).toEqual(
+      [],
+    );
+  });
+});

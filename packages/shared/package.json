@@ -9,7 +9,8 @@
     "./vendor-system": "./src/vendor-system.ts",
     "./agent-cash": "./src/agent-cash.ts",
     "./connect": "./src/connect.ts",
-    "./control": "./src/control.ts"
+    "./control": "./src/control.ts",
+    "./assistant": "./src/assistant.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

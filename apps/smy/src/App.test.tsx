@@ -602,6 +602,7 @@ describe('SMY Control', () => {
       newYear: false,
       softAdmin: false,
       softClient: false,
+      assistantApps: [],
       agentNote: null,
       contactPhone: null,
       contactTelegram: null,
