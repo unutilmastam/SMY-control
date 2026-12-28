@@ -39,7 +39,11 @@ export const FALLBACK_MODELS = [
 /** S13 birinchi versiyasining standart modeli — sekin; saqlangan bo'lsa yangi standartga almashtiriladi. */
 const OLD_DEFAULT_MODEL = 'gemini-flash-latest';
 /** Ovozli javob (TTS) modellari. */
-export const TTS_MODELS = ['gemini-2.5-flash-preview-tts', 'gemini-2.5-flash-tts'];
+export const TTS_MODELS = [
+  'gemini-2.5-flash-preview-tts',
+  'gemini-2.5-flash-tts',
+  'gemini-2.5-pro-preview-tts',
+];
 
 const storedSchema = z.object({
   keyEnc: z.string(),
