@@ -74,6 +74,7 @@ export const uzCore = {
     home: 'Bosh',
     subscription: 'Obuna',
     subscriptionPayments: "To'lovlar",
+    konkurs: 'Konkurs',
     usage: 'Statistika',
     control: 'Boshqaruv',
     catalog: 'Katalog',

@@ -1023,6 +1023,7 @@ export const uzCyrl: Messages = {
     home: 'Бош',
     subscription: 'Обуна',
     subscriptionPayments: 'Тўловлар',
+    konkurs: 'Конкурс',
     usage: 'Статистика',
     control: 'Бошқарув',
     catalog: 'Каталог',

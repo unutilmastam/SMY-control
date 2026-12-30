@@ -13,6 +13,7 @@ import {
   Cpu,
   CreditCard,
   Database,
+  Gift,
   Globe,
   HardDrive,
   Lock,
@@ -638,6 +639,7 @@ const COMMANDS = [
   { to: '/control', icon: <SlidersHorizontal />, label: 'nav.control', tone: 'red' },
   { to: '/control', icon: <Globe />, label: 'smy.ui.region', tone: 'violet' },
   { to: '/control', icon: <Trash2 />, label: 'smy.ui.cleanup', tone: 'red' },
+  { to: '/konkurs', icon: <Gift />, label: 'nav.konkurs', tone: 'orange' },
 ] as const;
 
 /** Tizim holati qatori: onlayn belgisi, oxirgi tekshiruv vaqti, versiya. */

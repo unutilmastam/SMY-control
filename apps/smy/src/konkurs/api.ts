@@ -1,0 +1,235 @@
+import type { AuthSession } from '@smy/core';
+import { queryOptions } from '@tanstack/react-query';
+import { z } from 'zod';
+
+/** K2: Konkurs oynasi — SMY serveri orqali (imzolangan proksi). */
+export const KONKURS_KEY = ['konkurs'] as const;
+const api = (p: string) => `/konkurs/api${p}`;
+
+export const connectionSchema = z.object({ configured: z.boolean(), url: z.string().nullable() });
+
+const counts = z.object({
+  users: z.number(),
+  registered: z.number(),
+  blocked: z.number(),
+  active: z.number(),
+  suspicious: z.number(),
+  cancelled: z.number(),
+  last24h: z.number(),
+  queued: z.number(),
+  failed: z.number(),
+  rejected24h: z.number(),
+});
+export const statusSchema = z.object({
+  serverTime: z.string(),
+  version: z.string(),
+  contest: z.enum(['open', 'before', 'after', 'paused']),
+  title: z.string(),
+  bot: z.object({ connected: z.boolean(), username: z.string().nullable() }),
+  storageChannels: z.number(),
+  counts,
+  days: z.array(z.object({ date: z.string(), count: z.number() })),
+});
+export type KonkursStatus = z.infer<typeof statusSchema>;
+
+export const participantSchema = z.object({
+  id: z.number(),
+  code: z.string(),
+  seq: z.number(),
+  status: z.enum(['active', 'suspicious', 'cancelled']),
+  screenScore: z.number().nullable(),
+  note: z.string().nullable(),
+  createdAt: z.string(),
+  tgId: z.number(),
+  username: z.string().nullable(),
+  name: z.string(),
+  phone: z.string(),
+  botBlocked: z.boolean(),
+  photoId: z.number().nullable(),
+  photoStatus: z.string().nullable(),
+});
+export type Participant = z.infer<typeof participantSchema>;
+const listSchema = z.object({
+  total: z.number(),
+  page: z.number(),
+  size: z.number(),
+  items: z.array(participantSchema),
+});
+
+export const settingsSchema = z.object({
+  contestTitle: z.string(),
+  contestStart: z.string().nullable(),
+  contestEnd: z.string().nullable(),
+  welcomeText: z.string(),
+  rulesText: z.string(),
+  helpText: z.string(),
+  successText: z.string(),
+  closedText: z.string(),
+  bannerFileId: z.string().nullable(),
+  storageChannels: z.array(z.string()),
+  adminChatId: z.string().nullable(),
+  screenMode: z.enum(['reject', 'flag', 'off']),
+  screenRejectAt: z.number(),
+  screenFlagAt: z.number(),
+  paused: z.boolean(),
+  pausedText: z.string(),
+});
+export type KonkursSettings = z.infer<typeof settingsSchema>;
+const settingsResSchema = z.object({
+  settings: settingsSchema,
+  bot: z.object({ connected: z.boolean(), username: z.string().nullable() }).optional(),
+  webhookUrl: z.string().optional(),
+});
+
+const drawSchema = z.object({
+  id: z.number(),
+  actor: z.string().nullable(),
+  title: z.string(),
+  winnersCount: z.number(),
+  poolSize: z.number(),
+  includeSuspicious: z.boolean(),
+  createdAt: z.string(),
+  winners: z.array(
+    z.object({
+      place: z.number(),
+      code: z.string(),
+      name: z.string(),
+      phone: z.string(),
+      username: z.string().nullable(),
+    }),
+  ),
+});
+export type Draw = z.infer<typeof drawSchema>;
+const broadcastSchema = z.object({
+  id: z.number(),
+  actor: z.string().nullable(),
+  audience: z.string(),
+  text: z.string(),
+  status: z.string(),
+  total: z.number(),
+  sent: z.number(),
+  failed: z.number(),
+  createdAt: z.string(),
+  finishedAt: z.string().nullable(),
+});
+export type Broadcast = z.infer<typeof broadcastSchema>;
+const logSchema = z.object({
+  id: z.number(),
+  actor: z.string().nullable(),
+  action: z.string(),
+  target: z.string().nullable(),
+  details: z.string().nullable(),
+  createdAt: z.string(),
+});
+const rejSchema = z.object({
+  id: z.number(),
+  reason: z.string(),
+  score: z.number().nullable(),
+  createdAt: z.string(),
+  name: z.string().nullable(),
+  username: z.string().nullable(),
+  phone: z.string().nullable(),
+});
+const okSchema = z.looseObject({ ok: z.boolean() });
+
+export const connectionQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'connection'],
+    queryFn: ({ signal }) => s.request('/konkurs/connection', connectionSchema, { signal }),
+  });
+export const statusQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'status'],
+    queryFn: ({ signal }) => s.request(api('/status'), statusSchema, { signal }),
+    refetchInterval: 30_000,
+  });
+export const participantsQuery = (s: AuthSession, q: string, status: string, page: number) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'participants', q, status, page],
+    queryFn: ({ signal }) =>
+      s.request(
+        api(
+          `/participants?${new URLSearchParams({ q, status, page: String(page), size: '30' }).toString()}`,
+        ),
+        listSchema,
+        { signal },
+      ),
+  });
+export const settingsQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'settings'],
+    queryFn: ({ signal }) => s.request(api('/settings'), settingsResSchema, { signal }),
+  });
+export const drawsQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'draws'],
+    queryFn: ({ signal }) =>
+      s.request(api('/draws'), z.object({ items: z.array(drawSchema) }), { signal }),
+  });
+export const broadcastsQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'broadcasts'],
+    queryFn: ({ signal }) =>
+      s.request(api('/broadcasts'), z.object({ items: z.array(broadcastSchema) }), { signal }),
+    refetchInterval: 10_000,
+  });
+export const logsQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'logs'],
+    queryFn: ({ signal }) =>
+      s.request(api('/logs'), z.object({ items: z.array(logSchema) }), { signal }),
+  });
+export const rejectionsQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'rejections'],
+    queryFn: ({ signal }) =>
+      s.request(api('/rejections'), z.object({ items: z.array(rejSchema) }), { signal }),
+  });
+
+export const saveConnection = (s: AuthSession, url: string, key: string | null) =>
+  s.request('/konkurs/connection', connectionSchema, { method: 'PUT', body: { url, key } });
+export const newKey = (s: AuthSession) =>
+  s.request('/konkurs/new-key', z.object({ key: z.string() }), { method: 'POST' });
+export const saveSettings = (s: AuthSession, patch: Partial<KonkursSettings>) =>
+  s.request(api('/settings'), settingsResSchema, { method: 'PUT', body: patch });
+export const connectBot = (s: AuthSession, token: string) =>
+  s.request(api('/bot'), z.object({ ok: z.boolean(), username: z.string().nullable() }), {
+    method: 'POST',
+    body: { token },
+  });
+export const disconnectBot = (s: AuthSession) =>
+  s.request(api('/bot'), okSchema, { method: 'DELETE' });
+export const testChannel = (s: AuthSession, chatId: string) =>
+  s.request(
+    api('/bot/test-channel'),
+    z.object({ ok: z.boolean(), id: z.string(), title: z.string() }),
+    { method: 'POST', body: { chatId } },
+  );
+export const setStatus = (
+  s: AuthSession,
+  id: number,
+  status: Participant['status'],
+  note: string,
+  notify: boolean,
+) =>
+  s.request(api(`/participants/${id}/status`), okSchema, {
+    method: 'POST',
+    body: { status, note, notify },
+  });
+export const retryPhoto = (s: AuthSession, id: number) =>
+  s.request(api(`/photos/${id}/retry`), okSchema, { method: 'POST', body: {} });
+export const runDraw = (s: AuthSession, title: string, count: number, includeSuspicious: boolean) =>
+  s.request(
+    api('/draws'),
+    z.object({ id: z.number(), poolSize: z.number(), winners: drawSchema.shape.winners }),
+    { method: 'POST', body: { title, count, includeSuspicious, excludePrevious: true } },
+  );
+export const startBroadcast = (s: AuthSession, audience: string, text: string) =>
+  s.request(api('/broadcasts'), z.object({ id: z.number(), total: z.number() }), {
+    method: 'POST',
+    body: { audience, text },
+  });
+export const stopBroadcast = (s: AuthSession, id: number) =>
+  s.request(api(`/broadcasts/${id}/stop`), okSchema, { method: 'POST', body: {} });
+export const photoUrl = (id: number) => api(`/photos/${id}`);
+export const exportCsv = (s: AuthSession) => s.download(api('/export.csv'));

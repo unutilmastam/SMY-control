@@ -38,6 +38,7 @@ const SubscriptionPage = projectPage(
 );
 const ProjectsPage = lazyPage(() => import('./projects/ProjectsPage'), 'ProjectsPage');
 const UsagePage = projectPage(() => import('./usage/UsagePage'), 'UsagePage');
+const KonkursPage = lazyPage(() => import('./konkurs/entry'), 'KonkursPage');
 const ActivityPage = lazyPage(() => import('./activity/ActivityPage'), 'ActivityPage');
 // B98: o'z kirish oynasi (Face ID) — BARFF ilovalarinikidan farqli.
 const SmyLoginPage = lazyPage(() => import('./login/SmyLoginPage'), 'SmyLoginPage');
@@ -122,5 +123,6 @@ export const definition: AppDefinition = {
   routes: [
     { path: '/apps/$id', component: AppDetailPage, navKey: 'home' },
     { path: '/activity', component: ActivityPage, navKey: 'settings' },
+    { path: '/konkurs', component: KonkursPage, navKey: 'home' },
   ],
 };

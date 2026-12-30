@@ -1,5 +1,21 @@
 # PROGRESS — SMY Control
 
+## S15 — Konkurs oynasi (BARFF Grand Giveaway) (2026-12-30)
+
+**Qilindi**
+
+- Server: `modules/konkurs` — konkurs serveri manzili va ulash kaliti `settings` jadvalida (kalit shifrlangan, qaytarilmaydi).
+  `/konkurs/api/*` — imzolangan proksi (HMAC: vaqt, usul, yo'l, foydalanuvchi, tana izi) konkurs serverining `/smy/v1/*` ga.
+  Faqat ruxsat etilgan yo'llar uzatiladi; konkurs 401 qaytarsa SMY 502 beradi (SMY sessiyasi tushmaydi). Faqat VENDOR.
+- UI: `/konkurs` sahifasi (bosh sahifadagi "Konkurs" tugmasi): Umumiy (ko'rsatkichlar, 14 kunlik grafik, to'xtatish/davom),
+  Ishtirokchilar (qidiruv, holat, rasm, tasdiqlash/shubhali/bekor, CSV), G'oliblar (tasodifiy aniqlash, tarix),
+  E'lon (botda xabar), Sozlamalar (bot tokeni, saqlash kanali, sanalar, ekran tekshiruvi, bot matnlari, ulanish), Jurnal.
+- Ikki bosqichli lazy yuklash — boshlang'ich JS 179.92 kB.
+
+**Tekshiruv:** lint, typecheck, test (konkurs integratsiya testi 5 ta), build, size — yashil. Lokal: SMY ↔ konkurs serveri haqiqiy imzo bilan sinaldi.
+
+**Ochiq:** konkurs serveri hostingga qo'yilgach SMY'da manzil va kalitni kiritish.
+
 
 ## S9 — Yangi yil bezagi tugmasi
 

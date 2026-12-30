@@ -1024,6 +1024,7 @@ export const ru: Messages = {
     home: 'Главная',
     subscription: 'Подписка',
     subscriptionPayments: 'Платежи',
+    konkurs: 'Конкурс',
     usage: 'Статистика',
     control: 'Управление',
     catalog: 'Каталог',

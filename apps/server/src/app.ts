@@ -32,6 +32,8 @@ import { notifyRoutes } from './modules/notify/routes';
 import { Notifier } from './modules/notify/service';
 import { loadOrCreateVapid } from './modules/notify/vapid-store';
 import { profileRoutes } from './modules/profile/routes';
+import { konkursRoutes } from './modules/konkurs/routes';
+import { KonkursService, type KonkursFetch } from './modules/konkurs/service';
 import { WebPushSender, type PushFetch } from './lib/web-push';
 import { authPlugin } from './plugins/auth';
 import { errorHandlerPlugin } from './plugins/error-handler';
@@ -52,6 +54,8 @@ export interface BuildAppOptions {
   assistantFetch?: AssistantFetch;
   pushFetch?: PushFetch;
   probe?: Probe;
+  /** K2: konkurs serveriga so'rovlar (testlarda — soxta). */
+  konkursFetch?: KonkursFetch;
 }
 
 /** pino: maxfiy sarlavhalar logga tushmaydi. */
@@ -130,6 +134,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const monitor = database
     ? new ProjectMonitor(database.db, notifier, options.probe, options.now)
     : null;
+  const konkurs = database ? new KonkursService(database.db, box, options.konkursFetch) : null;
   app.decorate('notifier', notifier);
   app.decorate('monitor', monitor);
 
@@ -151,6 +156,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       await api.register(assistantRoutes, { assistant });
       await api.register(notifyRoutes, { notifier, monitor });
       await api.register(profileRoutes);
+      await api.register(konkursRoutes, { konkurs });
       await api.register(projectRoutes, { projects, appUrl: env.APP_URL });
       await api.register(connectRoutes, {
         projects,
