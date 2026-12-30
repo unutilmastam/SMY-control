@@ -133,7 +133,16 @@ function ConnectionCard({ url, configured }: { url: string | null; configured: b
   const [u, setU] = useState(url ?? 'https://');
   const [key, setKey] = useState('');
   const save = useMutation({
-    mutationFn: () => saveConnection(session, u.trim(), key.trim() || null),
+    // "https://" oldindan yozilgan maydonga to'liq manzil qo'yilsa — takror prefiks olib tashlanadi
+    mutationFn: () =>
+      saveConnection(
+        session,
+        u
+          .trim()
+          .replace(/^(https?:\/\/)+/i, '$1')
+          .replace(/\/+$/, ''),
+        key.trim() || null,
+      ),
     onSuccess: async () => {
       setKey('');
       toast.success('Saqlandi');
