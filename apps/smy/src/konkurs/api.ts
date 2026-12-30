@@ -233,3 +233,48 @@ export const stopBroadcast = (s: AuthSession, id: number) =>
   s.request(api(`/broadcasts/${id}/stop`), okSchema, { method: 'POST', body: {} });
 export const photoUrl = (id: number) => api(`/photos/${id}`);
 export const exportCsv = (s: AuthSession) => s.download(api('/export.csv'));
+
+// --- zavod paneli hisoblari (konkurs serverida, SMY boshqaradi) ---
+export const permsSchema = z.object({
+  moderate: z.boolean(),
+  export: z.boolean(),
+  draw: z.boolean(),
+  broadcast: z.boolean(),
+});
+export type PanelPerms = z.infer<typeof permsSchema>;
+export const panelUserSchema = z.object({
+  id: z.number(),
+  login: z.string(),
+  name: z.string(),
+  perms: permsSchema,
+  disabled: z.boolean(),
+  locked: z.boolean(),
+  lastLoginAt: z.string().nullable(),
+  lastLoginIp: z.string().nullable(),
+  sessions: z.number(),
+  createdAt: z.string(),
+});
+export type PanelUser = z.infer<typeof panelUserSchema>;
+export const panelUsersQuery = (s: AuthSession) =>
+  queryOptions({
+    queryKey: [...KONKURS_KEY, 'panel-users'],
+    queryFn: ({ signal }) =>
+      s.request(
+        api('/panel-users'),
+        z.object({ panelUrl: z.string(), items: z.array(panelUserSchema) }),
+        { signal },
+      ),
+  });
+export const createPanelUser = (
+  s: AuthSession,
+  body: { login: string; name: string; password: string; perms: PanelPerms },
+) => s.request(api('/panel-users'), z.object({ id: z.number() }), { method: 'POST', body });
+export const updatePanelUser = (
+  s: AuthSession,
+  id: number,
+  body: { name?: string; password?: string; perms?: Partial<PanelPerms>; disabled?: boolean },
+) => s.request(api(`/panel-users/${id}`), okSchema, { method: 'PUT', body });
+export const logoutPanelUser = (s: AuthSession, id: number) =>
+  s.request(api(`/panel-users/${id}/logout`), okSchema, { method: 'POST', body: {} });
+export const deletePanelUser = (s: AuthSession, id: number) =>
+  s.request(api(`/panel-users/${id}`), okSchema, { method: 'DELETE' });

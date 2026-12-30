@@ -1,5 +1,18 @@
 # PROGRESS — SMY Control
 
+## S16 — Konkurs: alohida oyna + zavod paneli hisoblari (2026-12-30)
+
+**Qilindi**
+
+- Konkurs oynasi to'liq ekran, SMY menyusi, loyiha tanlovi va pastki panel ko'rinmaydi; "← SMY" tugmasi bilan qaytiladi.
+- Yangi "Zavod hisobi" bo'limi: zavod egasi uchun login/parol yaratish, ruxsatlar (tasdiqlash, Excel,
+  g'olib aniqlash, e'lon), kirishni o'chirish, parolni almashtirish, hamma qurilmadan chiqarish, o'chirish.
+  Login/parol yaratilgach ekranda ko'rsatiladi (nusxalash tugmasi).
+- Proksi ro'yxatiga `panel-users` yo'llari qo'shildi.
+- Zavod egasi konkurs serverining `/panel/` sahifasiga kiradi — SMY Control'ga kirish yo'q.
+
+**Tekshiruv:** lint, typecheck, test, build, size (179.93 kB) — yashil.
+
 ## S15 — Konkurs oynasi (BARFF Grand Giveaway) (2026-12-30)
 
 **Qilindi**

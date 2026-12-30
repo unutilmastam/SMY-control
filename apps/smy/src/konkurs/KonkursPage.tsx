@@ -6,8 +6,6 @@ import {
   EmptyState,
   ErrorState,
   Input,
-  PageBody,
-  PageHeader,
   PasswordInput,
   Select,
   Sheet,
@@ -25,6 +23,7 @@ import {
 } from '@smy/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowLeft,
   Bot,
   Camera,
   Download,
@@ -39,9 +38,12 @@ import {
   ShieldAlert,
   Trophy,
   UserCheck,
+  UserCog,
   Users,
 } from 'lucide-react';
-import { useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { Accounts } from './Accounts';
 import {
   KONKURS_KEY,
   broadcastsQuery,
@@ -1277,6 +1279,15 @@ export function KonkursPage() {
   const configured = conn.data?.configured ?? false;
   const st = useQuery({ ...statusQuery(session), enabled: configured });
   const [tab, setTab] = useState('overview');
+  const navigate = useNavigate();
+  // Orqadagi SMY sahifasi aylanmasin
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
 
   let body: ReactNode;
   if (conn.isPending)
@@ -1328,6 +1339,10 @@ export function KonkursPage() {
             <Megaphone aria-hidden />
             E'lon
           </TabsTrigger>
+          <TabsTrigger value="accounts">
+            <UserCog aria-hidden />
+            Zavod hisobi
+          </TabsTrigger>
           <TabsTrigger value="settings">
             <Settings2 aria-hidden />
             Sozlamalar
@@ -1364,6 +1379,9 @@ export function KonkursPage() {
         <TabsContent value="news">
           <Broadcasts />
         </TabsContent>
+        <TabsContent value="accounts">
+          <Accounts />
+        </TabsContent>
         <TabsContent value="settings">
           <SettingsTab url={conn.data.url} configured />
         </TabsContent>
@@ -1372,10 +1390,38 @@ export function KonkursPage() {
         </TabsContent>
       </Tabs>
     );
+  // Alohida oyna: SMY menyusi, loyiha tanlovi va pastki panel ko'rinmaydi.
   return (
-    <PageBody className="flex max-w-6xl flex-col gap-5">
-      <PageHeader title="Konkurs" />
-      {body}
-    </PageBody>
+    <div
+      className="fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-bg"
+      role="region"
+      aria-label="BARFF Konkurs oynasi"
+    >
+      <header className="sticky top-0 z-30 border-b border-border bg-header px-4 pt-[max(var(--safe-top),12px)] pb-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="SMY Control'ga qaytish"
+            onClick={() => {
+              void navigate({ to: '/' });
+            }}
+          >
+            <ArrowLeft aria-hidden />
+            SMY
+          </Button>
+          <span className="grid size-10 place-items-center rounded-2xl bg-warning-soft text-warning">
+            <Gift className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-bold text-1">BARFF Konkurs</h1>
+            <p className="truncate text-xs text-2">Mini App, bot va zavod paneli boshqaruvi</p>
+          </div>
+        </div>
+      </header>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-5 pb-[max(var(--safe-bottom),24px)]">
+        {body}
+      </div>
+    </div>
   );
 }
