@@ -1277,12 +1277,15 @@ function AiCard({ s, configured }: { s: KonkursSettings; configured: boolean }) 
     },
     onError: (e) => {
       const st = isApiError(e) ? e.status : 0;
+      const own = isApiError(e) && /^(key_|ai_)/.test(e.code);
       toast.error(
-        st === 400
-          ? 'Kalit noto‘g‘ri. Google AI Studio’dan olingan kalitni to‘liq nusxalang.'
-          : st === 404
-            ? 'Konkurs serveri eski — 10 daqiqadan keyin qayta urinib ko‘ring.'
-            : errMsg(e),
+        own
+          ? e.message
+          : st === 400
+            ? 'Kalit noto‘g‘ri. Google AI Studio’dan olingan kalitni to‘liq nusxalang.'
+            : st === 404
+              ? 'Konkurs serveri eski — 10 daqiqadan keyin qayta urinib ko‘ring.'
+              : errMsg(e),
       );
     },
   });
