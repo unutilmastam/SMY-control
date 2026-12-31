@@ -1,0 +1,51 @@
+# Sinov iPhone ilovasi: imzosiz IPA yig'ib, GitHub Release'ga qo'yadi.
+# Imzolash va o'rnatish — Windows kompyuterda Sideloadly (bepul Apple ID) bilan.
+name: iOS sinov (IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/sinov/**', '.github/workflows/ios-sinov.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-sinov
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: IPA yig'ish
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Loyiha va build (imzosiz)
+        working-directory: ios/sinov
+        run: |
+          xcodegen generate
+          xcodebuild -project Sinov.xcodeproj -target Sinov -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 30
+          test -d build/Release-iphoneos/Sinov.app
+      - name: IPA
+        working-directory: ios/sinov
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Release-iphoneos/Sinov.app Payload/
+          zip -qry SMY-Sinov.ipa Payload
+          ls -la SMY-Sinov.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SMY-Sinov-ipa
+          path: ios/sinov/SMY-Sinov.ipa
+      - name: Release'ga yuklash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ios-sinov-${{ github.run_number }}"
+          gh release create "$tag" ios/sinov/SMY-Sinov.ipa --title "SMY Sinov (iPhone) #${{ github.run_number }}" \
+            --notes "Imzosiz IPA. Windows'da Sideloadly bilan Apple ID orqali o'rnating (7 kun ishlaydi)." --latest=false
