@@ -47,6 +47,11 @@ export const participantSchema = z.object({
   botBlocked: z.boolean(),
   photoId: z.number().nullable(),
   photoStatus: z.string().nullable(),
+  /** K9: AI qarori (eski server — yo'q) */
+  ai: z
+    .object({ verdict: z.string(), confidence: z.number().nullable(), reason: z.string() })
+    .nullable()
+    .optional(),
 });
 export type Participant = z.infer<typeof participantSchema>;
 const listSchema = z.object({
@@ -73,12 +78,19 @@ export const settingsSchema = z.object({
   screenFlagAt: z.number(),
   paused: z.boolean(),
   pausedText: z.string(),
+  // K9 — eski serverda yo'q bo'lsa standart qiymatlar
+  aiMode: z.enum(['reject', 'flag', 'off']).default('reject'),
+  aiModel: z.string().default('gemini-2.5-flash'),
+  aiMinConfidence: z.number().default(0.6),
+  aiHint: z.string().default(''),
+  notBarffText: z.string().default(''),
 });
 export type KonkursSettings = z.infer<typeof settingsSchema>;
 const settingsResSchema = z.object({
   settings: settingsSchema,
   bot: z.object({ connected: z.boolean(), username: z.string().nullable() }).optional(),
   webhookUrl: z.string().optional(),
+  ai: z.object({ configured: z.boolean() }).optional(),
 });
 
 const drawSchema = z.object({
@@ -216,6 +228,22 @@ export const setStatus = (
     method: 'POST',
     body: { status, note, notify },
   });
+export const deleteParticipant = (s: AuthSession, id: number, notify: boolean) =>
+  s.request(api(`/participants/${id}${notify ? '?notify=1' : ''}`), okSchema, { method: 'DELETE' });
+export const saveAiKey = (s: AuthSession, key: string | null) =>
+  s.request(api('/ai'), z.object({ ok: z.boolean(), configured: z.boolean() }), {
+    method: 'PUT',
+    body: { key },
+  });
+export const aiVerdictSchema = z.object({
+  verdict: z.enum(['barff', 'other', 'none']),
+  confidence: z.number(),
+  reason: z.string(),
+  model: z.string(),
+  ms: z.number(),
+});
+export const testAi = (s: AuthSession, imageBase64: string) =>
+  s.request(api('/ai/test'), aiVerdictSchema, { method: 'POST', body: { imageBase64 } });
 export const retryPhoto = (s: AuthSession, id: number) =>
   s.request(api(`/photos/${id}/retry`), okSchema, { method: 'POST', body: {} });
 export const runDraw = (s: AuthSession, title: string, count: number, includeSuspicious: boolean) =>

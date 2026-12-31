@@ -195,3 +195,11 @@ Ochiq savollar: docs/SAVOLLAR.md.
 
 - `/connect/assistant` ga `steps` (chaqiruv + natija): loyiha topilgan ma'lumotni (masalan do'kon qarzi) qaytaradi, yordamchi haqiqiy raqam bilan javob beradi yoki keyingi amalni chaqiradi. Gemini "fikr imzosi" (`sig`) shaffof qaytariladi.
 - Birinchi ulanish: Unutilmas Ta'm admin ilovasi (`app: admin`).
+
+## S18 — Konkurs oynasi: tartibli navigatsiya, ishtirokchini o'chirish, AI tekshiruv
+
+- Tepadagi uzun tab qatori olib tashlandi. Telefonda pastki panel (Umumiy · Ishtirokchilar · G'oliblar · Boshqaruv); "Boshqaruv" — E'lon, Zavod hisobi, Sozlamalar, Jurnal kartochkalari. Kompyuterda chap menyu ("Asosiy" / "Boshqaruv"). Sarlavhada joriy bo'lim, ichki bo'limda orqaga strelka.
+- Ishtirokchi oynasi: "Butunlay o'chirish" (tasdiqlash oynasi bilan) — raqam va rasm yozuvi o'chadi, odam qaytadan qatnasha oladi; "xabar berish" yoqilgan bo'lsa botda xabar boradi. AI xulosasi (BARFF / boshqa mahsulot / ishonch %, sabab) ko'rinadi.
+- Sozlamalar → "BARFF mahsulotini aniqlash (AI)": Gemini kaliti (shifrlab saqlanadi), rejim (rad etish / belgilash / o'chiq), ishonch darajasi, rad javobi matni, qo'shimcha izoh, sinov rasmi (rasm brauzerda JPEG ga aylantiriladi — HEIC/WebP ham).
+- Server proksi: `ai`, `ai/test` yo'llari ruxsat ro'yxatida.
+- Tekshiruv: lint, typecheck, test, build, size — yashil (Konkurs sahifasi lazy, asosiy bundle o'zgarmadi). Haqiqiy Gemini kaliti bilan sinalmagan (kalit egasida).

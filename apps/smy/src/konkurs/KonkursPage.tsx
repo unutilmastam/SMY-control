@@ -1,4 +1,4 @@
-import { AuthImage, useSession } from '@smy/core';
+import { AuthImage, isApiError, useSession } from '@smy/core';
 import {
   Button,
   Card,
@@ -13,10 +13,6 @@ import {
   SkeletonGroup,
   StatCard,
   Switch,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
   Textarea,
   cn,
   toast,
@@ -29,13 +25,16 @@ import {
   Download,
   Gift,
   KeyRound,
+  LayoutGrid,
   Megaphone,
   PauseCircle,
   PlayCircle,
   ScrollText,
+  ScanSearch,
   Search,
   Settings2,
   ShieldAlert,
+  Trash2,
   Trophy,
   UserCheck,
   UserCog,
@@ -58,6 +57,9 @@ import {
   photoUrl,
   rejectionsQuery,
   retryPhoto,
+  deleteParticipant,
+  saveAiKey,
+  testAi,
   runDraw,
   saveConnection,
   saveSettings,
@@ -97,8 +99,15 @@ const PSTATUS: Record<Participant['status'], { label: string; cls: string }> = {
   suspicious: { label: 'Shubhali', cls: 'bg-warning-soft text-warning' },
   cancelled: { label: 'Bekor qilingan', cls: 'bg-danger-soft text-danger' },
 };
+const AI_VERDICT: Record<string, { label: string; cls: string } | undefined> = {
+  barff: { label: 'BARFF mahsuloti', cls: 'bg-success-soft text-success' },
+  other: { label: 'Boshqa mahsulot', cls: 'bg-danger-soft text-danger' },
+  none: { label: 'Mahsulot yo‘q', cls: 'bg-danger-soft text-danger' },
+  error: { label: 'AI tekshira olmadi', cls: 'bg-warning-soft text-warning' },
+};
 const REASON: Record<string, string> = {
   screen: 'Ekrandan olingan',
+  not_barff: 'BARFF emas (AI)',
   too_small: 'Rasm kichik',
   too_big: 'Rasm katta',
   bad_type: 'Format xato',
@@ -378,6 +387,18 @@ function ParticipantSheet({ p, onClose }: { p: Participant; onClose: () => void 
       toast.error(errMsg(e));
     },
   });
+  const [askDel, setAskDel] = useState(false);
+  const del = useMutation({
+    mutationFn: () => deleteParticipant(session, p.id, notify),
+    onSuccess: async () => {
+      toast.success(`${p.code} o'chirildi — u qaytadan qatnasha oladi`);
+      await invalidate();
+      onClose();
+    },
+    onError: (e) => {
+      toast.error(errMsg(e));
+    },
+  });
   const retry = useMutation({
     mutationFn: () => retryPhoto(session, p.photoId ?? 0),
     onSuccess: async () => {
@@ -402,7 +423,7 @@ function ParticipantSheet({ p, onClose }: { p: Participant; onClose: () => void 
             className="w-full rounded-lg object-contain"
           />
         ) : (
-          <div className="flex flex-col gap-2 rounded-lg bg-bg-subtle p-4 text-sm text-2">
+          <div className="flex flex-col gap-2 rounded-lg bg-bg-elevated p-4 text-sm text-2">
             <span>Rasm holati: {p.photoStatus === 'failed' ? 'saqlanmadi' : 'navbatda'}</span>
             {p.photoStatus === 'failed' ? (
               <Button
@@ -440,6 +461,22 @@ function ParticipantSheet({ p, onClose }: { p: Participant; onClose: () => void 
               {p.botBlocked ? ' (botni bloklagan)' : ''}
             </dd>
           </div>
+          {p.ai ? (
+            <div className="col-span-2">
+              <dt className="text-3">AI tekshiruvi</dt>
+              <dd className="flex flex-wrap items-center gap-2 font-medium text-1">
+                <Badge cls={AI_VERDICT[p.ai.verdict]?.cls ?? 'bg-bg-elevated text-2'}>
+                  {AI_VERDICT[p.ai.verdict]?.label ?? p.ai.verdict}
+                </Badge>
+                {p.ai.confidence !== null ? (
+                  <span className="text-sm text-2">
+                    {Math.round(p.ai.confidence * 100)}% ishonch
+                  </span>
+                ) : null}
+                {p.ai.reason ? <span className="text-sm text-2">· {p.ai.reason}</span> : null}
+              </dd>
+            </div>
+          ) : null}
         </dl>
         <Textarea
           label="Izoh (sabab)"
@@ -486,7 +523,30 @@ function ParticipantSheet({ p, onClose }: { p: Participant; onClose: () => void 
             Bekor qilish
           </Button>
         </div>
+        <Button
+          variant="ghost"
+          className="text-danger"
+          loading={del.isPending}
+          onClick={() => {
+            setAskDel(true);
+          }}
+        >
+          <Trash2 aria-hidden />
+          Butunlay o'chirish
+        </Button>
       </div>
+      <ConfirmDialog
+        open={askDel}
+        onOpenChange={setAskDel}
+        title={`${p.code} ni o'chirasizmi?`}
+        description="Raqam va rasm yozuvi o'chadi. Bu odam qaytadan rasm yuborib, yangi raqam bilan qatnasha oladi."
+        confirmLabel="O'chirish"
+        tone="danger"
+        onConfirm={() => {
+          setAskDel(false);
+          del.mutate();
+        }}
+      />
     </Sheet>
   );
 }
@@ -594,7 +654,7 @@ function Participants() {
               <li key={p.id}>
                 <button
                   type="button"
-                  className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-bg-subtle focus-visible:bg-bg-subtle"
+                  className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-bg-elevated focus-visible:bg-bg-elevated"
                   onClick={() => {
                     setOpen(p);
                   }}
@@ -761,7 +821,7 @@ function Winners() {
               {d.winners.map((w) => (
                 <li
                   key={w.code}
-                  className="flex items-center gap-3 rounded-lg bg-bg-subtle px-3 py-2.5"
+                  className="flex items-center gap-3 rounded-lg bg-bg-elevated px-3 py-2.5"
                 >
                   <span className="grid size-8 place-items-center rounded-full bg-warning-soft text-sm font-bold text-warning">
                     {w.place}
@@ -867,7 +927,7 @@ function Broadcasts() {
                         ? 'bg-primary-soft text-primary'
                         : b.status === 'done'
                           ? 'bg-success-soft text-success'
-                          : 'bg-bg-subtle text-2'
+                          : 'bg-bg-elevated text-2'
                     }
                   >
                     {b.status === 'running'
@@ -1002,13 +1062,18 @@ function SettingsForm({ s }: { s: KonkursSettings }) {
     .map((x) => x.trim())
     .filter(Boolean);
   const save = useMutation({
-    mutationFn: () =>
-      saveSettings(session, {
-        ...f,
+    mutationFn: () => {
+      // AI maydonlari AiCard'da alohida saqlanadi — bu yerdan yuborilmaydi
+      const rest = Object.fromEntries(
+        Object.entries(f).filter(([k]) => !AI_KEYS.has(k)),
+      ) as Partial<KonkursSettings>;
+      return saveSettings(session, {
+        ...rest,
         contestStart: fromLocal(start),
         contestEnd: fromLocal(end),
         storageChannels: channels,
-      }),
+      });
+    },
     onSuccess: async () => {
       toast.success('Saqlandi');
       await invalidate();
@@ -1161,6 +1226,251 @@ function SettingsForm({ s }: { s: KonkursSettings }) {
   );
 }
 
+/* ------------------------------------------------------------- AI tekshiruv */
+
+const AI_KEYS = new Set(['aiMode', 'aiModel', 'aiMinConfidence', 'aiHint', 'notBarffText']);
+const AI_MODES = [
+  { value: 'reject', label: 'Rad etish — BARFF bo‘lmasa qabul qilinmaydi' },
+  { value: 'flag', label: 'Belgilash — qabul qilinadi, “Shubhali” bo‘ladi' },
+  { value: 'off', label: 'O‘chirilgan' },
+];
+const AI_LEVELS = [
+  { value: '0.5', label: '50% — yumshoq' },
+  { value: '0.6', label: '60% — tavsiya' },
+  { value: '0.7', label: '70%' },
+  { value: '0.8', label: '80% — qattiq' },
+];
+
+/** Rasmni brauzerda JPEG'ga aylantiradi (HEIC/WebP ham), uzun tomoni ≤ 1280 px. */
+async function toJpegBase64(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
+    const d = c.toDataURL('image/jpeg', 0.85);
+    return d.slice(d.indexOf(',') + 1);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function AiCard({ s, configured }: { s: KonkursSettings; configured: boolean }) {
+  const session = useSession();
+  const invalidate = useInvalidate();
+  const [key, setKey] = useState('');
+  const [mode, setMode] = useState(s.aiMode);
+  const [level, setLevel] = useState(String(s.aiMinConfidence));
+  const [hint, setHint] = useState(s.aiHint);
+  const [msg, setMsg] = useState(s.notBarffText);
+  const saveKey = useMutation({
+    mutationFn: (k: string | null) => saveAiKey(session, k),
+    onSuccess: async (r) => {
+      setKey('');
+      toast.success(r.configured ? 'Kalit saqlandi — AI tekshiruv yoqildi' : 'Kalit o‘chirildi');
+      await invalidate();
+    },
+    onError: (e) => {
+      const st = isApiError(e) ? e.status : 0;
+      toast.error(
+        st === 400
+          ? 'Kalit noto‘g‘ri. Google AI Studio’dan olingan kalitni to‘liq nusxalang.'
+          : st === 404
+            ? 'Konkurs serveri eski — 10 daqiqadan keyin qayta urinib ko‘ring.'
+            : errMsg(e),
+      );
+    },
+  });
+  const save = useMutation({
+    mutationFn: () =>
+      saveSettings(session, {
+        aiMode: mode,
+        aiMinConfidence: Number(level),
+        aiHint: hint.trim(),
+        notBarffText: msg.trim(),
+      }),
+    onSuccess: async () => {
+      toast.success('Saqlandi');
+      await invalidate();
+    },
+    onError: (e) => {
+      toast.error(errMsg(e));
+    },
+  });
+  const test = useMutation({
+    mutationFn: async (file: File) => testAi(session, await toJpegBase64(file)),
+    onError: (e) => {
+      const st = isApiError(e) ? e.status : 0;
+      toast.error(
+        st === 400
+          ? 'Rasmni o‘qib bo‘lmadi — boshqa rasm tanlang.'
+          : st === 502
+            ? 'AI javob bermadi. Kalitni yoki internetni tekshiring.'
+            : errMsg(e),
+      );
+    },
+  });
+  const v = test.data;
+  return (
+    <Card padding="lg" className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
+          <ScanSearch className="size-5" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold text-1">BARFF mahsulotini aniqlash (AI)</h2>
+          <p className="text-sm text-2">
+            {configured
+              ? mode === 'off'
+                ? 'Kalit bor, lekin tekshiruv o‘chirilgan'
+                : 'Yoqilgan — har bir rasm tekshiriladi'
+              : 'Kalit kiritilmagan — tekshiruv ishlamaydi'}
+          </p>
+        </div>
+        <Badge
+          cls={
+            configured && mode !== 'off' ? 'bg-success-soft text-success' : 'bg-bg-elevated text-2'
+          }
+        >
+          {configured && mode !== 'off' ? 'Faol' : 'O‘chiq'}
+        </Badge>
+      </div>
+      <p className="text-sm text-2">
+        Ishtirokchi yuborgan rasmda BARFF shishasi bo‘lmasa (boshqa ichimlik, idish, buyum), bot uni
+        rad etadi va «Faqat BARFF mahsulotini rasmga oling» deb javob beradi. Google Gemini
+        ishlatiladi; kalitni{' '}
+        <a
+          className="text-primary underline"
+          href="https://aistudio.google.com/apikey"
+          target="_blank"
+          rel="noreferrer"
+        >
+          aistudio.google.com
+        </a>{' '}
+        dan bepul olasiz.
+      </p>
+      <PasswordInput
+        label={configured ? 'Yangi kalit (almashtirish)' : 'Gemini API kaliti'}
+        hint="Kalit shifrlab saqlanadi va qayta ko‘rsatilmaydi."
+        value={key}
+        autoComplete="off"
+        onChange={(e) => {
+          setKey(e.target.value);
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={key.trim().length < 20}
+          loading={saveKey.isPending && saveKey.variables !== null}
+          onClick={() => {
+            saveKey.mutate(key.trim());
+          }}
+        >
+          Kalitni saqlash
+        </Button>
+        {configured ? (
+          <Button
+            variant="ghost"
+            loading={saveKey.isPending && saveKey.variables === null}
+            onClick={() => {
+              saveKey.mutate(null);
+            }}
+          >
+            Kalitni o‘chirish
+          </Button>
+        ) : null}
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Select
+          label="Rejim"
+          value={mode}
+          onValueChange={(x) => {
+            setMode(x as KonkursSettings['aiMode']);
+          }}
+          options={AI_MODES}
+        />
+        <Select
+          label="Ishonch darajasi"
+          value={level}
+          onValueChange={setLevel}
+          options={AI_LEVELS}
+        />
+      </div>
+      <Textarea
+        label="Rad etilganda bot javobi"
+        value={msg}
+        rows={2}
+        maxLength={500}
+        onChange={(e) => {
+          setMsg(e.target.value);
+        }}
+      />
+      <Textarea
+        label="Mahsulot haqida qo‘shimcha (ixtiyoriy)"
+        hint="Masalan: “1 litrli shisha ham bor, qopqog‘i to‘q sariq”. AI shuni ham hisobga oladi."
+        value={hint}
+        rows={2}
+        maxLength={600}
+        onChange={(e) => {
+          setHint(e.target.value);
+        }}
+      />
+      <Button
+        variant="secondary"
+        loading={save.isPending}
+        onClick={() => {
+          save.mutate();
+        }}
+      >
+        Sozlamani saqlash
+      </Button>
+      {configured ? (
+        <div className="flex flex-col gap-3 rounded-2xl bg-bg-elevated p-4">
+          <span className="font-medium text-1">Sinab ko‘rish</span>
+          <span className="text-sm text-2">
+            Telefon kamerasida istalgan narsani rasmga oling — AI nima deyishini ko‘rasiz.
+            Ishtirokchi yaratilmaydi.
+          </span>
+          <label
+            className={cn(
+              'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-surface px-4 font-medium text-1 shadow-sm',
+              test.isPending && 'pointer-events-none opacity-60',
+            )}
+          >
+            <Camera className="size-5" aria-hidden />
+            {test.isPending ? 'Tekshirilmoqda…' : 'Rasm tanlash yoki olish'}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) test.mutate(file);
+              }}
+            />
+          </label>
+          {v ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <Badge cls={AI_VERDICT[v.verdict]?.cls ?? 'bg-bg-elevated text-2'}>
+                {AI_VERDICT[v.verdict]?.label ?? v.verdict}
+              </Badge>
+              <span className="text-2">{Math.round(v.confidence * 100)}% ishonch</span>
+              {v.reason ? <span className="text-2">· {v.reason}</span> : null}
+              <span className="text-3">· {(v.ms / 1000).toFixed(1)} s</span>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </Card>
+  );
+}
+
 function SettingsTab({ url, configured }: { url: string | null; configured: boolean }) {
   const session = useSession();
   const q = useQuery({ ...settingsQuery(session), enabled: configured });
@@ -1186,6 +1496,7 @@ function SettingsTab({ url, configured }: { url: string | null; configured: bool
               username={q.data.bot?.username ?? null}
               webhookUrl={q.data.webhookUrl ?? ''}
             />
+            <AiCard s={q.data.settings} configured={q.data.ai?.configured ?? false} />
             <SettingsForm s={q.data.settings} />
           </>
         )
@@ -1277,6 +1588,182 @@ function Journal() {
 
 /* ------------------------------------------------------------- sahifa */
 
+/* ------------------------------------------------------------- navigatsiya */
+
+type Sec = 'overview' | 'people' | 'winners' | 'news' | 'accounts' | 'settings' | 'log' | 'more';
+interface SecDef {
+  id: Sec;
+  label: string;
+  hint: string;
+  icon: ReactNode;
+  tone: string;
+}
+const SECTIONS: SecDef[] = [
+  {
+    id: 'overview',
+    label: 'Umumiy',
+    hint: 'Holat va statistika',
+    icon: <Trophy aria-hidden />,
+    tone: 'bg-primary-soft text-primary',
+  },
+  {
+    id: 'people',
+    label: 'Ishtirokchilar',
+    hint: 'Rasm, tasdiqlash, o‘chirish',
+    icon: <Users aria-hidden />,
+    tone: 'bg-info-soft text-info',
+  },
+  {
+    id: 'winners',
+    label: 'G‘oliblar',
+    hint: 'Tasodifiy tanlov',
+    icon: <Gift aria-hidden />,
+    tone: 'bg-warning-soft text-warning',
+  },
+  {
+    id: 'news',
+    label: 'E’lon',
+    hint: 'Botda xabar yuborish',
+    icon: <Megaphone aria-hidden />,
+    tone: 'bg-success-soft text-success',
+  },
+  {
+    id: 'accounts',
+    label: 'Zavod hisobi',
+    hint: 'Zavod egasi uchun login',
+    icon: <UserCog aria-hidden />,
+    tone: 'bg-primary-soft text-primary',
+  },
+  {
+    id: 'settings',
+    label: 'Sozlamalar',
+    hint: 'Bot, kanal, AI, matnlar',
+    icon: <Settings2 aria-hidden />,
+    tone: 'bg-bg-elevated text-1',
+  },
+  {
+    id: 'log',
+    label: 'Jurnal',
+    hint: 'Kim nima qildi',
+    icon: <ScrollText aria-hidden />,
+    tone: 'bg-bg-elevated text-1',
+  },
+];
+const MAIN_IDS: Sec[] = ['overview', 'people', 'winners'];
+const MORE_IDS: Sec[] = ['news', 'accounts', 'settings', 'log'];
+
+/** Kompyuter/planshet: chap menyu. */
+function SideNav({ sec, onPick }: { sec: Sec; onPick: (s: Sec) => void }) {
+  const item = (x: SecDef) => (
+    <button
+      key={x.id}
+      type="button"
+      aria-current={sec === x.id ? 'page' : undefined}
+      onClick={() => {
+        onPick(x.id);
+      }}
+      className={cn(
+        'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium transition-colors [&_svg]:size-5',
+        sec === x.id ? 'bg-primary-soft text-primary' : 'text-2 hover:bg-bg-elevated hover:text-1',
+      )}
+    >
+      {x.icon}
+      {x.label}
+    </button>
+  );
+  return (
+    <nav
+      aria-label="Konkurs bo‘limlari"
+      className="sticky top-24 hidden h-fit w-56 shrink-0 flex-col gap-1 md:flex"
+    >
+      {SECTIONS.filter((x) => MAIN_IDS.includes(x.id)).map(item)}
+      <span className="mt-4 mb-1 px-3 text-xs font-semibold tracking-wide text-3 uppercase">
+        Boshqaruv
+      </span>
+      {SECTIONS.filter((x) => MORE_IDS.includes(x.id)).map(item)}
+    </nav>
+  );
+}
+
+/** Telefon: pastki panel — 3 asosiy bo'lim + "Boshqaruv". */
+function BottomNav({ sec, onPick }: { sec: Sec; onPick: (s: Sec) => void }) {
+  const tabs: { id: Sec; label: string; icon: ReactNode; active: boolean }[] = [
+    ...SECTIONS.filter((x) => MAIN_IDS.includes(x.id)).map((x) => ({
+      id: x.id,
+      label: x.label,
+      icon: x.icon,
+      active: sec === x.id,
+    })),
+    {
+      id: 'more',
+      label: 'Boshqaruv',
+      icon: <LayoutGrid aria-hidden />,
+      active: sec === 'more' || MORE_IDS.includes(sec),
+    },
+  ];
+  return (
+    <nav
+      aria-label="Konkurs bo‘limlari"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-header px-2 pt-1.5 pb-[max(var(--safe-bottom),8px)] md:hidden"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-current={t.active ? 'page' : undefined}
+            onClick={() => {
+              onPick(t.id);
+            }}
+            className={cn(
+              'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors [&_svg]:size-6',
+              t.active ? 'text-primary' : 'text-3',
+            )}
+          >
+            <span
+              className={cn(
+                'grid h-8 w-14 place-items-center rounded-full transition-colors',
+                t.active && 'bg-primary-soft',
+              )}
+            >
+              {t.icon}
+            </span>
+            {t.label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/** "Boshqaruv" menyusi: qo'shimcha bo'limlar kartochkalarda. */
+function MoreMenu({ onPick }: { onPick: (s: Sec) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {SECTIONS.filter((x) => MORE_IDS.includes(x.id)).map((x) => (
+        <button
+          key={x.id}
+          type="button"
+          onClick={() => {
+            onPick(x.id);
+          }}
+          className="flex min-h-32 flex-col items-start gap-3 rounded-3xl bg-surface p-4 text-left shadow-sm transition-transform active:scale-[0.98]"
+        >
+          <span
+            className={cn('grid size-11 place-items-center rounded-2xl [&_svg]:size-5', x.tone)}
+          >
+            {x.icon}
+          </span>
+          <span className="flex flex-col gap-0.5">
+            <span className="font-semibold text-1">{x.label}</span>
+            <span className="text-xs text-2">{x.hint}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * K2: SMY Control → Konkurs (BARFF Grand Giveaway): umumiy holat, ishtirokchilar va ularning
  * rasmlari, g'olibni aniqlash, botda e'lon, sozlamalar (bot tokeni, kanal, sanalar, matnlar).
@@ -1287,7 +1774,14 @@ export function KonkursPage() {
   const conn = useQuery(connectionQuery(session));
   const configured = conn.data?.configured ?? false;
   const st = useQuery({ ...statusQuery(session), enabled: configured });
-  const [tab, setTab] = useState('overview');
+  const [sec, setSec] = useState<Sec>('overview');
+  const go = (x: Sec) => {
+    setSec(x);
+    document.getElementById('konkurs-scroll')?.scrollTo({ top: 0 });
+  };
+  const cur = SECTIONS.find((x) => x.id === sec);
+  const inMore = MORE_IDS.includes(sec);
+  const navReady = configured && !conn.isPending && !conn.isError;
   const navigate = useNavigate();
   // Orqadagi SMY sahifasi aylanmasin
   useEffect(() => {
@@ -1328,89 +1822,73 @@ export function KonkursPage() {
         <ConnectionCard url={conn.data.url} configured={false} />
       </div>
     );
-  else
-    body = (
-      <Tabs value={tab} onValueChange={setTab} className="flex flex-col gap-4">
-        <TabsList aria-label="Konkurs bo'limlari">
-          <TabsTrigger value="overview">
-            <Trophy aria-hidden />
-            Umumiy
-          </TabsTrigger>
-          <TabsTrigger value="people">
-            <Users aria-hidden />
-            Ishtirokchilar
-          </TabsTrigger>
-          <TabsTrigger value="winners">
-            <Gift aria-hidden />
-            G'oliblar
-          </TabsTrigger>
-          <TabsTrigger value="news">
-            <Megaphone aria-hidden />
-            E'lon
-          </TabsTrigger>
-          <TabsTrigger value="accounts">
-            <UserCog aria-hidden />
-            Zavod hisobi
-          </TabsTrigger>
-          <TabsTrigger value="settings">
-            <Settings2 aria-hidden />
-            Sozlamalar
-          </TabsTrigger>
-          <TabsTrigger value="log">
-            <ScrollText aria-hidden />
-            Jurnal
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview">
-          {st.isPending ? (
-            <SkeletonGroup>
-              <SkeletonCard />
-              <SkeletonCard />
-            </SkeletonGroup>
-          ) : st.isError ? (
-            <ErrorState
-              title="Konkurs serveri javob bermadi"
-              description={errMsg(st.error)}
-              onRetry={() => {
-                void st.refetch();
-              }}
-            />
-          ) : (
-            <Overview st={st.data} />
-          )}
-        </TabsContent>
-        <TabsContent value="people">
-          <Participants />
-        </TabsContent>
-        <TabsContent value="winners">
-          <Winners />
-        </TabsContent>
-        <TabsContent value="news">
-          <Broadcasts />
-        </TabsContent>
-        <TabsContent value="accounts">
-          <Accounts />
-        </TabsContent>
-        <TabsContent value="settings">
-          <SettingsTab url={conn.data.url} configured />
-        </TabsContent>
-        <TabsContent value="log">
-          <Journal />
-        </TabsContent>
-      </Tabs>
+  else {
+    const overview = (
+      <>
+        {st.isPending ? (
+          <SkeletonGroup>
+            <SkeletonCard />
+            <SkeletonCard />
+          </SkeletonGroup>
+        ) : st.isError ? (
+          <ErrorState
+            title="Konkurs serveri javob bermadi"
+            description={errMsg(st.error)}
+            onRetry={() => {
+              void st.refetch();
+            }}
+          />
+        ) : (
+          <Overview st={st.data} />
+        )}
+      </>
     );
+    body =
+      sec === 'overview' ? (
+        overview
+      ) : sec === 'people' ? (
+        <Participants />
+      ) : sec === 'winners' ? (
+        <Winners />
+      ) : sec === 'news' ? (
+        <Broadcasts />
+      ) : sec === 'accounts' ? (
+        <Accounts />
+      ) : sec === 'settings' ? (
+        <SettingsTab url={conn.data.url} configured />
+      ) : sec === 'log' ? (
+        <Journal />
+      ) : (
+        <MoreMenu onPick={go} />
+      );
+  }
   // Alohida oyna: SMY menyusi, loyiha tanlovi va pastki panel ko'rinmaydi.
   return (
     <div
+      id="konkurs-scroll"
       className="fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-bg"
       role="region"
       aria-label="BARFF Konkurs oynasi"
     >
       <header className="sticky top-0 z-30 border-b border-border bg-header px-4 pt-[max(var(--safe-top),12px)] pb-3">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
+          {navReady && inMore ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="md:hidden"
+              aria-label="Boshqaruv menyusiga qaytish"
+              onClick={() => {
+                go('more');
+              }}
+            >
+              <ArrowLeft aria-hidden />
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="sm"
+            className={cn(navReady && inMore && 'max-md:hidden')}
             aria-label="SMY Control'ga qaytish"
             onClick={() => {
               void navigate({ to: '/' });
@@ -1419,18 +1897,22 @@ export function KonkursPage() {
             <ArrowLeft aria-hidden />
             SMY
           </Button>
-          <span className="grid size-10 place-items-center rounded-2xl bg-warning-soft text-warning">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-warning-soft text-warning">
             <Gift className="size-5" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-bold text-1">BARFF Konkurs</h1>
-            <p className="truncate text-xs text-2">Mini App, bot va zavod paneli boshqaruvi</p>
+            <p className="truncate text-xs text-2">
+              {navReady ? (cur?.label ?? 'Boshqaruv') : 'Mini App, bot va zavod paneli boshqaruvi'}
+            </p>
           </div>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-5 pb-[max(var(--safe-bottom),24px)]">
-        {body}
+      <div className="mx-auto flex w-full max-w-6xl gap-6 px-4 pt-5 pb-[calc(max(var(--safe-bottom),12px)+88px)] md:pb-10">
+        {navReady ? <SideNav sec={sec} onPick={go} /> : null}
+        <main className="flex min-w-0 flex-1 flex-col gap-5">{body}</main>
       </div>
+      {navReady ? <BottomNav sec={sec} onPick={go} /> : null}
     </div>
   );
 }

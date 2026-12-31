@@ -13,7 +13,7 @@ export interface KonkursRoutesOptions {
 const statusSchema = z.object({ configured: z.boolean(), url: z.string().nullable() });
 /** Ruxsat etilgan yo'llar (boshqasi uzatilmaydi). */
 const PATH_RE =
-  /^\/(status|participants(\/\d{1,10}(\/status)?)?|photos\/\d{1,10}(\/retry)?|rejections|settings|bot(\/(webhook|test-channel|banner))?|broadcasts(\/\d{1,10}\/stop)?|draws|logs|export\.csv|panel-users(\/\d{1,10}(\/logout)?)?)$/;
+  /^\/(status|participants(\/\d{1,10}(\/status)?)?|photos\/\d{1,10}(\/retry)?|rejections|settings|bot(\/(webhook|test-channel|banner))?|broadcasts(\/\d{1,10}\/stop)?|draws|logs|export\.csv|panel-users(\/\d{1,10}(\/logout)?)?|ai(\/test)?)$/;
 const QUERY_RE = /^[A-Za-z0-9=&%._+@-]{0,300}$/;
 
 /** K2: SMY Control → Konkurs oynasi. Faqat egasi (VENDOR). */
