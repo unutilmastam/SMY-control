@@ -104,6 +104,7 @@ const AI_VERDICT: Record<string, { label: string; cls: string } | undefined> = {
   other: { label: 'Boshqa mahsulot', cls: 'bg-danger-soft text-danger' },
   none: { label: 'Mahsulot yo‘q', cls: 'bg-danger-soft text-danger' },
   error: { label: 'AI tekshira olmadi', cls: 'bg-warning-soft text-warning' },
+  screen: { label: 'Ekrandan olingan', cls: 'bg-danger-soft text-danger' },
 };
 const REASON: Record<string, string> = {
   screen: 'Ekrandan olingan',
@@ -1415,7 +1416,7 @@ function AiCard({ s, configured }: { s: KonkursSettings; configured: boolean }) 
       />
       <Textarea
         label="Mahsulot haqida qo‘shimcha (ixtiyoriy)"
-        hint="Masalan: “1 litrli shisha ham bor, qopqog‘i to‘q sariq”. AI shuni ham hisobga oladi."
+        hint="Masalan: yangi ta’m chiqsa, uning nomi va yorlig‘i rangi. AI shuni ham hisobga oladi."
         value={hint}
         rows={2}
         maxLength={600}
@@ -1463,6 +1464,10 @@ function AiCard({ s, configured }: { s: KonkursSettings; configured: boolean }) 
               <Badge cls={AI_VERDICT[v.verdict]?.cls ?? 'bg-bg-elevated text-2'}>
                 {AI_VERDICT[v.verdict]?.label ?? v.verdict}
               </Badge>
+              {v.screen ? (
+                <Badge cls="bg-danger-soft text-danger">Ekrandan olingan — rad etiladi</Badge>
+              ) : null}
+              {v.poor ? <Badge cls="bg-warning-soft text-warning">Sifatsiz</Badge> : null}
               <span className="text-2">{Math.round(v.confidence * 100)}% ishonch</span>
               {v.reason ? <span className="text-2">· {v.reason}</span> : null}
               <span className="text-3">· {(v.ms / 1000).toFixed(1)} s</span>

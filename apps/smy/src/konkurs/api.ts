@@ -241,6 +241,8 @@ export const aiVerdictSchema = z.object({
   reason: z.string(),
   model: z.string(),
   ms: z.number(),
+  screen: z.boolean().optional(),
+  poor: z.boolean().optional(),
 });
 export const testAi = (s: AuthSession, imageBase64: string) =>
   s.request(api('/ai/test'), aiVerdictSchema, { method: 'POST', body: { imageBase64 } });
