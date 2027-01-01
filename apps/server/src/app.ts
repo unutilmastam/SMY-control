@@ -161,6 +161,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       await api.register(connectRoutes, {
         projects,
         assistant,
+        konkurs,
         ...(options.now ? { now: () => (options.now ?? (() => new Date()))().getTime() } : {}),
       });
     },

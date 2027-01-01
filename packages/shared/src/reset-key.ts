@@ -15,6 +15,8 @@ export const setupControlsSchema = z.object({
   agent: z.boolean().default(true),
   /** Yangi yil bezagi (qor, gulchambar) loyihaning barcha ilovalarida. Eski yozuvlarda yo'q — o'chiq. */
   newYear: z.boolean().default(false),
+  /** S22: BARFF konkurs ishtirokchilari loyiha admin ilovasida ko'rinadimi. Eski yozuvlarda yo'q — o'chiq. */
+  konkurs: z.boolean().default(false),
   /** Unutilmas Ta'm: "Silliq" ikkinchi dizayn — admin ilovasida. Eski yozuvlarda yo'q — o'chiq (hozirgi dizayn). */
   softAdmin: z.boolean().default(false),
   /** Unutilmas Ta'm: "Silliq" ikkinchi dizayn — mijoz ilovasida. Eski yozuvlarda yo'q — o'chiq. */
@@ -49,6 +51,7 @@ export const SETUP_CONTROLS_DEFAULTS: SetupControls = {
   sino: true,
   agent: true,
   newYear: false,
+  konkurs: false,
   softAdmin: false,
   softClient: false,
   assistantApps: [],
@@ -109,6 +112,7 @@ export function setupControlsOf(v: VendorSetupControls): SetupControls {
     sino: v.sino,
     agent: v.agent,
     newYear: v.newYear,
+    konkurs: v.konkurs,
     softAdmin: v.softAdmin,
     softClient: v.softClient,
     assistantApps: v.assistantApps,

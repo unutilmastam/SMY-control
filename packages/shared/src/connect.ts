@@ -23,6 +23,19 @@ import { vendorSystemSchema } from './vendor-system';
  * SMY ishlamay qolsa loyiha oxirgi litsenziya bilan `paidUntil + graceDays` gacha ishlaydi.
  */
 export const CONNECT_PATH = '/connect/sync';
+/**
+ * S22: loyiha admin ilovasi konkurs ishtirokchilarini SMY orqali ko'radi (faqat o'qish).
+ * Tana: `{ path, actor }`, imzo sync bilan bir xil. Javob — konkurs serverining javobi (JSON yoki rasm).
+ */
+export const KONKURS_CONNECT_PATH = '/connect/konkurs';
+/** Faqat o'qish uchun ruxsat etilgan yo'llar: holat, ishtirokchilar, rasm, g'oliblar. */
+export const KONKURS_READ_PATH_RE =
+  /^\/(status|participants|participants\/\d{1,10}|photos\/\d{1,10}|draws)(\?[A-Za-z0-9=&%._+@-]{0,300})?$/;
+export const konkursConnectRequestSchema = z.object({
+  path: z.string().max(400).regex(KONKURS_READ_PATH_RE),
+  actor: z.string().trim().min(1).max(60),
+});
+export type KonkursConnectRequest = z.infer<typeof konkursConnectRequestSchema>;
 export const CONNECT_HEADERS = {
   project: 'x-smy-project',
   time: 'x-smy-time',

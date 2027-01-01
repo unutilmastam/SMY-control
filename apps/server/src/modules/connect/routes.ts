@@ -3,7 +3,9 @@ import {
   CONNECT_MAX_BODY_BYTES,
   CONNECT_MAX_SKEW_MS,
   CONNECT_PATH,
+  KONKURS_CONNECT_PATH,
   PROJECT_SLUG_RE,
+  konkursConnectRequestSchema,
   syncRequestSchema,
   syncResponseSchema,
 } from '@smy/shared/connect';
@@ -23,11 +25,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { AppError } from '../../lib/errors';
 import { clientIp } from '../../lib/runtime';
 import type { AssistantService } from '../assistant/service';
+import type { KonkursService } from '../konkurs/service';
 import type { ProjectService } from '../projects/service';
 
 export interface ConnectRoutesOptions {
   projects: ProjectService | null;
   assistant?: AssistantService | null;
+  konkurs?: KonkursService | null;
   now?: () => number;
 }
 
@@ -124,9 +128,10 @@ export const connectRoutes: FastifyPluginCallbackZod<ConnectRoutesOptions> = (ap
    */
   const seen = new Map<string, number>();
   /** Imzo, vaqt, takror va ilova ruxsatini tekshiradi; loyiha slug'ini qaytaradi. */
-  const verifyAssistant = async (req: FastifyRequest, appId: string | undefined) => {
+  /** Imzo, vaqt va takrorni tekshiradi (lastNonce ga tegmaydi); loyiha yozuvini qaytaradi. */
+  const verifySigned = async (req: FastifyRequest, what: string) => {
     const projects = opts.projects;
-    if (!projects || !opts.assistant) throw AppError.serviceUnavailable();
+    if (!projects) throw AppError.serviceUnavailable();
     const denied = () => AppError.unauthorized('Ulanish rad etildi');
     const slug = header(req, CONNECT_HEADERS.project);
     const time = header(req, CONNECT_HEADERS.time);
@@ -143,10 +148,15 @@ export const connectRoutes: FastifyPluginCallbackZod<ConnectRoutesOptions> = (ap
     const expected = Buffer.from(connectSignature(key ?? 'x', time, req.rawBody ?? ''), 'hex');
     const valid = timingSafeEqual(expected, Buffer.from(signature, 'hex'));
     if (!row || !key || !valid) {
-      req.log.warn({ slug }, 'connect/assistant: rad etildi');
+      req.log.warn({ slug }, `connect/${what}: rad etildi`);
       throw denied();
     }
     seen.set(signature, at + CONNECT_MAX_SKEW_MS * 2);
+    return { slug, row };
+  };
+  const verifyAssistant = async (req: FastifyRequest, appId: string | undefined) => {
+    if (!opts.assistant) throw AppError.serviceUnavailable();
+    const { slug, row } = await verifySigned(req, 'assistant');
     const controls = setupControlsSchema.safeParse(row.setupControls);
     const apps = controls.success ? controls.data.assistantApps : [];
     if (!appId || !apps.includes(appId)) {
@@ -209,6 +219,40 @@ export const connectRoutes: FastifyPluginCallbackZod<ConnectRoutesOptions> = (ap
       );
       const body = parse(assistantSpeakSchema.safeParse(req.body));
       return assistant.speak(body.text, body.lang);
+    },
+  );
+
+  /*
+   * S22: POST /api/v1/connect/konkurs — loyiha admin ilovasi konkurs ishtirokchilarini ko'radi.
+   * Faqat SMY'da shu loyiha uchun "BARFF admin ilovasida ko'rsatish" yoqilgan bo'lsa, faqat o'qish yo'llari.
+   */
+  app.post(
+    KONKURS_CONNECT_PATH,
+    { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      void reply.header('cache-control', 'no-store');
+      const konkurs = opts.konkurs;
+      if (!konkurs) throw AppError.serviceUnavailable();
+      const { row } = await verifySigned(req, 'konkurs');
+      const controls = setupControlsSchema.safeParse(row.setupControls);
+      if (!controls.success || !controls.data.konkurs) {
+        throw new AppError(403, 'FORBIDDEN', 'Konkurs bu loyihaga ochilmagan', {
+          reason: 'KONKURS_OFF',
+        });
+      }
+      const body = parse(konkursConnectRequestSchema.safeParse(req.body));
+      const res = await konkurs.forward(
+        'GET',
+        body.path,
+        '',
+        `${row.slug}: ${body.actor}`.slice(0, 60),
+      );
+      const type = res.headers.get('content-type') ?? 'application/octet-stream';
+      const buf = Buffer.from(await res.arrayBuffer());
+      return reply
+        .code(res.status === 401 ? 502 : res.status)
+        .type(type)
+        .send(buf);
     },
   );
   done();

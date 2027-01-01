@@ -1,4 +1,5 @@
 import { API_PREFIX } from '@smy/shared';
+import { CONNECT_HEADERS, KONKURS_CONNECT_PATH } from '@smy/shared/connect';
 import type { FastifyInstance } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -9,6 +10,7 @@ import { createDatabase, type Database } from '../../db/client';
 import { runMigrations } from '../../db/migrate';
 import { generateSigningKeys, loadSigningKeys } from '../../lib/signing';
 import { konkursSignature } from './service';
+import { connectSignature } from '../connect/routes';
 
 const url = process.env.TEST_DATABASE_URL;
 const keys = loadSigningKeys(generateSigningKeys().privatePem);
@@ -177,6 +179,71 @@ describe.skipIf(!url)('K2: Konkurs oynasi (MySQL)', () => {
       expect(r.statusCode, path + ' ' + r.body).toBe(404);
     }
     expect(calls.length).toBe(n);
+  });
+
+  it('S22: loyiha admin ilovasi — faqat yoqilganda va faqat o‘qish yo‘llari', async () => {
+    const created = await app.inject({
+      method: 'POST',
+      url: api('/vendor/projects'),
+      headers: auth(),
+      payload: {
+        slug: 'barff',
+        name: 'BARFF Diler',
+        url: 'https://diler.barff.uz',
+        clientName: 'BARFF',
+        plan: 'Standart',
+        monthlyFee: 500_000,
+        trialDays: 30,
+      },
+    });
+    expect(created.statusCode).toBe(201);
+    const key = created.json<{ connectKey: string }>().connectKey;
+    let t = Date.now();
+    const call = (body: unknown, k = key) => {
+      const raw = JSON.stringify(body);
+      const time = String(++t);
+      return app.inject({
+        method: 'POST',
+        url: api(KONKURS_CONNECT_PATH),
+        headers: {
+          'content-type': 'application/json',
+          [CONNECT_HEADERS.project]: 'barff',
+          [CONNECT_HEADERS.time]: time,
+          [CONNECT_HEADERS.signature]: connectSignature(k, time, raw),
+        },
+        payload: raw,
+      });
+    };
+    const n = calls.length;
+    // o'chiq — 403, konkurs serveriga so'rov ketmaydi
+    const off = await call({ path: '/participants?page=1', actor: 'Admin' });
+    expect(off.statusCode).toBe(403);
+    expect(calls.length).toBe(n);
+    const cur = await app.inject({
+      method: 'GET',
+      url: api('/vendor/p/barff/setup-controls'),
+      headers: auth(),
+    });
+    const controls = cur.json<Record<string, unknown>>();
+    delete controls.usbKey;
+    const put = await app.inject({
+      method: 'PUT',
+      url: api('/vendor/p/barff/setup-controls'),
+      headers: auth(),
+      payload: { ...controls, konkurs: true },
+    });
+    expect(put.statusCode, put.body).toBe(200);
+    const ok = await call({ path: '/participants?q=Ali&page=1', actor: 'Admin Vali' });
+    expect(ok.statusCode, ok.body).toBe(200);
+    expect(ok.json()).toMatchObject({ method: 'GET', path: '/smy/v1/participants?q=Ali&page=1' });
+    const last = calls[calls.length - 1];
+    expect(
+      decodeURIComponent((last?.init.headers as Record<string, string>)['x-smy-actor'] ?? ''),
+    ).toBe('barff: Admin Vali');
+    // yozish yo'llari va noto'g'ri imzo — rad
+    expect((await call({ path: '/settings', actor: 'A' })).statusCode).toBe(400);
+    expect((await call({ path: '/participants/5/status', actor: 'A' })).statusCode).toBe(400);
+    expect((await call({ path: '/status', actor: 'A' }, 'x'.repeat(43))).statusCode).toBe(401);
   });
 
   it('konkurs serveri imzoni rad etsa — 502 (SMY sessiyasi tushmaydi)', async () => {

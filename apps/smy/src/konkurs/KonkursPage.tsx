@@ -43,6 +43,7 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Accounts } from './Accounts';
+import { ShareCard } from './ShareCard';
 import {
   KONKURS_KEY,
   broadcastsQuery,
@@ -285,6 +286,7 @@ function Overview({ st }: { st: KonkursStatus }) {
           {paused ? 'Davom ettirish' : "To'xtatish"}
         </Button>
       </Card>
+      <ShareCard />
       <ConfirmDialog
         open={ask}
         onOpenChange={setAsk}
