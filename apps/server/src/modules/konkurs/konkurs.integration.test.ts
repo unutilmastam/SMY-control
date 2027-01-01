@@ -243,6 +243,29 @@ describe.skipIf(!url)('K2: Konkurs oynasi (MySQL)', () => {
     // yozish yo'llari va noto'g'ri imzo — rad
     expect((await call({ path: '/settings', actor: 'A' })).statusCode).toBe(400);
     expect((await call({ path: '/participants/5/status', actor: 'A' })).statusCode).toBe(400);
+    expect(
+      (await call({ method: 'POST', path: '/settings', actor: 'A', body: {} })).statusCode,
+    ).toBe(400);
+    expect(
+      (await call({ method: 'PUT', path: '/participants/5/status', actor: 'A', body: {} }))
+        .statusCode,
+    ).toBe(400);
+    expect((await call({ method: 'POST', path: '/draws', actor: 'A', body: {} })).statusCode).toBe(
+      400,
+    );
+    // K14: sovg'alar — yozish ruxsat (faqat /prizes)
+    const add = await call({
+      method: 'POST',
+      path: '/prizes',
+      actor: 'Admin Vali',
+      body: { title: 'Damas', imageBase64: 'QUJD' },
+    });
+    expect(add.statusCode).toBe(200);
+    const sent = calls[calls.length - 1];
+    expect(sent?.init.method).toBe('POST');
+    expect(JSON.parse(sent?.init.body as string)).toEqual({ title: 'Damas', imageBase64: 'QUJD' });
+    expect((await call({ method: 'DELETE', path: '/prizes/3', actor: 'A' })).statusCode).toBe(200);
+    expect((await call({ path: '/prizes/3/image', actor: 'A' })).statusCode).toBe(200);
     expect((await call({ path: '/status', actor: 'A' }, 'x'.repeat(43))).statusCode).toBe(401);
   });
 

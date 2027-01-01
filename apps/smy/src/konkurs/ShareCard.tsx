@@ -65,7 +65,7 @@ function ProjectRow({ slug, name }: { slug: string; name: string }) {
 
 /**
  * S22: Konkursni loyiha (BARFF) admin ilovasiga chiqarish. Yoqilsa admin ilovasida "Konkurs"
- * bo'limi paydo bo'ladi: holat, ishtirokchilar, rasmlari va g'oliblar (faqat ko'rish).
+ * bo'limi paydo bo'ladi: holat, ishtirokchilar va ularning rasmlari, sovg'alar (rasm qo'yish mumkin).
  */
 export function ShareCard() {
   const session = useSession();
@@ -80,7 +80,8 @@ export function ShareCard() {
           <h2 className="text-lg font-semibold text-1">Admin ilovasiga chiqarish</h2>
           <p className="text-sm text-2">
             Yoqilsa, loyiha admin ilovasida alohida ilovasiz “Konkurs” bo‘limi chiqadi:
-            ishtirokchilar, rasmlari va g‘oliblar. Faqat ko‘rish — o‘zgartirish shu yerda qoladi.
+            ishtirokchilar va ularning rasmlari, sovg‘alar (admin sovg‘a rasmini qo‘ya oladi).
+            Qolgan boshqaruv shu yerda.
           </p>
         </div>
       </div>

@@ -37,10 +37,9 @@ const PERM_LABELS: { key: keyof PanelPerms; title: string; hint: string }[] = [
     hint: 'Tasdiqlash, shubhali deb belgilash, bekor qilish',
   },
   { key: 'export', title: 'Excel yuklab olish', hint: "Barcha ishtirokchilar ro'yxati" },
-  { key: 'draw', title: "G'olibni aniqlash", hint: "Tasodifiy tanlov (natija o'zgarmaydi)" },
   { key: 'broadcast', title: "Botda e'lon yuborish", hint: 'Ishtirokchilarga xabar' },
 ];
-const DEFAULT_PERMS: PanelPerms = { moderate: true, export: false, draw: false, broadcast: false };
+const DEFAULT_PERMS: PanelPerms = { moderate: true, export: false, broadcast: false };
 
 function errText(e: unknown): string {
   if (isApiError(e)) {
@@ -96,7 +95,7 @@ function PermSwitches({
       <div className="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5">
         <span className="flex flex-col">
           <span className="font-medium text-1">Kuzatish</span>
-          <span className="text-xs text-2">Ko'rsatkichlar, ishtirokchilar, rasmlar, g'oliblar</span>
+          <span className="text-xs text-2">Ko'rsatkichlar, ishtirokchilar, rasmlar</span>
         </span>
         <span className="text-xs font-semibold text-success">Doim yoqiq</span>
       </div>

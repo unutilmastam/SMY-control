@@ -30,11 +30,25 @@ export const CONNECT_PATH = '/connect/sync';
 export const KONKURS_CONNECT_PATH = '/connect/konkurs';
 /** Faqat o'qish uchun ruxsat etilgan yo'llar: holat, ishtirokchilar, rasm, g'oliblar. */
 export const KONKURS_READ_PATH_RE =
-  /^\/(status|participants|participants\/\d{1,10}|photos\/\d{1,10}|draws)(\?[A-Za-z0-9=&%._+@-]{0,300})?$/;
-export const konkursConnectRequestSchema = z.object({
-  path: z.string().max(400).regex(KONKURS_READ_PATH_RE),
-  actor: z.string().trim().min(1).max(60),
-});
+  /^\/(status|participants|participants\/\d{1,10}|photos\/\d{1,10}|prizes|prizes\/\d{1,10}\/image)(\?[A-Za-z0-9=&%._+@-]{0,300})?$/;
+/** K14: loyiha admini faqat sovg'alarni o'zgartira oladi (qo'shish — POST /prizes; tahrir/o'chirish — /prizes/:id). */
+export const KONKURS_CONNECT_MAX_BODY_BYTES = 3 * 1024 * 1024;
+export const konkursConnectRequestSchema = z
+  .object({
+    method: z.enum(['GET', 'POST', 'PUT', 'DELETE']).default('GET'),
+    path: z.string().max(400),
+    actor: z.string().trim().min(1).max(60),
+    body: z.record(z.string(), z.unknown()).optional(),
+  })
+  .refine(
+    (r) =>
+      r.method === 'GET'
+        ? KONKURS_READ_PATH_RE.test(r.path)
+        : r.method === 'POST'
+          ? r.path === '/prizes'
+          : /^\/prizes\/\d{1,10}$/.test(r.path),
+    { error: "Bu yo'l ruxsat etilmagan", path: ['path'] },
+  );
 export type KonkursConnectRequest = z.infer<typeof konkursConnectRequestSchema>;
 export const CONNECT_HEADERS = {
   project: 'x-smy-project',

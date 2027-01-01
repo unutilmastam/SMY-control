@@ -93,25 +93,15 @@ const settingsResSchema = z.object({
   ai: z.object({ configured: z.boolean() }).optional(),
 });
 
-const drawSchema = z.object({
+/** K14: konkurs sovg'alari (rasm bilan, botda ko'rinadi). */
+export const prizeSchema = z.object({
   id: z.number(),
-  actor: z.string().nullable(),
   title: z.string(),
-  winnersCount: z.number(),
-  poolSize: z.number(),
-  includeSuspicious: z.boolean(),
-  createdAt: z.string(),
-  winners: z.array(
-    z.object({
-      place: z.number(),
-      code: z.string(),
-      name: z.string(),
-      phone: z.string(),
-      username: z.string().nullable(),
-    }),
-  ),
+  description: z.string().nullable(),
+  sort: z.number(),
+  updatedAt: z.string(),
 });
-export type Draw = z.infer<typeof drawSchema>;
+export type Prize = z.infer<typeof prizeSchema>;
 const broadcastSchema = z.object({
   id: z.number(),
   actor: z.string().nullable(),
@@ -172,11 +162,13 @@ export const settingsQuery = (s: AuthSession) =>
     queryKey: [...KONKURS_KEY, 'settings'],
     queryFn: ({ signal }) => s.request(api('/settings'), settingsResSchema, { signal }),
   });
-export const drawsQuery = (s: AuthSession) =>
+export const prizesQuery = (s: AuthSession) =>
   queryOptions({
-    queryKey: [...KONKURS_KEY, 'draws'],
+    queryKey: [...KONKURS_KEY, 'prizes'],
     queryFn: ({ signal }) =>
-      s.request(api('/draws'), z.object({ items: z.array(drawSchema) }), { signal }),
+      s.request(api('/prizes'), z.object({ items: z.array(prizeSchema), max: z.number() }), {
+        signal,
+      }),
   });
 export const broadcastsQuery = (s: AuthSession) =>
   queryOptions({
@@ -248,12 +240,19 @@ export const testAi = (s: AuthSession, imageBase64: string) =>
   s.request(api('/ai/test'), aiVerdictSchema, { method: 'POST', body: { imageBase64 } });
 export const retryPhoto = (s: AuthSession, id: number) =>
   s.request(api(`/photos/${id}/retry`), okSchema, { method: 'POST', body: {} });
-export const runDraw = (s: AuthSession, title: string, count: number, includeSuspicious: boolean) =>
-  s.request(
-    api('/draws'),
-    z.object({ id: z.number(), poolSize: z.number(), winners: drawSchema.shape.winners }),
-    { method: 'POST', body: { title, count, includeSuspicious, excludePrevious: true } },
-  );
+export const prizeImageUrl = (p: Prize) =>
+  api(`/prizes/${p.id}/image?v=${encodeURIComponent(p.updatedAt)}`);
+export const savePrize = (
+  s: AuthSession,
+  id: number | null,
+  body: { title: string; description: string | null; imageBase64?: string },
+) =>
+  s.request(api(id ? `/prizes/${id}` : '/prizes'), z.looseObject({}), {
+    method: id ? 'PUT' : 'POST',
+    body,
+  });
+export const deletePrize = (s: AuthSession, id: number) =>
+  s.request(api(`/prizes/${id}`), okSchema, { method: 'DELETE' });
 export const startBroadcast = (s: AuthSession, audience: string, text: string) =>
   s.request(api('/broadcasts'), z.object({ id: z.number(), total: z.number() }), {
     method: 'POST',
@@ -268,7 +267,6 @@ export const exportCsv = (s: AuthSession) => s.download(api('/export.csv'));
 export const permsSchema = z.object({
   moderate: z.boolean(),
   export: z.boolean(),
-  draw: z.boolean(),
   broadcast: z.boolean(),
 });
 export type PanelPerms = z.infer<typeof permsSchema>;

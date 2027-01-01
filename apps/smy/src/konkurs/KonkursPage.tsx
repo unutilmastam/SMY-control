@@ -24,6 +24,7 @@ import {
   Camera,
   Download,
   Gift,
+  ImagePlus,
   KeyRound,
   LayoutGrid,
   Megaphone,
@@ -50,7 +51,10 @@ import {
   connectBot,
   connectionQuery,
   disconnectBot,
-  drawsQuery,
+  prizesQuery,
+  prizeImageUrl,
+  savePrize,
+  deletePrize,
   exportCsv,
   logsQuery,
   newKey,
@@ -61,7 +65,6 @@ import {
   deleteParticipant,
   saveAiKey,
   testAi,
-  runDraw,
   saveConnection,
   saveSettings,
   setStatus,
@@ -73,6 +76,7 @@ import {
   type KonkursSettings,
   type KonkursStatus,
   type Participant,
+  type Prize,
 } from './api';
 
 /** Toshkent vaqti: 30.12.2026 09:43 */
@@ -717,130 +721,232 @@ function Participants() {
   );
 }
 
-/* ------------------------------------------------------------- g'oliblar */
+/* ------------------------------------------------------------- sovg'alar */
 
-function Winners() {
+/** K14: sovg'alar — rasm bilan; bot /start da va «Sovg'alar» tugmasida ko'rsatadi. */
+function Prizes() {
   const session = useSession();
   const invalidate = useInvalidate();
-  const draws = useQuery(drawsQuery(session));
-  const [title, setTitle] = useState('Bosh sovrin');
-  const [count, setCount] = useState('1');
-  const [susp, setSusp] = useState(false);
-  const [ask, setAsk] = useState(false);
-  const n = Number(count);
-  const valid = title.trim().length >= 2 && Number.isInteger(n) && n >= 1 && n <= 100;
-  const run = useMutation({
-    mutationFn: () => runDraw(session, title.trim(), n, susp),
-    onSuccess: async (r) => {
-      toast.success(`${r.winners.length} ta g'olib aniqlandi (${r.poolSize} ishtirokchidan)`);
+  const q = useQuery(prizesQuery(session));
+  const [edit, setEdit] = useState<Prize | 'new' | null>(null);
+  const [del, setDel] = useState<Prize | null>(null);
+  const remove = useMutation({
+    mutationFn: (id: number) => deletePrize(session, id),
+    onSuccess: async () => {
+      toast.success("Sovg'a o'chirildi");
       await invalidate();
     },
     onError: (e) => {
       toast.error(errMsg(e));
     },
   });
+  const items = q.data?.items ?? [];
+  const full = q.data ? items.length >= q.data.max : true;
   return (
     <div className="flex flex-col gap-4">
-      <Card padding="lg" className="flex flex-col gap-4">
+      <Card padding="lg" className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-full bg-warning-soft text-warning">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-warning-soft text-warning">
             <Gift className="size-5" aria-hidden />
           </span>
-          <div>
-            <h2 className="text-lg font-semibold text-1">G'olibni aniqlash</h2>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-semibold text-1">Sovg'alar</h2>
             <p className="text-sm text-2">
-              Tasodifiy (kriptografik) tanlov. Avval yutganlar qayta tanlanmaydi. Natija jurnalga
-              yoziladi.
+              Rasm qo'ying — botga kirgan har bir mijoz sovg'alarni rasmi bilan ko'radi (/start va
+              «Sovg'alar» tugmasi).
             </p>
           </div>
         </div>
-        <div className="grid gap-3 md:grid-cols-[1fr_140px]">
-          <Input
-            label="Sovrin nomi"
-            value={title}
-            maxLength={120}
-            onChange={(e) => {
-              setTitle(e.target.value);
-            }}
-          />
-          <Input
-            label="Nechta g'olib"
-            inputMode="numeric"
-            value={count}
-            onChange={(e) => {
-              setCount(e.target.value.replace(/\D/g, ''));
-            }}
-          />
+        <Button
+          size="lg"
+          disabled={full}
+          onClick={() => {
+            setEdit('new');
+          }}
+        >
+          <ImagePlus aria-hidden />
+          Sovg'a qo'shish
+        </Button>
+      </Card>
+      {q.isPending ? (
+        <SkeletonCard />
+      ) : q.isError ? (
+        <ErrorState
+          onRetry={() => {
+            void q.refetch();
+          }}
+        />
+      ) : items.length === 0 ? (
+        <Card padding="lg">
+          <EmptyState icon={<Gift />} title="Hali sovg'a qo'shilmagan" />
+        </Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {items.map((p, i) => (
+            <Card key={p.id} padding="none" className="overflow-hidden">
+              <AuthImage
+                url={prizeImageUrl(p)}
+                alt={p.title}
+                className="aspect-4/3 w-full object-cover"
+              />
+              <div className="flex items-start gap-2 p-3">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-warning-soft text-xs font-bold text-warning">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-1">{p.title}</p>
+                  {p.description ? <p className="text-sm text-2">{p.description}</p> : null}
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setEdit(p);
+                  }}
+                >
+                  Tahrir
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`${p.title} — o'chirish`}
+                  onClick={() => {
+                    setDel(p);
+                  }}
+                >
+                  <Trash2 aria-hidden />
+                </Button>
+              </div>
+            </Card>
+          ))}
         </div>
-        <label className="flex min-h-11 items-center justify-between gap-3">
-          <span className="font-medium">Shubhali ishtirokchilar ham qatnashsin</span>
-          <Switch aria-label="Shubhalilar ham" checked={susp} onCheckedChange={setSusp} />
+      )}
+      {edit ? (
+        <PrizeSheet
+          prize={edit === 'new' ? null : edit}
+          onClose={() => {
+            setEdit(null);
+          }}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={del !== null}
+        onOpenChange={(o) => {
+          if (!o) setDel(null);
+        }}
+        title={`«${del?.title ?? ''}» o'chirilsinmi?`}
+        description="Sovg'a botda ko'rinmay qoladi."
+        confirmLabel="O'chirish"
+        onConfirm={() => {
+          if (del) remove.mutate(del.id);
+          setDel(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function PrizeSheet({ prize, onClose }: { prize: Prize | null; onClose: () => void }) {
+  const session = useSession();
+  const invalidate = useInvalidate();
+  const [title, setTitle] = useState(prize?.title ?? '');
+  const [desc, setDesc] = useState(prize?.description ?? '');
+  const [image, setImage] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () =>
+      savePrize(session, prize?.id ?? null, {
+        title: title.trim(),
+        description: desc.trim() || null,
+        ...(image ? { imageBase64: image } : {}),
+      }),
+    onSuccess: async () => {
+      toast.success("Sovg'a saqlandi — botda ko'rinadi");
+      await invalidate();
+      onClose();
+    },
+    onError: (e) => {
+      toast.error(errMsg(e));
+    },
+  });
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      setImage(await toJpegBase64(f));
+    } catch {
+      toast.error("Rasmni o'qib bo'lmadi");
+    }
+  };
+  const valid = title.trim().length >= 2 && (prize !== null || image !== null);
+  return (
+    <Sheet
+      open
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+      title={prize ? "Sovg'ani tahrirlash" : "Yangi sovg'a"}
+    >
+      <div className="flex flex-col gap-4 pb-4">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-border bg-bg-elevated text-sm text-2">
+          {image ? (
+            <img
+              src={`data:image/jpeg;base64,${image}`}
+              alt=""
+              className="aspect-4/3 w-full object-cover"
+            />
+          ) : prize ? (
+            <AuthImage
+              url={prizeImageUrl(prize)}
+              alt=""
+              className="aspect-4/3 w-full object-cover"
+            />
+          ) : (
+            <span className="flex min-h-40 flex-col items-center justify-center gap-2">
+              <ImagePlus className="size-8" aria-hidden />
+              Rasm tanlang
+            </span>
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+            }}
+          />
+          {image || prize ? (
+            <span className="pb-2 font-medium text-primary">Rasmni almashtirish</span>
+          ) : null}
         </label>
+        <Input
+          label="Sovg'a nomi"
+          value={title}
+          maxLength={120}
+          placeholder="Masalan: Bosh sovg'a — avtomobil"
+          onChange={(e) => {
+            setTitle(e.target.value);
+          }}
+        />
+        <Textarea
+          label="Izoh (ixtiyoriy)"
+          value={desc}
+          maxLength={500}
+          rows={3}
+          onChange={(e) => {
+            setDesc(e.target.value);
+          }}
+        />
         <Button
           size="lg"
           disabled={!valid}
-          loading={run.isPending}
+          loading={save.isPending}
           onClick={() => {
-            setAsk(true);
+            save.mutate();
           }}
         >
-          <Trophy aria-hidden />
-          G'olibni aniqlash
+          Saqlash
         </Button>
-      </Card>
-      <ConfirmDialog
-        open={ask}
-        onOpenChange={setAsk}
-        title={`${title.trim()}: ${n} ta g'olib`}
-        description="Natija saqlanadi va o'zgartirib bo'lmaydi."
-        confirmLabel="Aniqlash"
-        onConfirm={() => {
-          setAsk(false);
-          run.mutate();
-        }}
-      />
-      {draws.isPending ? (
-        <SkeletonCard />
-      ) : draws.isError ? (
-        <ErrorState
-          onRetry={() => {
-            void draws.refetch();
-          }}
-        />
-      ) : draws.data.items.length === 0 ? (
-        <Card padding="lg">
-          <EmptyState icon={<Trophy />} title="Hali g'olib aniqlanmagan" />
-        </Card>
-      ) : (
-        draws.data.items.map((d) => (
-          <Card key={d.id} padding="lg" className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-lg font-semibold text-1">{d.title}</h3>
-              <span className="text-sm text-3">
-                {when(d.createdAt)} · {d.poolSize} ishtirokchidan · {d.actor ?? ''}
-              </span>
-            </div>
-            <ol className="flex flex-col gap-2">
-              {d.winners.map((w) => (
-                <li
-                  key={w.code}
-                  className="flex items-center gap-3 rounded-lg bg-bg-elevated px-3 py-2.5"
-                >
-                  <span className="grid size-8 place-items-center rounded-full bg-warning-soft text-sm font-bold text-warning">
-                    {w.place}
-                  </span>
-                  <span className="font-bold tabular-nums text-1">{w.code}</span>
-                  <span className="min-w-0 flex-1 truncate text-2">
-                    {w.name} · {w.phone}
-                    {w.username ? ` · @${w.username}` : ''}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        ))
-      )}
-    </div>
+      </div>
+    </Sheet>
   );
 }
 
@@ -1600,7 +1706,7 @@ function Journal() {
 
 /* ------------------------------------------------------------- navigatsiya */
 
-type Sec = 'overview' | 'people' | 'winners' | 'news' | 'accounts' | 'settings' | 'log' | 'more';
+type Sec = 'overview' | 'people' | 'prizes' | 'news' | 'accounts' | 'settings' | 'log' | 'more';
 interface SecDef {
   id: Sec;
   label: string;
@@ -1624,9 +1730,9 @@ const SECTIONS: SecDef[] = [
     tone: 'bg-info-soft text-info',
   },
   {
-    id: 'winners',
-    label: 'G‘oliblar',
-    hint: 'Tasodifiy tanlov',
+    id: 'prizes',
+    label: 'Sovg‘alar',
+    hint: 'Rasm bilan, botda ko‘rinadi',
     icon: <Gift aria-hidden />,
     tone: 'bg-warning-soft text-warning',
   },
@@ -1659,7 +1765,7 @@ const SECTIONS: SecDef[] = [
     tone: 'bg-bg-elevated text-1',
   },
 ];
-const MAIN_IDS: Sec[] = ['overview', 'people', 'winners'];
+const MAIN_IDS: Sec[] = ['overview', 'people', 'prizes'];
 const MORE_IDS: Sec[] = ['news', 'accounts', 'settings', 'log'];
 
 /** Kompyuter/planshet: chap menyu. */
@@ -1776,7 +1882,7 @@ function MoreMenu({ onPick }: { onPick: (s: Sec) => void }) {
 
 /**
  * K2: SMY Control → Konkurs (BARFF Grand Giveaway): umumiy holat, ishtirokchilar va ularning
- * rasmlari, g'olibni aniqlash, botda e'lon, sozlamalar (bot tokeni, kanal, sanalar, matnlar).
+ * rasmlari, sovg'alar, botda e'lon, sozlamalar (bot tokeni, kanal, sanalar, matnlar).
  * Barcha ma'lumot konkurs serveridan (SMY serveri orqali, imzolangan).
  */
 export function KonkursPage() {
@@ -1858,8 +1964,8 @@ export function KonkursPage() {
         overview
       ) : sec === 'people' ? (
         <Participants />
-      ) : sec === 'winners' ? (
-        <Winners />
+      ) : sec === 'prizes' ? (
+        <Prizes />
       ) : sec === 'news' ? (
         <Broadcasts />
       ) : sec === 'accounts' ? (

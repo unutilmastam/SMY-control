@@ -3,6 +3,7 @@ import {
   CONNECT_MAX_BODY_BYTES,
   CONNECT_MAX_SKEW_MS,
   CONNECT_PATH,
+  KONKURS_CONNECT_MAX_BODY_BYTES,
   KONKURS_CONNECT_PATH,
   PROJECT_SLUG_RE,
   konkursConnectRequestSchema,
@@ -224,11 +225,14 @@ export const connectRoutes: FastifyPluginCallbackZod<ConnectRoutesOptions> = (ap
 
   /*
    * S22: POST /api/v1/connect/konkurs — loyiha admin ilovasi konkurs ishtirokchilarini ko'radi.
-   * Faqat SMY'da shu loyiha uchun "BARFF admin ilovasida ko'rsatish" yoqilgan bo'lsa, faqat o'qish yo'llari.
+   * Faqat SMY'da shu loyiha uchun "Admin ilovasiga chiqarish" yoqilgan bo'lsa: o'qish yo'llari va sovg'alar (K14).
    */
   app.post(
     KONKURS_CONNECT_PATH,
-    { config: { rateLimit: { max: 120, timeWindow: '1 minute' } } },
+    {
+      bodyLimit: KONKURS_CONNECT_MAX_BODY_BYTES,
+      config: { rateLimit: { max: 120, timeWindow: '1 minute' } },
+    },
     async (req, reply) => {
       void reply.header('cache-control', 'no-store');
       const konkurs = opts.konkurs;
@@ -242,9 +246,9 @@ export const connectRoutes: FastifyPluginCallbackZod<ConnectRoutesOptions> = (ap
       }
       const body = parse(konkursConnectRequestSchema.safeParse(req.body));
       const res = await konkurs.forward(
-        'GET',
+        body.method,
         body.path,
-        '',
+        body.body === undefined ? '' : JSON.stringify(body.body),
         `${row.slug}: ${body.actor}`.slice(0, 60),
       );
       const type = res.headers.get('content-type') ?? 'application/octet-stream';
