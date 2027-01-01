@@ -84,6 +84,11 @@ export const settingsSchema = z.object({
   aiMinConfidence: z.number().default(0.6),
   aiHint: z.string().default(''),
   notBarffText: z.string().default(''),
+  // K15 — obuna shartlari
+  subTelegram: z.string().nullable().default(null),
+  subInstagram: z.string().nullable().default(null),
+  subYoutube: z.string().nullable().default(null),
+  subText: z.string().default(''),
 });
 export type KonkursSettings = z.infer<typeof settingsSchema>;
 const settingsResSchema = z.object({

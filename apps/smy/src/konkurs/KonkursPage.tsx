@@ -45,6 +45,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Accounts } from './Accounts';
 import { ShareCard } from './ShareCard';
+import { SocialCard } from './SocialCard';
 import {
   KONKURS_KEY,
   broadcastsQuery,
@@ -1612,6 +1613,7 @@ function SettingsTab({ url, configured }: { url: string | null; configured: bool
               username={q.data.bot?.username ?? null}
               webhookUrl={q.data.webhookUrl ?? ''}
             />
+            <SocialCard s={q.data.settings} />
             <AiCard s={q.data.settings} configured={q.data.ai?.configured ?? false} />
             <SettingsForm s={q.data.settings} />
           </>
