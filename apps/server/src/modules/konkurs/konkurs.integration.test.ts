@@ -241,8 +241,7 @@ describe.skipIf(!url)('K2: Konkurs oynasi (MySQL)', () => {
       decodeURIComponent((last?.init.headers as Record<string, string>)['x-smy-actor'] ?? ''),
     ).toBe('barff: Admin Vali');
     // yozish yo'llari va noto'g'ri imzo — rad
-    expect((await call({ path: '/settings', actor: 'A' })).statusCode).toBe(400);
-    expect((await call({ path: '/participants/5/status', actor: 'A' })).statusCode).toBe(400);
+    expect((await call({ path: '/panel-users', actor: 'A' })).statusCode).toBe(400);
     expect(
       (await call({ method: 'POST', path: '/settings', actor: 'A', body: {} })).statusCode,
     ).toBe(400);

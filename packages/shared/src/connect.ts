@@ -24,15 +24,53 @@ import { vendorSystemSchema } from './vendor-system';
  */
 export const CONNECT_PATH = '/connect/sync';
 /**
- * S22: loyiha admin ilovasi konkurs ishtirokchilarini SMY orqali ko'radi (faqat o'qish).
+ * S22/S24: loyiha admin ilovasi konkursni SMY orqali ko'radi va cheklangan boshqaradi.
  * Tana: `{ path, actor }`, imzo sync bilan bir xil. Javob — konkurs serverining javobi (JSON yoki rasm).
  */
 export const KONKURS_CONNECT_PATH = '/connect/konkurs';
-/** Faqat o'qish uchun ruxsat etilgan yo'llar: holat, ishtirokchilar, rasm, g'oliblar. */
+/** O'qish uchun ruxsat etilgan yo'llar: holat, ishtirokchilar, rasm, sovg'alar, e'lonlar, sozlamalar. */
 export const KONKURS_READ_PATH_RE =
-  /^\/(status|participants|participants\/\d{1,10}|photos\/\d{1,10}|prizes|prizes\/\d{1,10}\/image)(\?[A-Za-z0-9=&%._+@-]{0,300})?$/;
-/** K14: loyiha admini faqat sovg'alarni o'zgartira oladi (qo'shish — POST /prizes; tahrir/o'chirish — /prizes/:id). */
+  /^\/(status|participants|participants\/\d{1,10}|photos\/\d{1,10}|prizes|prizes\/\d{1,10}\/image|broadcasts|settings)(\?[A-Za-z0-9=&%._+@-]{0,300})?$/;
+/**
+ * S24: loyiha admini boshqara oladigan sozlamalar. Bot tokeni, AI kaliti, saqlash kanali,
+ * ekran/AI chegaralari — faqat SMY'da (maxfiy va texnik).
+ */
+export const KONKURS_ADMIN_SETTINGS_KEYS = [
+  'contestTitle',
+  'contestStart',
+  'contestEnd',
+  'welcomeText',
+  'rulesText',
+  'helpText',
+  'successText',
+  'closedText',
+  'paused',
+  'pausedText',
+  'notBarffText',
+] as const;
+const ADMIN_KEYS: readonly string[] = KONKURS_ADMIN_SETTINGS_KEYS;
 export const KONKURS_CONNECT_MAX_BODY_BYTES = 3 * 1024 * 1024;
+
+/** Yozish amallari: sovg'alar, ishtirokchi holati/o'chirish, e'lon, sozlamalar (faqat ruxsat etilgan kalitlar). */
+function writeAllowed(method: string, path: string, body: Record<string, unknown> | undefined) {
+  if (method === 'POST') {
+    return (
+      path === '/prizes' ||
+      path === '/broadcasts' ||
+      /^\/participants\/\d{1,10}\/status$/.test(path) ||
+      /^\/broadcasts\/\d{1,10}\/stop$/.test(path)
+    );
+  }
+  if (method === 'PUT') {
+    if (path === '/settings') {
+      const keys = Object.keys(body ?? {});
+      return keys.length > 0 && keys.every((k) => ADMIN_KEYS.includes(k));
+    }
+    return /^\/prizes\/\d{1,10}$/.test(path);
+  }
+  return /^\/prizes\/\d{1,10}$/.test(path) || /^\/participants\/\d{1,10}(\?notify=1)?$/.test(path);
+}
+
 export const konkursConnectRequestSchema = z
   .object({
     method: z.enum(['GET', 'POST', 'PUT', 'DELETE']).default('GET'),
@@ -44,9 +82,7 @@ export const konkursConnectRequestSchema = z
     (r) =>
       r.method === 'GET'
         ? KONKURS_READ_PATH_RE.test(r.path)
-        : r.method === 'POST'
-          ? r.path === '/prizes'
-          : /^\/prizes\/\d{1,10}$/.test(r.path),
+        : writeAllowed(r.method, r.path, r.body),
     { error: "Bu yo'l ruxsat etilmagan", path: ['path'] },
   );
 export type KonkursConnectRequest = z.infer<typeof konkursConnectRequestSchema>;

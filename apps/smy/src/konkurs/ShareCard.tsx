@@ -79,9 +79,9 @@ export function ShareCard() {
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-1">Admin ilovasiga chiqarish</h2>
           <p className="text-sm text-2">
-            Yoqilsa, loyiha admin ilovasida alohida ilovasiz “Konkurs” bo‘limi chiqadi:
-            ishtirokchilar va ularning rasmlari, sovg‘alar (admin sovg‘a rasmini qo‘ya oladi).
-            Qolgan boshqaruv shu yerda.
+            Yoqilsa, loyiha admin ilovasida “Konkurs” bo‘limi chiqadi: ishtirokchilar va rasmlari
+            (tasdiqlash, rad etish, o‘chirish), sovg‘alar, e’lon, konkurs nomi, sanalari, matnlari
+            va to‘xtatish. Bot tokeni va AI kaliti faqat shu yerda.
           </p>
         </div>
       </div>
