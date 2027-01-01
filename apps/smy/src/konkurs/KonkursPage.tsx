@@ -400,7 +400,7 @@ function ParticipantSheet({ p, onClose }: { p: Participant; onClose: () => void 
   const del = useMutation({
     mutationFn: () => deleteParticipant(session, p.id, notify),
     onSuccess: async () => {
-      toast.success(`${p.code} o'chirildi — u qaytadan qatnasha oladi`);
+      toast.success(`${p.code} butunlay o'chirildi — u qaytadan ro'yxatdan o'ta oladi`);
       await invalidate();
       onClose();
     },
@@ -548,7 +548,7 @@ function ParticipantSheet({ p, onClose }: { p: Participant; onClose: () => void 
         open={askDel}
         onOpenChange={setAskDel}
         title={`${p.code} ni o'chirasizmi?`}
-        description="Raqam va rasm yozuvi o'chadi. Bu odam qaytadan rasm yuborib, yangi raqam bilan qatnasha oladi."
+        description="Raqami, rasmi (Telegram kanaldan ham), ismi va telefoni o'chadi. Bu odam botdan qaytadan ro'yxatdan o'tib qatnasha oladi."
         confirmLabel="O'chirish"
         tone="danger"
         onConfirm={() => {
