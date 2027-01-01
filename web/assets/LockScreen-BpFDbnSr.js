@@ -1,0 +1,1 @@
+import{Xt as e,Zt as t,a as n}from"./index-C46ZY_PA.js";import{t as r}from"./UnlockScreen-DzWiFJrJ.js";var i=t();function a(){let t=e();return(0,i.jsx)(r,{mode:`lock`,onGranted:e=>{e&&t.apply(e),n.unlock()},onPassword:()=>{t.logout().finally(()=>{n.unlock()})}})}export{a as LockScreen};
