@@ -46,6 +46,7 @@ import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { Accounts } from './Accounts';
 import { ShareCard } from './ShareCard';
 import { SocialCard } from './SocialCard';
+import { TestModeCard } from './TestModeCard';
 import {
   KONKURS_KEY,
   broadcastsQuery,
@@ -1613,9 +1614,15 @@ function SettingsTab({ url, configured }: { url: string | null; configured: bool
               username={q.data.bot?.username ?? null}
               webhookUrl={q.data.webhookUrl ?? ''}
             />
+            <TestModeCard s={q.data.settings} />
             <SocialCard s={q.data.settings} />
-            <AiCard s={q.data.settings} configured={q.data.ai?.configured ?? false} />
-            <SettingsForm s={q.data.settings} />
+            {/* sinov rejimi o'zgarsa — formalar yangi qiymat bilan qayta ochiladi */}
+            <AiCard
+              key={`ai-${q.data.settings.aiMode}`}
+              s={q.data.settings}
+              configured={q.data.ai?.configured ?? false}
+            />
+            <SettingsForm key={`f-${q.data.settings.screenMode}`} s={q.data.settings} />
           </>
         )
       ) : null}
